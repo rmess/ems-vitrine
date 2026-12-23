@@ -88,6 +88,19 @@ test("les séquences ne traînent pas sur un appareil lent", async ({ page }) =>
     .toBeGreaterThan(0.99);
 });
 
+test("sur un très grand écran, la page grandit au lieu de se tasser au centre", async ({
+  page,
+}) => {
+  const share = () =>
+    page.locator("h1").evaluate((node) => node.getBoundingClientRect().left / innerWidth);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  const usual = await share();
+  await page.setViewportSize({ width: 2560, height: 1440 });
+  expect(await share()).toBeCloseTo(usual, 1);
+  await expect(page.locator("html")).toHaveCSS("font-size", /^22/);
+});
+
 test("« réduire les animations » : images fixes, textes visibles, aucune séquence", async ({
   page,
 }) => {

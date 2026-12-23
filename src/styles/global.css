@@ -1,6 +1,7 @@
 @import "@fontsource-variable/host-grotesk/wght.css";
 
 :root {
+  font-size: max(100%, 50% + 0.5556vw);
   --black: #060809;
   --coal: #111516;
   --ink: #f5ede3;
@@ -12,7 +13,8 @@
   --display: "Host Grotesk Variable", system-ui, sans-serif;
   --text: "Host Grotesk Variable", system-ui, sans-serif;
 
-  --page: 78rem;
+  /* Au-delà de 1440 px, la page garde ses proportions au lieu de se tasser au centre. */
+  --page: clamp(78rem, 86.7vw, 140rem);
   --header: 5rem;
   --gutter: clamp(1.25rem, 4vw, 3rem);
   --section: clamp(3.5rem, 8vw, 6.5rem);
