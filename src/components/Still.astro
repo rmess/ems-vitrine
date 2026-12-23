@@ -42,6 +42,6 @@ const first = (["moyen", "grand"] as const)
     alt=""
     loading={eager ? "eager" : "lazy"}
     fetchpriority={eager ? "high" : "auto"}
-    decoding="async"
+    decoding={eager ? "sync" : "async"}
   />
 </picture>
