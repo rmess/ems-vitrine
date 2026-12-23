@@ -15,7 +15,7 @@
     "build": "astro build",
     "start": "node --env-file=.env ./dist/server/entry.mjs",
     "typecheck": "astro check",
-    "lint": "eslint . --max-warnings 0 && prettier --check .",
+    "lint": "astro sync && eslint . --max-warnings 0 && prettier --check .",
     "format": "prettier --write .",
     "test": "vitest run",
     "test:e2e": "playwright test",
