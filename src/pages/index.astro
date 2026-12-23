@@ -221,7 +221,9 @@ if (questions.error) throw questions.error;
       translate: 0 calc((1 - var(--in)) * 2rem);
     }
     .opening .offer {
-      --in: clamp(0, var(--progress) * 5 - 2.4, 1);
+      --in: clamp(0, var(--progress) * 6 - 4.3, 1);
+      /* Descend avec le haut de l'ordinateur, pour ne jamais le recouvrir. */
+      translate: 0 calc((1 - var(--in)) * -1.5rem);
     }
     .scene:not([data-ready]) .title {
       --out: 0;
