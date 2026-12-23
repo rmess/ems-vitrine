@@ -332,8 +332,16 @@ def casque():
 
     def step(t):
         o = ease(t, 0, 0.85)
-        phones.location = (mix(0, 0.80, o), mix(0.10, -1.5, o), mix(1.22, 0.80, o))
-        phones.scale = (mix(0.86, 1.0, o),) * 3
+        # Au départ le casque est à plat, comme une photo sur la page. Il prend
+        # du volume en avançant, sans jamais passer derrière l'écran.
+        relief = ease(t, 0, 0.5)
+        size = mix(0.745, mix(0.86, 1.0, o), relief)
+        phones.location = (
+            mix(0, 0.80, o),
+            mix(-0.06, mix(0.10, -1.5, o), relief) - 0.9 * relief * (1 - relief),
+            mix(1.17, mix(1.22, 0.80, o), relief),
+        )
+        phones.scale = (size, size * mix(0.03, 1, relief), size)
         phones.rotation_euler = (math.radians(mix(0, -4, o)), 0, math.radians(mix(0, 38, ease(t, 0.1, 1))))
         tab.rotation_euler = (math.radians(-4), 0, math.radians(mix(0, -9, o)))
         look((0, -13, mix(1.9, 2.5, o)), (0, 0, 1.22), 66, 0.07)
