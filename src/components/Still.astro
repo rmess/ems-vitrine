@@ -1,0 +1,47 @@
+---
+import coffret from "../assets/coffret.webp";
+import coffretSmall from "../assets/coffret-petit.webp";
+import telephone from "../assets/telephone.webp";
+import telephoneSmall from "../assets/telephone-petit.webp";
+import vitrine from "../assets/vitrine.webp";
+import vitrineSmall from "../assets/vitrine-petit.webp";
+import type { Motif } from "../lib/catalogue";
+import { framePath, VERSIONS } from "../lib/film";
+
+interface Props {
+  motif: Motif;
+  sizes: string;
+  eager?: boolean;
+  /** Séquence dont la première image remplace la vue finale, sauf si les animations sont réduites. */
+  sequence?: string;
+}
+
+const { motif, sizes, eager = false, sequence } = Astro.props;
+const IMAGES = {
+  vitrine: [vitrineSmall, vitrine],
+  ecommerce: [coffretSmall, coffret],
+  mobile: [telephoneSmall, telephone],
+} as const satisfies Record<Motif, readonly unknown[]>;
+const [small, large] = IMAGES[motif];
+const final = `${small.src} ${small.width}w, ${large.src} ${large.width}w`;
+const first = (["moyen", "grand"] as const)
+  .map((version) => `${framePath(sequence ?? "", version, 0)} ${VERSIONS[version].width}w`)
+  .join(", ");
+---
+
+{/* Décorative : le nom et le résumé de l'offre sont toujours écrits à côté. */}
+<picture>
+  {sequence && <source media="(prefers-reduced-motion: reduce)" srcset={final} sizes={sizes} />}
+  {sequence && <source media="(max-width: 50rem)" srcset={framePath(sequence, "mobile", 0)} />}
+  <img
+    src={small.src}
+    srcset={sequence ? first : final}
+    sizes={sizes}
+    width={large.width}
+    height={large.height}
+    alt=""
+    loading={eager ? "eager" : "lazy"}
+    fetchpriority={eager ? "high" : "auto"}
+    decoding={eager ? "sync" : "async"}
+  />
+</picture>

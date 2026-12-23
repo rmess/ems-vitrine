@@ -3,38 +3,20 @@
 
 /// <reference types="emdash/locals" />
 
-import type { BylineSummary, ContentBylineCredit, TaxonomyTerm, PortableTextBlock, ReferencePage } from "emdash";
-
-export interface Activite {
-  id: string;
-  slug: string | null;
-  status: string;
-  title: string;
-  accroche: string;
-  resume: string;
-  motif: "web" | "automatisation" | "photo" | "cours" | "cuisine" | "velo" | "abstrait";
-  photo?: { id: string; src?: string; alt?: string; caption?: string; width?: number; height?: number; filename?: string; mimeType?: string; blurhash?: string; dominantColor?: string; focalX?: number; focalY?: number; provider?: string; previewUrl?: string; meta?: Record<string, unknown>; darkVariant?: { id: string; src?: string; alt?: string; caption?: string; width?: number; height?: number; filename?: string; mimeType?: string; blurhash?: string; dominantColor?: string; focalX?: number; focalY?: number; provider?: string; previewUrl?: string; meta?: Record<string, unknown> } };
-  ordre: number;
-  contenu?: PortableTextBlock[];
-  createdAt: Date;
-  updatedAt: Date;
-  publishedAt: Date | null;
-  byline?: BylineSummary | null;
-  bylines?: ContentBylineCredit[];
-  terms?: Record<string, TaxonomyTerm[]>;
-}
+import type { BylineSummary, ContentBylineCredit, TaxonomyTerm, PortableTextBlock } from "emdash";
 
 export interface Offre {
   id: string;
   slug: string | null;
   status: string;
   title: string;
+  accroche: string;
+  motif: "vitrine" | "ecommerce" | "mobile";
+  ordre: number;
   resume: string;
   prix: number;
   unite: string;
   duree?: string;
-  lieu?: string;
-  vedette?: boolean;
   contenu?: PortableTextBlock[];
   createdAt: Date;
   updatedAt: Date;
@@ -58,17 +40,25 @@ export interface Page {
   terms?: Record<string, TaxonomyTerm[]>;
 }
 
-export interface OffreReferences {
-  activite: ReferencePage<Activite>;
+export interface Question {
+  id: string;
+  slug: string | null;
+  status: string;
+  title: string;
+  reponse: string;
+  ordre: number;
+  createdAt: Date;
+  updatedAt: Date;
+  publishedAt: Date | null;
+  byline?: BylineSummary | null;
+  bylines?: ContentBylineCredit[];
+  terms?: Record<string, TaxonomyTerm[]>;
 }
 
 declare module "emdash" {
   interface EmDashCollections {
-    activites: Activite;
     offres: Offre;
     pages: Page;
-  }
-  interface EmDashCollectionReferences {
-    offres: OffreReferences;
+    questions: Question;
   }
 }

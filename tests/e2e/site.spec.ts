@@ -3,10 +3,8 @@ import { expect, test } from "@playwright/test";
 
 const PAGES = [
   "/",
-  "/activites",
-  "/activites/photographie",
   "/boutique",
-  "/boutique/atelier-pain-au-levain",
+  "/boutique/site-ecommerce",
   "/panier",
   "/contact",
   "/a-propos",
@@ -37,33 +35,98 @@ for (const path of PAGES) {
 }
 
 test("une adresse inconnue répond 404", async ({ page }) => {
-  for (const path of ["/rien", "/activites/rien", "/boutique/rien"]) {
+  for (const path of ["/rien", "/boutique/rien"]) {
     const response = await page.goto(path);
     expect(response?.status()).toBe(404);
     await expect(page.getByRole("heading", { name: "Page introuvable" })).toBeVisible();
   }
 });
 
-test("la boutique se filtre par activité", async ({ page }) => {
-  await page.goto("/boutique");
-  await expect(page.getByRole("article")).toHaveCount(12);
-  await page
-    .getByRole("navigation", { name: "Filtrer par activité" })
-    .getByRole("link", { name: "Ateliers cuisine" })
-    .click();
-  await expect(page.getByRole("article")).toHaveCount(2);
+test("l'accueil présente les trois offres, dans l'ordre", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator("[data-offer] h2")).toHaveText([
+    "Site vitrine",
+    "Site e-commerce",
+    "App mobile",
+  ]);
 });
 
-test("réserver, de la boutique à la confirmation", async ({ page }) => {
-  await page.goto("/boutique/atelier-pain-au-levain");
+test("les séquences avancent avec le défilement", async ({ page }) => {
+  await page.goto("/");
+  const scenes = page.locator("[data-scene]");
+  await expect(scenes).toHaveCount(3);
+  for (const scene of await scenes.all()) {
+    // Fin de la scène : son bas touche le bas de l'écran.
+    await scene.evaluate((node) => node.scrollIntoView({ block: "end", behavior: "instant" }));
+    await expect(scene).toHaveAttribute("data-ready", "");
+    await expect
+      .poll(() => scene.evaluate((node) => Number(node.style.getPropertyValue("--progress"))))
+      .toBeGreaterThan(0.99);
+    await expect(scene.locator("[data-offer]")).toHaveCSS("opacity", "1");
+  }
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  expect(overflow).toBe(0);
+});
+
+test("les séquences ne traînent pas sur un appareil lent", async ({ page }) => {
+  // Une image affichée toutes les 400 ms.
+  await page.addInitScript(() => {
+    window.requestAnimationFrame = (callback) =>
+      window.setTimeout(() => {
+        callback(performance.now());
+      }, 400);
+  });
+  await page.goto("/");
+  const scene = page.locator("[data-scene]").first();
+  await scene.evaluate((node) => node.scrollIntoView({ block: "end", behavior: "instant" }));
+  await expect
+    .poll(() => scene.evaluate((node) => Number(node.style.getPropertyValue("--progress"))), {
+      timeout: 3000,
+    })
+    .toBeGreaterThan(0.99);
+});
+
+test("sur un très grand écran, la page grandit au lieu de se tasser au centre", async ({
+  page,
+}) => {
+  const share = () =>
+    page.locator("h1").evaluate((node) => node.getBoundingClientRect().left / innerWidth);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  const usual = await share();
+  await page.setViewportSize({ width: 2560, height: 1440 });
+  expect(await share()).toBeCloseTo(usual, 1);
+  await expect(page.locator("html")).toHaveCSS("font-size", /^22/);
+});
+
+test("« réduire les animations » : images fixes, textes visibles, aucune séquence", async ({
+  page,
+}) => {
+  const frames: string[] = [];
+  page.on("request", (request) => {
+    if (request.url().includes("/film/")) frames.push(request.url());
+  });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await page.waitForLoadState("networkidle");
+  for (const offer of await page.locator("[data-offer]").all()) {
+    await expect(offer).toHaveCSS("opacity", "1");
+  }
+  expect(frames).toEqual([]);
+});
+
+test("commander, des offres à la confirmation", async ({ page }) => {
+  await page.goto("/boutique/site-ecommerce");
   const add = page.getByRole("button", { name: /Ajouter/ });
   await add.click();
   await add.click();
   await page.getByRole("link", { name: "Voir le panier" }).click();
 
-  await expect(page.locator("[data-total]")).toHaveText(/110,00/);
+  await expect(page.locator("[data-total]")).toHaveText(/^5\s800\s€$/);
   await page.getByRole("button", { name: /^Retirer un/ }).click();
-  await expect(page.locator("[data-total]")).toHaveText(/55,00/);
+  await expect(page.locator("[data-total]")).toHaveText(/^2\s900\s€$/);
 
   await page.getByRole("button", { name: "Envoyer la demande" }).click();
   await expect(page.getByText("Indiquez votre nom")).toBeVisible();
@@ -81,7 +144,7 @@ test("réserver, de la boutique à la confirmation", async ({ page }) => {
 test("une offre retirée du catalogue quitte le panier", async ({ page }) => {
   await page.goto("/panier");
   await page.evaluate(() => {
-    localStorage.setItem("ems-panier", '{"disparue":1,"audit-de-site":1}');
+    localStorage.setItem("ems-panier", '{"disparue":1,"app-mobile":1}');
   });
   await page.reload();
   await expect(page.getByText("n'est plus proposée")).toBeVisible();
@@ -92,7 +155,7 @@ test("envoyer un message de contact", async ({ page }) => {
   await page.goto("/contact");
   await page.getByLabel("Nom").fill("Camille Durand");
   await page.getByLabel("E-mail").fill("camille@example.org");
-  await page.getByLabel("Votre message").fill("Bonjour, faites-vous des ateliers en groupe ?");
+  await page.getByLabel("Votre message").fill("Bonjour, je voudrais refaire mon site.");
   await page.getByRole("button", { name: "Envoyer le message" }).click();
   await expect(page.getByRole("heading", { name: "Message envoyé" })).toBeFocused();
 });
@@ -106,7 +169,7 @@ test("l'API refuse un prix falsifié et protège les commandes", async ({ reques
       requestId: crypto.randomUUID(),
       name: "Camille Durand",
       email: "camille@example.org",
-      items: [{ slug: "site-vitrine-cinq-pages", quantity: 1 }],
+      items: [{ slug: "site-vitrine", quantity: 1 }],
       expectedTotalCents: 100,
     },
   });

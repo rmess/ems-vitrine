@@ -25,7 +25,7 @@ export default defineConfig({
   integrations: [
     react(),
     emdash({
-      database: sqlite({ url: process.env.EMS_DATABASE_URL ?? "file:./data.db" }),
+      database: sqlite({ url: process.env.EMS_DATABASE_URL ?? "file:./data-studio.db" }),
       storage: local({ directory: "./uploads", baseUrl: "/_emdash/api/media/file" }),
       plugins: [commandes],
       // Polices système dans l'admin : aucun téléchargement chez Google au démarrage.

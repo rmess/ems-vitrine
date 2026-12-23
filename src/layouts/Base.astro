@@ -8,10 +8,12 @@ interface Props {
   title?: string | undefined;
   description?: string | null | undefined;
   canonical?: string | null | undefined;
+  /** L'en-tête se pose sur l'image d'ouverture au lieu de la précéder. */
+  overlay?: boolean;
   content?: { collection: string; id: string; slug: string } | undefined;
 }
 
-const { title, description, canonical, content } = Astro.props;
+const { title, description, canonical, content, overlay = false } = Astro.props;
 const [settings, menu, footer] = await Promise.all([
   getSiteSettings(),
   getMenu("principal"),
@@ -55,23 +57,25 @@ const isCurrent = (url: string) => pathname === url || pathname.startsWith(`${ur
     <a class="skip" href="#contenu">
       Aller au contenu
     </a>
-    <header class="wrap site-header">
-      <a class="brand" href="/">
-        {siteTitle}
-      </a>
-      <nav aria-label="Principale">
-        {menu?.items.map((item) => (
-          <a href={item.url} aria-current={isCurrent(item.url) ? "page" : undefined}>
-            {item.label}
-          </a>
-        ))}
-      </nav>
-      <a class="cart" href="/panier">
-        Panier{" "}
-        <span class="count" data-cart-count>
-          0
-        </span>
-      </a>
+    <header class:list={{ overlay }}>
+      <div class="wrap site-header">
+        <a class="brand" href="/">
+          {siteTitle}
+        </a>
+        <nav aria-label="Principale">
+          {menu?.items.map((item) => (
+            <a href={item.url} aria-current={isCurrent(item.url) ? "page" : undefined}>
+              {item.label}
+            </a>
+          ))}
+        </nav>
+        <a class="cart" href="/panier">
+          Panier{" "}
+          <span class="count" data-cart-count>
+            0
+          </span>
+        </a>
+      </div>
     </header>
     <main id="contenu" tabindex="-1">
       <slot />
@@ -102,21 +106,31 @@ const isCurrent = (url: string) => pathname === url || pathname.startsWith(`${ur
     z-index: 10;
     padding: 0.6rem 1rem;
     background: var(--ink);
-    color: #fff;
+    color: var(--black);
   }
   .skip:focus {
     top: 1rem;
+  }
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 4;
+    background: linear-gradient(rgb(6 8 9 / 0.95) 45%, rgb(6 8 9 / 0.75) 75%, transparent);
+  }
+  .overlay {
+    margin-bottom: calc(var(--header) * -1);
   }
   .site-header {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 0.5rem 2rem;
+    min-height: var(--header);
     padding-block: 1.1rem;
   }
   .brand {
-    font: 800 1.35rem/1 var(--display);
-    letter-spacing: -0.03em;
+    font: 600 1.2rem/1 var(--display);
+    letter-spacing: -0.04em;
     text-decoration: none;
   }
   .site-header nav {
@@ -133,10 +147,11 @@ const isCurrent = (url: string) => pathname === url || pathname.startsWith(`${ur
   nav a:hover,
   nav a[aria-current] {
     text-decoration: underline;
-    text-decoration-thickness: 2px;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.4em;
   }
   .cart {
-    font-weight: 600;
+    font-weight: 500;
   }
   .count {
     display: inline-block;
@@ -144,7 +159,8 @@ const isCurrent = (url: string) => pathname === url || pathname.startsWith(`${ur
     padding: 0.1em 0.45em;
     border-radius: 99px;
     background: var(--ink);
-    color: #fff;
+    color: var(--black);
+    font-size: 0.9rem;
     text-align: center;
     font-variant-numeric: tabular-nums;
   }
@@ -158,16 +174,15 @@ const isCurrent = (url: string) => pathname === url || pathname.startsWith(`${ur
     z-index: 5;
     max-width: min(24rem, calc(100vw - 2rem));
     padding: 0.9rem 1.1rem;
-    border-radius: 6px;
+    border-radius: 0.75rem;
     background: var(--ink);
-    color: #fff;
+    color: var(--black);
   }
   .cart-status:empty {
     padding: 0;
   }
   footer {
-    background: var(--ink);
-    color: #fff;
+    border-top: 1px solid var(--line);
   }
   footer .wrap {
     display: flex;
@@ -181,6 +196,16 @@ const isCurrent = (url: string) => pathname === url || pathname.startsWith(`${ur
     display: flex;
     flex-wrap: wrap;
     gap: 0 1.5rem;
+  }
+  @media (max-width: 50rem) {
+    header {
+      position: relative;
+    }
+    .overlay {
+      position: absolute;
+      width: 100%;
+      margin: 0;
+    }
   }
   @media (max-width: 40rem) {
     .site-header nav {

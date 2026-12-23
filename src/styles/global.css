@@ -1,27 +1,24 @@
-@import "@fontsource-variable/bricolage-grotesque/wght.css";
-@import "@fontsource-variable/atkinson-hyperlegible-next/wght.css";
+@import "@fontsource-variable/host-grotesk/wght.css";
 
 :root {
-  --ink: #14181f;
-  --muted: #545c69;
-  --paper: #ffffff;
-  --mist: #edf1f5;
-  --line: #cdd4dd;
-  --cobalt: #2747d8;
-  --cobalt-dark: #1a33a8;
-  --tomato: #c93a20;
-  --sun: #f2b81f;
-  --forest: #0f3d33;
-  --mint: #9adcc0;
-  --lilac: #c9b3f2;
+  font-size: max(100%, 50% + 0.5556vw);
+  --black: #060809;
+  --coal: #111516;
+  --ink: #f5ede3;
+  --muted: #aaa59c;
+  --lamp: #ffab66;
+  --line: #2a2f30;
+  --danger: #ff9a86;
 
-  --display: "Bricolage Grotesque Variable", system-ui, sans-serif;
-  --text: "Atkinson Hyperlegible Next Variable", system-ui, sans-serif;
+  --display: "Host Grotesk Variable", system-ui, sans-serif;
+  --text: "Host Grotesk Variable", system-ui, sans-serif;
 
-  --page: 76rem;
+  /* Au-delà de 1440 px, la page garde ses proportions au lieu de se tasser au centre. */
+  --page: clamp(78rem, 86.7vw, 140rem);
+  --header: 5rem;
   --gutter: clamp(1.25rem, 4vw, 3rem);
   --section: clamp(3.5rem, 8vw, 6.5rem);
-  color-scheme: light;
+  color-scheme: dark;
 }
 
 *,
@@ -32,7 +29,7 @@
 
 body {
   margin: 0;
-  background: var(--paper);
+  background: var(--black);
   color: var(--ink);
   font: 400 1.0625rem/1.6 var(--text);
   -webkit-font-smoothing: antialiased;
@@ -43,20 +40,20 @@ h2,
 h3 {
   margin: 0;
   font-family: var(--display);
-  font-weight: 700;
-  line-height: 1.08;
-  letter-spacing: -0.02em;
+  font-weight: 400;
+  line-height: 1.04;
+  letter-spacing: -0.04em;
   text-wrap: balance;
 }
 h1 {
-  font-size: clamp(2.4rem, 6vw, 4.5rem);
+  font-size: clamp(3rem, 8vw, 7.5rem);
 }
 h2 {
-  font-size: clamp(1.7rem, 3.4vw, 2.5rem);
+  font-size: clamp(1.9rem, 3.4vw, 2.75rem);
 }
 h3 {
-  font-size: 1.3rem;
-  letter-spacing: -0.01em;
+  font-size: 1.25rem;
+  letter-spacing: -0.02em;
 }
 p {
   margin: 0;
@@ -72,7 +69,7 @@ a {
   text-underline-offset: 0.2em;
 }
 :focus-visible {
-  outline: 3px solid var(--cobalt);
+  outline: 2px solid var(--lamp);
   outline-offset: 3px;
 }
 [hidden] {
@@ -104,38 +101,41 @@ a {
 .lead {
   max-width: 38rem;
   color: var(--muted);
-  font-size: 1.2rem;
+  font-size: 1.15rem;
 }
-.offer-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
-  gap: 2.5rem 1.5rem;
-}
-
 .button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   min-height: 2.9rem;
-  padding: 0.6rem 1.25rem;
+  padding: 0.7rem 1.25rem;
   border: 0;
-  border-radius: 6px;
-  background: var(--cobalt);
-  color: #fff;
-  font: 600 1rem/1.2 var(--text);
+  border-radius: 99px;
+  background: var(--ink);
+  color: var(--black);
+  font: 500 1rem/1.2 var(--text);
+  letter-spacing: -0.01em;
   text-decoration: none;
   cursor: pointer;
   transition: background-color 0.15s;
 }
 .button:hover {
-  background: var(--cobalt-dark);
+  background: #ffd9b5;
 }
 .button:disabled {
-  background: var(--muted);
+  background: #8d887f;
   cursor: progress;
 }
+.button.ghost {
+  background: rgb(6 8 9 / 0.35);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px rgb(245 237 227 / 0.4);
+}
+.button.ghost:hover {
+  background: rgb(245 237 227 / 0.14);
+}
 .button.quiet {
-  background: var(--mist);
+  background: var(--coal);
   color: var(--ink);
 }
 .button.quiet:hover {
@@ -179,9 +179,9 @@ a {
 .field textarea {
   width: 100%;
   padding: 0.7rem 0.85rem;
-  border: 1px solid #7d8693;
-  border-radius: 6px;
-  background: #fff;
+  border: 1px solid #6f6b65;
+  border-radius: 0.6rem;
+  background: var(--black);
   color: inherit;
   font: inherit;
 }
@@ -190,11 +190,11 @@ a {
   resize: vertical;
 }
 .field [aria-invalid="true"] {
-  border-color: var(--tomato);
-  box-shadow: 0 0 0 1px var(--tomato);
+  border-color: var(--danger);
+  box-shadow: 0 0 0 1px var(--danger);
 }
 .error {
-  color: var(--tomato);
+  color: var(--danger);
   font-weight: 600;
 }
 .error:empty {
