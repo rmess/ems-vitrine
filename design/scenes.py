@@ -343,8 +343,12 @@ def telephone():
         o.parent = ph
     light((-3.6, 1.6, 1.4), (0, 0, 0), 0.8, 190, COLD, 4.5)
     light((3.4, 1.8, 1.2), (0, 0, 0), 0.8, 210, (1, 0.62, 0.34), 4.5)
-    light((-2.6, -5.2, 0.6), (0, 0, 0), 0.6, 95, (1, 0.86, 0.72), 12.0)
-    light((3.2, -5.0, 0.4), (0, 0, 0), 0.4, 60, COLD, 12.0)
+    # ces deux lumières éclairent sans se refléter en bandes sur l'écran
+    for o in (
+        light((-2.6, -5.2, 0.6), (0, 0, 0), 0.6, 95, (1, 0.86, 0.72), 12.0),
+        light((3.2, -5.0, 0.4), (0, 0, 0), 0.4, 60, COLD, 12.0),
+    ):
+        o.visible_glossy = False
     light((0, 3.5, 5), (0, 0, 0), 3, 60, WARM, 0.6)
 
     def step(t):

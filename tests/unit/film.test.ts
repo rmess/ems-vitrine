@@ -33,14 +33,14 @@ describe("avancement", () => {
 
 describe("chargement", () => {
   it("demande chaque image une fois, les extrémités d'abord", () => {
-    const order = loadOrder(37);
-    expect(order.slice(0, 2)).toEqual([0, 36]);
-    expect([...order].sort((a, b) => a - b)).toEqual(Array.from({ length: 37 }, (_, i) => i));
+    const order = loadOrder(73);
+    expect(order.slice(0, 2)).toEqual([0, 72]);
+    expect([...order].sort((a, b) => a - b)).toEqual(Array.from({ length: 73 }, (_, i) => i));
   });
 
   it("prend une image sur deux quand on le demande", () => {
-    expect(loadOrder(37, 2).every((index) => index % 2 === 0)).toBe(true);
-    expect(loadOrder(37, 2)).toHaveLength(19);
+    expect(loadOrder(73, 2).every((index) => index % 2 === 0)).toBe(true);
+    expect(loadOrder(73, 2)).toHaveLength(37);
   });
 
   it("retombe sur l'image chargée la plus proche", () => {

@@ -1,5 +1,5 @@
 /** Nombre d'images de chaque séquence, numérotées à partir de 0. */
-export const FRAME_COUNT = 37;
+export const FRAME_COUNT = 73;
 
 /** Avancement d'une séquence, de 0 à 1, pendant que sa section traverse l'écran. */
 export function sceneProgress(top: number, height: number, viewport: number): number {
