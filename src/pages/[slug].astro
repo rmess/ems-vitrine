@@ -1,0 +1,41 @@
+---
+import { decodeSlug, getEmDashEntry, getSeoMeta, getSiteSettings } from "emdash";
+import { PortableText } from "emdash/ui";
+import Base from "../layouts/Base.astro";
+
+const slug = decodeSlug(Astro.params.slug);
+if (!slug) return Astro.rewrite("/404");
+
+const { entry, error } = await getEmDashEntry("pages", slug);
+if (error) throw error;
+if (!entry) return Astro.rewrite("/404");
+
+const settings = await getSiteSettings();
+const seo = getSeoMeta(entry, {
+  siteTitle: settings.title ?? "",
+  siteUrl: Astro.url.origin,
+  path: `/${slug}`,
+});
+---
+
+<Base
+  title={seo.title}
+  description={seo.description}
+  canonical={seo.canonical}
+  content={{ collection: "pages", id: entry.data.id, slug }}
+>
+  <div class="wrap page-head">
+    <h1 {...entry.edit.title}>{entry.data.title}</h1>
+  </div>
+  <div class="wrap body">
+    <div class="prose">
+      <PortableText value={entry.data.contenu} />
+    </div>
+  </div>
+</Base>
+
+<style>
+  .body {
+    padding-bottom: var(--section);
+  }
+</style>

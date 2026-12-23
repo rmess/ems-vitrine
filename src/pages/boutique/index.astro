@@ -1,0 +1,73 @@
+---
+import OfferCard from "../../components/OfferCard.astro";
+import Base from "../../layouts/Base.astro";
+import { listActivities, listOffers } from "../../lib/catalogue";
+
+const [activities, offers] = await Promise.all([listActivities(), listOffers()]);
+const filters = activities.filter(({ data }) =>
+  offers.some((offer) => offer.activity?.slug === data.slug),
+);
+const requested = Astro.url.searchParams.get("activite");
+const active = filters.find(({ data }) => data.slug === requested)?.data;
+const shown = active ? offers.filter((offer) => offer.activity?.slug === active.slug) : offers;
+---
+
+<Base
+  title={active ? `Boutique : ${active.title}` : "Boutique"}
+  description="Séances, ateliers et forfaits à réserver en ligne."
+>
+  <div class="wrap page-head">
+    <h1>Boutique</h1>
+    <nav aria-label="Filtrer par activité">
+      <a href="/boutique" aria-current={active ? undefined : "true"}>
+        Tout
+      </a>
+      {filters.map(({ data }) => (
+        <a
+          href={`/boutique?activite=${data.slug}`}
+          aria-current={data.slug === active?.slug ? "true" : undefined}
+        >
+          {data.title}
+        </a>
+      ))}
+    </nav>
+  </div>
+  <section class="wrap results" aria-label="Offres">
+    <h2 class="visually-hidden">{active ? active.title : "Toutes les offres"}</h2>
+    {shown.length > 0 ? (
+      <div class="offer-grid">
+        {shown.map((offer) => (
+          <OfferCard offer={offer} />
+        ))}
+      </div>
+    ) : (
+      <p class="lead">
+        Aucune offre pour le moment. <a href="/contact">Écrivez-moi</a> pour une demande précise.
+      </p>
+    )}
+  </section>
+</Base>
+
+<style>
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  nav a {
+    padding: 0.45rem 0.9rem;
+    border-radius: 6px;
+    background: var(--mist);
+    text-decoration: none;
+  }
+  nav a:hover {
+    background: var(--line);
+  }
+  nav a[aria-current] {
+    background: var(--ink);
+    color: #fff;
+  }
+  .results {
+    padding-bottom: var(--section);
+  }
+</style>

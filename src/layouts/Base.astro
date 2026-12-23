@@ -1,0 +1,197 @@
+---
+import "../styles/global.css";
+import { getMenu, getSiteSettings } from "emdash";
+import { createPublicPageContext } from "emdash/page";
+import { EmDashBodyEnd, EmDashBodyStart, EmDashHead } from "emdash/ui";
+
+interface Props {
+  title?: string | undefined;
+  description?: string | null | undefined;
+  canonical?: string | null | undefined;
+  content?: { collection: string; id: string; slug: string } | undefined;
+}
+
+const { title, description, canonical, content } = Astro.props;
+const [settings, menu, footer] = await Promise.all([
+  getSiteSettings(),
+  getMenu("principal"),
+  getMenu("pied"),
+]);
+
+const siteTitle = settings.title ?? "EMS Vitrine";
+const fullTitle =
+  !title || title === siteTitle || title.endsWith(` | ${siteTitle}`)
+    ? (title ?? siteTitle)
+    : `${title} | ${siteTitle}`;
+const page = createPublicPageContext({
+  Astro: {
+    url: Astro.url,
+    ...(Astro.currentLocale ? { currentLocale: Astro.currentLocale } : {}),
+  },
+  kind: content ? "content" : "custom",
+  pageType: "website",
+  title: fullTitle,
+  pageTitle: title ?? siteTitle,
+  description: description ?? settings.tagline ?? null,
+  siteName: siteTitle,
+  ...(canonical ? { canonical } : {}),
+  ...(content ? { content } : {}),
+});
+const { pathname } = Astro.url;
+const isCurrent = (url: string) => pathname === url || pathname.startsWith(`${url}/`);
+---
+
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <EmDashHead page={page} />
+  </head>
+  <body>
+    <EmDashBodyStart page={page} />
+    <a class="skip" href="#contenu">
+      Aller au contenu
+    </a>
+    <header class="wrap site-header">
+      <a class="brand" href="/">
+        {siteTitle}
+      </a>
+      <nav aria-label="Principale">
+        {menu?.items.map((item) => (
+          <a href={item.url} aria-current={isCurrent(item.url) ? "page" : undefined}>
+            {item.label}
+          </a>
+        ))}
+      </nav>
+      <a class="cart" href="/panier">
+        Panier{" "}
+        <span class="count" data-cart-count>
+          0
+        </span>
+      </a>
+    </header>
+    <main id="contenu" tabindex="-1">
+      <slot />
+    </main>
+    <p class="cart-status" role="status" data-cart-status></p>
+    <footer>
+      <div class="wrap">
+        <p class="brand">{siteTitle}</p>
+        <nav aria-label="Pied de page">
+          {footer?.items.map((item) => (
+            <a href={item.url}>{item.label}</a>
+          ))}
+        </nav>
+      </div>
+    </footer>
+    <script>
+      import "../scripts/header-cart";
+    </script>
+    <EmDashBodyEnd page={page} />
+  </body>
+</html>
+
+<style>
+  .skip {
+    position: absolute;
+    top: -4rem;
+    left: 1rem;
+    z-index: 10;
+    padding: 0.6rem 1rem;
+    background: var(--ink);
+    color: #fff;
+  }
+  .skip:focus {
+    top: 1rem;
+  }
+  .site-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 2rem;
+    padding-block: 1.1rem;
+  }
+  .brand {
+    font: 800 1.35rem/1 var(--display);
+    letter-spacing: -0.03em;
+    text-decoration: none;
+  }
+  .site-header nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.5rem;
+    margin-left: auto;
+  }
+  nav a,
+  .cart {
+    padding-block: 0.5rem;
+    text-decoration: none;
+  }
+  nav a:hover,
+  nav a[aria-current] {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+  }
+  .cart {
+    font-weight: 600;
+  }
+  .count {
+    display: inline-block;
+    min-width: 1.7em;
+    padding: 0.1em 0.45em;
+    border-radius: 99px;
+    background: var(--ink);
+    color: #fff;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+  main:focus {
+    outline: none;
+  }
+  .cart-status {
+    position: fixed;
+    right: 1rem;
+    bottom: 1rem;
+    z-index: 5;
+    max-width: min(24rem, calc(100vw - 2rem));
+    padding: 0.9rem 1.1rem;
+    border-radius: 6px;
+    background: var(--ink);
+    color: #fff;
+  }
+  .cart-status:empty {
+    padding: 0;
+  }
+  footer {
+    background: var(--ink);
+    color: #fff;
+  }
+  footer .wrap {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+    padding-block: 2.5rem;
+  }
+  footer nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.5rem;
+  }
+  @media (max-width: 40rem) {
+    .site-header nav {
+      order: 3;
+      width: 100%;
+      margin: 0;
+      justify-content: space-between;
+      gap: 0 0.75rem;
+    }
+    .cart {
+      margin-left: auto;
+    }
+  }
+</style>

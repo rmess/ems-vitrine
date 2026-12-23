@@ -1,0 +1,14 @@
+node_modules/
+dist/
+dist-e2e/
+.astro/
+.emdash/
+uploads/
+data*.db
+data*.db-*
+.env
+.env.*
+!.env.example
+playwright-report/
+test-results/
+.DS_Store

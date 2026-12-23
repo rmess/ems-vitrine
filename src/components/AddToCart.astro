@@ -1,0 +1,20 @@
+---
+interface Props {
+  slug: string;
+  title: string;
+  /** Libellé complet, pour la page d'une offre. */
+  full?: boolean;
+}
+
+const { slug, title, full = false } = Astro.props;
+---
+
+<button class="button" type="button" data-add-to-cart={slug} data-title={title}>
+  {full ? (
+    "Ajouter au panier"
+  ) : (
+    <>
+      Ajouter<span class="visually-hidden">&nbsp;{title} au panier</span>
+    </>
+  )}
+</button>

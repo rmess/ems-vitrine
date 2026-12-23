@@ -1,0 +1,9 @@
+{
+  "extends": "astro/tsconfigs/strictest",
+  "compilerOptions": {
+    "types": ["node"],
+    "jsx": "react-jsx"
+  },
+  "include": ["src", "tests", "scripts", "*.config.*", ".astro/types.d.ts", "emdash-env.d.ts"],
+  "exclude": ["dist", "dist-e2e", "node_modules"]
+}

@@ -1,0 +1,41 @@
+---
+import IdentityFields from "../components/IdentityFields.astro";
+import Base from "../layouts/Base.astro";
+---
+
+<Base title="Contact" description="Une question ou une demande particulière ? Écrivez-moi.">
+  <div class="wrap page-head">
+    <h1 id="titre" tabindex="-1">
+      Contact
+    </h1>
+    <p class="lead" data-intro>
+      Une question, une demande particulière, un groupe ? Dites-moi ce que vous avez en tête.
+    </p>
+  </div>
+  <div class="wrap box">
+    <form class="form" data-contact-form novalidate>
+      <IdentityFields />
+      <div class="field">
+        <label for="message">Votre message</label>
+        <textarea id="message" name="message" aria-describedby="message-error"></textarea>
+        <p class="error" id="message-error" data-error-for="message"></p>
+      </div>
+      <p class="error" role="alert" data-form-error></p>
+      <button class="button" type="submit">
+        Envoyer le message
+      </button>
+    </form>
+  </div>
+  <script>
+    import "../scripts/contact-page";
+  </script>
+</Base>
+
+<style>
+  .box {
+    padding-bottom: var(--section);
+  }
+  form {
+    max-width: 36rem;
+  }
+</style>
