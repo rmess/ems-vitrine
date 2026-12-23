@@ -372,7 +372,7 @@ const SCENES = {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    object-position: 72% 50%;
+    object-position: 40% 50%;
     mask-image: linear-gradient(transparent, #000 30%);
   }
   .end .wrap {
@@ -384,7 +384,7 @@ const SCENES = {
   }
   .end h2 {
     max-width: 8ch;
-    font-size: clamp(3rem, 7.5vw, 7.5rem);
+    font-size: clamp(3rem, 6vw, 6rem);
     line-height: 0.95;
     letter-spacing: -0.055em;
   }
@@ -410,6 +410,9 @@ const SCENES = {
     }
     .faq {
       grid-template-columns: minmax(0, 1fr);
+    }
+    .end img {
+      object-position: 72% 50%;
     }
     .end::before {
       content: "";
