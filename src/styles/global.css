@@ -1,15 +1,13 @@
 @import "@fontsource-variable/host-grotesk/wght.css";
 
 :root {
-  --navy: #18183d;
-  --violet-strong: #6d3fe0;
-  --lilac: #c4b5fd;
-  --ink: #18183d;
-  --muted: #5f5c78;
-  --paper: #ffffff;
-  --mist: #f6f4fb;
-  --line: #dfdbea;
-  --danger: #b42318;
+  --black: #060809;
+  --coal: #111516;
+  --ink: #f5ede3;
+  --muted: #aaa59c;
+  --lamp: #ffab66;
+  --line: #2a2f30;
+  --danger: #ff9a86;
 
   --display: "Host Grotesk Variable", system-ui, sans-serif;
   --text: "Host Grotesk Variable", system-ui, sans-serif;
@@ -18,7 +16,7 @@
   --header: 5rem;
   --gutter: clamp(1.25rem, 4vw, 3rem);
   --section: clamp(3.5rem, 8vw, 6.5rem);
-  color-scheme: light;
+  color-scheme: dark;
 }
 
 *,
@@ -29,7 +27,7 @@
 
 body {
   margin: 0;
-  background: var(--paper);
+  background: var(--black);
   color: var(--ink);
   font: 400 1.0625rem/1.6 var(--text);
   -webkit-font-smoothing: antialiased;
@@ -40,13 +38,13 @@ h2,
 h3 {
   margin: 0;
   font-family: var(--display);
-  font-weight: 500;
-  line-height: 1.06;
+  font-weight: 400;
+  line-height: 1.04;
   letter-spacing: -0.04em;
   text-wrap: balance;
 }
 h1 {
-  font-size: clamp(2.6rem, 5.6vw, 4.75rem);
+  font-size: clamp(3rem, 8vw, 7.5rem);
 }
 h2 {
   font-size: clamp(1.9rem, 3.4vw, 2.75rem);
@@ -69,7 +67,7 @@ a {
   text-underline-offset: 0.2em;
 }
 :focus-visible {
-  outline: 3px solid var(--violet-strong);
+  outline: 2px solid var(--lamp);
   outline-offset: 3px;
 }
 [hidden] {
@@ -110,9 +108,9 @@ a {
   min-height: 2.9rem;
   padding: 0.7rem 1.25rem;
   border: 0;
-  border-radius: 0.75rem;
-  background: var(--violet-strong);
-  color: #fff;
+  border-radius: 99px;
+  background: var(--ink);
+  color: var(--black);
   font: 500 1rem/1.2 var(--text);
   letter-spacing: -0.01em;
   text-decoration: none;
@@ -120,38 +118,22 @@ a {
   transition: background-color 0.15s;
 }
 .button:hover {
-  background: #5a2fc4;
+  background: #ffd9b5;
 }
 .button:disabled {
-  background: var(--muted);
+  background: #8d887f;
   cursor: progress;
 }
-.dark {
-  background: var(--navy);
-  color: #fff;
-}
-.dark .lead {
-  color: #d6d1ec;
-}
-.dark :focus-visible {
-  outline-color: var(--lilac);
-}
 .button.ghost {
-  background: transparent;
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.45);
+  background: rgb(6 8 9 / 0.35);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px rgb(245 237 227 / 0.4);
 }
 .button.ghost:hover {
-  background: rgb(255 255 255 / 0.12);
-}
-.button.light {
-  background: #fff;
-  color: var(--ink);
-}
-.button.light:hover {
-  background: #e6defc;
+  background: rgb(245 237 227 / 0.14);
 }
 .button.quiet {
-  background: var(--mist);
+  background: var(--coal);
   color: var(--ink);
 }
 .button.quiet:hover {
@@ -195,9 +177,9 @@ a {
 .field textarea {
   width: 100%;
   padding: 0.7rem 0.85rem;
-  border: 1px solid #87839d;
+  border: 1px solid #6f6b65;
   border-radius: 0.6rem;
-  background: #fff;
+  background: var(--black);
   color: inherit;
   font: inherit;
 }

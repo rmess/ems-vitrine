@@ -11,12 +11,10 @@ const catalogue = (await listOffers()).map(({ slug, title, priceCents }) => ({
 ---
 
 <Base title="Panier" description="Votre sélection et votre demande de devis.">
-  <div class="dark">
-    <div class="wrap page-head">
-      <h1 id="titre" tabindex="-1">
-        Votre panier
-      </h1>
-    </div>
+  <div class="wrap page-head">
+    <h1 id="titre" tabindex="-1">
+      Votre panier
+    </h1>
   </div>
   <noscript>
     <p class="wrap">
@@ -44,7 +42,9 @@ const catalogue = (await listOffers()).map(({ slug, title, priceCents }) => ({
       </section>
       <form class="form" data-order-form novalidate>
         <h2>Vos coordonnées</h2>
-        <p>Aucun paiement maintenant : je vous recontacte pour fixer la date et le règlement.</p>
+        <p>
+          Aucun paiement maintenant : je vous recontacte pour convenir du démarrage et du règlement.
+        </p>
         <IdentityFields />
         <div class="field">
           <label for="phone">
@@ -91,7 +91,7 @@ const catalogue = (await listOffers()).map(({ slug, title, priceCents }) => ({
 
 <style>
   .cart-page {
-    padding-top: 3rem;
+    padding-top: 1rem;
     padding-bottom: var(--section);
   }
   .columns {
@@ -110,7 +110,7 @@ const catalogue = (await listOffers()).map(({ slug, title, priceCents }) => ({
     justify-content: space-between;
     align-items: baseline;
     padding-block: 1.25rem;
-    border-top: 2px solid var(--ink);
+    border-top: 1px solid var(--muted);
   }
   .total strong {
     font: 500 1.8rem/1 var(--display);
@@ -119,12 +119,12 @@ const catalogue = (await listOffers()).map(({ slug, title, priceCents }) => ({
     margin-bottom: 1rem;
     padding: 0.8rem 1rem;
     border-radius: 14px;
-    background: var(--mist);
+    background: var(--coal);
   }
   .form {
     padding: clamp(1.25rem, 3vw, 2rem);
     border-radius: 14px;
-    background: var(--mist);
+    background: var(--coal);
   }
   .form h2 {
     font-size: 1.5rem;
@@ -163,7 +163,7 @@ const catalogue = (await listOffers()).map(({ slug, title, priceCents }) => ({
     height: 2.5rem;
     border: 0;
     border-radius: 0.6rem;
-    background: var(--mist);
+    background: var(--coal);
     color: inherit;
     font: 600 1.2rem/1 var(--text);
     cursor: pointer;

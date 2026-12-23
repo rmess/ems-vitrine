@@ -51,15 +51,18 @@ test("l'accueil présente les trois offres, dans l'ordre", async ({ page }) => {
   ]);
 });
 
-test("les maquettes se chargent et tiennent dans la page", async ({ page }) => {
+test("les séquences avancent avec le défilement", async ({ page }) => {
   await page.goto("/");
-  for (const offer of await page.locator("[data-offer]").all()) {
-    await offer.scrollIntoViewIfNeeded();
-    for (const image of await offer.locator("img").all()) {
-      await expect
-        .poll(() => image.evaluate((node: HTMLImageElement) => node.naturalWidth))
-        .toBeGreaterThan(0);
-    }
+  const scenes = page.locator("[data-scene]");
+  await expect(scenes).toHaveCount(3);
+  for (const scene of await scenes.all()) {
+    // Fin de la scène : son bas touche le bas de l'écran.
+    await scene.evaluate((node) => node.scrollIntoView({ block: "end", behavior: "instant" }));
+    await expect(scene).toHaveAttribute("data-ready", "");
+    await expect
+      .poll(() => scene.evaluate((node) => Number(node.style.getPropertyValue("--progress"))))
+      .toBeGreaterThan(0.99);
+    await expect(scene.locator("[data-offer]")).toHaveCSS("opacity", "1");
   }
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
@@ -67,10 +70,20 @@ test("les maquettes se chargent et tiennent dans la page", async ({ page }) => {
   expect(overflow).toBe(0);
 });
 
-test("« réduire les animations » fige les maquettes", async ({ page }) => {
+test("« réduire les animations » : images fixes, textes visibles, aucune séquence", async ({
+  page,
+}) => {
+  const frames: string[] = [];
+  page.on("request", (request) => {
+    if (request.url().includes("/film/")) frames.push(request.url());
+  });
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
-  await expect(page.locator(".move").first()).toHaveCSS("animation-name", "none");
+  await page.waitForLoadState("networkidle");
+  for (const offer of await page.locator("[data-offer]").all()) {
+    await expect(offer).toHaveCSS("opacity", "1");
+  }
+  expect(frames).toEqual([]);
 });
 
 test("commander, des offres à la confirmation", async ({ page }) => {

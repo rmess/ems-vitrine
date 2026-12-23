@@ -1,8 +1,8 @@
 ---
 import { getEmDashCollection, getSiteSettings } from "emdash";
-import dusk from "../assets/crepuscule.webp";
+import street from "../assets/rue.webp";
 import AddToCart from "../components/AddToCart.astro";
-import Mockup from "../components/Mockup.astro";
+import Still from "../components/Still.astro";
 import Base from "../layouts/Base.astro";
 import { listOffers } from "../lib/catalogue";
 import { formatCents } from "../lib/money";
@@ -13,97 +13,89 @@ const [settings, offers, questions] = await Promise.all([
   getEmDashCollection("questions", { orderBy: { ordre: "asc" }, limit: 20 }),
 ]);
 if (questions.error) throw questions.error;
+
+/** Séquence de chaque offre et position horizontale de son sujet dans l'image. */
+const SCENES = {
+  vitrine: { name: "vitrine", focus: 0.73 },
+  ecommerce: { name: "coffret", focus: 0.69 },
+  mobile: { name: "telephone", focus: 0.69 },
+} as const;
 ---
 
-<Base description="Sites vitrines, boutiques en ligne et apps mobiles, conçus et développés sur mesure.">
-  <section class="dark hero">
-    <div class="wrap intro">
-      <h1>{settings.tagline}</h1>
-      <div class="pitch">
-        <p class="lead">
-          Sites vitrines, boutiques en ligne et apps mobiles, conçus et développés sur mesure.
+<Base
+  overlay
+  description="Sites vitrines, boutiques en ligne et apps mobiles, conçus et développés sur mesure."
+>
+  {offers.length === 0 && <h1 class="wrap section">{settings.tagline}</h1>}
+  {offers.map((offer, index) => {
+    const scene = SCENES[offer.motif];
+    return (
+      <section
+        class:list={["scene", { opening: index === 0 }]}
+        data-scene={scene.name}
+        data-focus={scene.focus}
+      >
+        <div class="screen">
+          <div class="picture" aria-hidden="true">
+            <Still motif={offer.motif} sizes="100vw" eager={index === 0} sequence={scene.name} />
+            <canvas />
+          </div>
+          {index === 0 && (
+            <div class="wrap title">
+              <h1>{settings.tagline}</h1>
+              <p class="lead">
+                Sites vitrines, boutiques en ligne et apps mobiles, conçus et développés sur mesure.
+              </p>
+              <a class="button ghost" href="/contact">
+                Parler de mon projet
+              </a>
+            </div>
+          )}
+          <article class="wrap offer" data-offer>
+            <h2>{offer.title}</h2>
+            <p class="lead">{offer.summary}</p>
+            <p class="facts">
+              <strong>{formatCents(offer.priceCents)}</strong>
+              {offer.duration && <span>{offer.duration}</span>}
+            </p>
+            <div class="actions">
+              <AddToCart slug={offer.slug} title={offer.title} />
+              <a class="button ghost" href={`/boutique/${offer.slug}`}>
+                Voir le détail<span class="visually-hidden">&nbsp;: {offer.title}</span>
+              </a>
+            </div>
+          </article>
+        </div>
+      </section>
+    );
+  })}
+
+  <section class="wrap section" aria-labelledby="comment">
+    <h2 id="comment">De l'idée à la mise en ligne</h2>
+    <ol>
+      <li>
+        <h3>On cadre</h3>
+        <p>
+          Un échange pour comprendre votre activité, vos clients et ce que le projet doit changer.
         </p>
-        <div class="actions">
-          <a class="button light" href="#offres">
-            Voir les offres
-          </a>
-          <a class="button ghost" href="/contact">
-            Parler de mon projet
-          </a>
-        </div>
-      </div>
-    </div>
-    <div class="wrap scene">
-      <div class="main">
-        <Mockup motif="vitrine" sizes="(max-width: 80rem) 92vw, 76rem" eager />
-      </div>
-      <div class="side">
-        <Mockup motif="mobile" sizes="(max-width: 80rem) 24vw, 17rem" eager />
-      </div>
-    </div>
-  </section>
-
-  <div class="wrap offers" id="offres">
-    {offers.map((offer) => (
-      <article class:list={["offer", offer.motif]} data-offer>
-        <div class="text">
-          <h2>{offer.title}</h2>
-          <p class="lead">{offer.summary}</p>
-          <p class="facts">
-            <strong>{formatCents(offer.priceCents)}</strong>
-            {offer.duration && <span>{offer.duration}</span>}
-          </p>
-          <div class="actions">
-            <AddToCart slug={offer.slug} title={offer.title} />
-            <a class="button quiet" href={`/boutique/${offer.slug}`}>
-              Voir le détail<span class="visually-hidden">&nbsp;: {offer.title}</span>
-            </a>
-          </div>
-        </div>
-        <div class="panel">
-          <div class="move">
-            <Mockup
-              motif={offer.motif}
-              sizes={
-                offer.motif === "mobile"
-                  ? "(max-width: 60rem) 42vw, 17rem"
-                  : "(max-width: 60rem) 110vw, 60rem"
-              }
-            />
-          </div>
-        </div>
-      </article>
-    ))}
-  </div>
-
-  <section class="mist" aria-labelledby="comment">
-    <div class="wrap section split">
-      <h2 id="comment">De l'idée à la mise en ligne</h2>
-      <ol>
-        <li>
-          <h3>On cadre</h3>
-          <p>
-            Un échange pour comprendre votre activité, vos clients et ce que le projet doit changer.
-          </p>
-        </li>
-        <li>
-          <h3>On prototype</h3>
-          <p>Vous manipulez une maquette et la corrigez avant que le développement commence.</p>
-        </li>
-        <li>
-          <h3>On construit</h3>
-          <p>Vous suivez l'avancement sur une adresse privée, avec un point chaque semaine.</p>
-        </li>
-        <li>
-          <h3>On lance</h3>
-          <p>Mise en ligne, prise en main de l'administration, puis corrections si besoin.</p>
-        </li>
-      </ol>
-    </div>
+      </li>
+      <li>
+        <h3>On prototype</h3>
+        <p>Vous manipulez une maquette et la corrigez avant que le développement commence.</p>
+      </li>
+      <li>
+        <h3>On construit</h3>
+        <p>Vous suivez l'avancement sur une adresse privée, avec un point chaque semaine.</p>
+      </li>
+      <li>
+        <h3>On lance</h3>
+        <p>Mise en ligne, prise en main de l'administration, puis corrections si besoin.</p>
+      </li>
+    </ol>
   </section>
 
   {questions.entries.length > 0 && (
-    <section class="wrap section split" aria-labelledby="faq">
+    <section class="wrap section faq" aria-labelledby="faq">
       <h2 id="faq">Questions fréquentes</h2>
       <div>
         {questions.entries.map(({ data }) => (
@@ -116,93 +108,101 @@ if (questions.error) throw questions.error;
     </section>
   )}
 
-  <section class="wrap" aria-labelledby="suite">
-    <div class="dark end">
-      <img src={dusk.src} width={dusk.width} height={dusk.height} alt="" loading="lazy" />
-      <div>
-        <h2 id="suite">Parlons de votre projet</h2>
-        <p class="lead">Décrivez-le en quelques lignes, même s'il est encore flou.</p>
-        <a class="button light" href="/contact">
-          Écrire un message
-        </a>
-      </div>
+  <section class="end" aria-labelledby="suite">
+    <img src={street.src} width={street.width} height={street.height} alt="" loading="lazy" />
+    <div class="wrap">
+      <h2 id="suite">Parlons de votre projet</h2>
+      <p class="lead">Décrivez-le en quelques lignes, même s'il est encore flou.</p>
+      <a class="button" href="/contact">
+        Écrire un message
+      </a>
     </div>
   </section>
+  <script>
+    import "../scripts/film";
+  </script>
 </Base>
 
 <style>
-  .hero {
-    overflow: hidden;
-    margin-top: calc(var(--header) * -1);
-    padding-top: var(--header);
-    background:
-      radial-gradient(70% 55% at 78% 100%, #b49cf5, transparent),
-      radial-gradient(90% 70% at 25% 105%, #6d4bd8, transparent),
-      linear-gradient(#18183d 35%, #35288a);
+  .scene {
+    --progress: 1;
+    position: relative;
+    height: 260vh;
   }
-  .intro {
+  .opening {
+    height: 340vh;
+  }
+  .screen {
+    position: sticky;
+    top: 0;
+    overflow: hidden;
+    height: 100vh;
+    height: 100svh;
+  }
+  .picture,
+  .picture :global(img),
+  canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .picture :global(img) {
+    object-fit: cover;
+    object-position: 73% 50%;
+  }
+  canvas {
+    opacity: 0;
+  }
+  [data-ready] canvas {
+    opacity: 1;
+  }
+  /* Assombrit le côté du texte, et fond la scène dans la suivante. */
+  .picture::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(transparent 78%, var(--black)),
+      linear-gradient(90deg, rgb(6 8 9 / 0.75), transparent 46%);
+  }
+  .title,
+  .offer {
+    position: absolute;
+    inset: 0;
     display: grid;
-    grid-template-columns: 1.5fr 1fr;
-    align-items: end;
-    gap: 2rem 4rem;
-    padding-block: clamp(3rem, 7vw, 6rem) clamp(2.5rem, 5vw, 4.5rem);
+    align-content: center;
+    justify-items: start;
+    gap: 1.5rem;
+  }
+  .title {
+    align-content: end;
+    padding-bottom: clamp(2.5rem, 9vh, 6rem);
   }
   h1 {
-    max-width: 10ch;
-    font-size: clamp(3.1rem, 7.6vw, 6.75rem);
-    line-height: 0.98;
-    letter-spacing: -0.05em;
+    max-width: 8ch;
+    font-size: clamp(3.4rem, 8vw, 9rem);
+    font-weight: 400;
+    line-height: 0.92;
+    letter-spacing: -0.06em;
   }
-  .pitch {
-    display: grid;
-    gap: 1.75rem;
-  }
-  .actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.6rem;
-  }
-  .scene {
-    position: relative;
-    margin-bottom: -7rem;
-  }
-  .side {
-    position: absolute;
-    right: calc(var(--gutter) - 1.5rem);
-    bottom: 2rem;
-    width: 41%;
-  }
-  .side :global(.frame:first-child) {
-    visibility: hidden;
-  }
-  .side :global(.frame:nth-child(2)) {
-    margin-block: 0;
-  }
-
-  .offers {
-    display: grid;
-    gap: clamp(4.5rem, 10vw, 9rem);
-    padding-block: clamp(4.5rem, 10vw, 9rem);
-  }
-  .offer {
-    display: grid;
-    grid-template-columns: 22rem 1fr;
-    align-items: center;
-    gap: clamp(2rem, 5vw, 5rem);
-  }
-  .text {
-    display: grid;
-    gap: 1.25rem;
+  .title .lead {
+    max-width: 27rem;
   }
   .offer h2 {
-    font-size: clamp(2.3rem, 3.6vw, 3rem);
+    font-size: clamp(2.7rem, 5vw, 5.5rem);
+    font-weight: 400;
+    line-height: 0.95;
+    letter-spacing: -0.055em;
     white-space: nowrap;
+  }
+  .offer .lead {
+    max-width: 24rem;
   }
   .facts {
     display: flex;
     align-items: baseline;
     gap: 0.9rem;
-    padding-block: 0.4rem;
     color: var(--muted);
   }
   .facts strong {
@@ -211,110 +211,130 @@ if (questions.error) throw questions.error;
     font-weight: 500;
     letter-spacing: -0.03em;
   }
-  .panel {
-    position: relative;
-    overflow: hidden;
-    height: clamp(21rem, 47vw, 39rem);
-    border-radius: 1.5rem;
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
   }
-  .vitrine .panel {
-    background: linear-gradient(160deg, #ece7fb, #cfc2f5);
-  }
-  .ecommerce .panel {
-    background: linear-gradient(200deg, #f4ebf1, #dccfe9);
-  }
-  .mobile .panel {
-    background: linear-gradient(170deg, #211d56, #7a5ae0);
-  }
-  /* Le site vitrine déborde du cadre ; la boutique et l'app y tiennent en entier. */
-  .move {
-    position: absolute;
-    top: 12%;
-    left: 9%;
-    width: 122%;
-  }
-  .ecommerce .panel {
-    height: clamp(17rem, 42vw, 35rem);
-  }
-  .ecommerce .move {
-    top: 14%;
-    left: 5%;
-    width: 90%;
-  }
-  .mobile .move {
-    left: 50%;
-    width: min(76%, 35rem);
-    translate: -50%;
-  }
-  .ecommerce .text {
-    order: 1;
-  }
-  .ecommerce {
-    grid-template-columns: 1fr 22rem;
-  }
-  @supports (animation-timeline: view()) {
-    @media (prefers-reduced-motion: no-preference) {
-      .move {
-        animation: rise linear both;
-        animation-timeline: view();
-      }
+
+  /* Le texte suit la séquence : l'accueil s'efface, puis l'offre arrive. */
+  @media (prefers-reduced-motion: no-preference) {
+    .title {
+      --out: clamp(0, var(--progress) * 4.5 - 0.35, 1);
+      opacity: calc(1 - var(--out));
+      translate: 0 calc(var(--out) * -4rem);
+    }
+    .offer {
+      --in: clamp(0, var(--progress) * 4 - 0.5, 1);
+      opacity: var(--in);
+      translate: 0 calc((1 - var(--in)) * 3rem);
+    }
+    .opening .offer {
+      --in: clamp(0, var(--progress) * 4 - 2.2, 1);
+    }
+    .scene:not([data-ready]) .title {
+      --out: 0;
+    }
+    .scene:not([data-ready]) .offer {
+      --in: 1;
+    }
+    .opening:not([data-ready]) .offer {
+      --in: 0;
+    }
+    /* Seul le texte lisible reçoit les clics ; le clavier atteint tout. */
+    .title,
+    .offer {
+      pointer-events: none;
+    }
+    .title > *,
+    .offer > * {
+      pointer-events: auto;
+    }
+    .title:has(:focus-visible),
+    .offer:has(:focus-visible) {
+      opacity: 1;
     }
   }
-  @keyframes rise {
-    from {
-      transform: translateY(5rem);
+  /* Sans animation, l'accueil et sa première offre se suivent au lieu de se superposer. */
+  @media (prefers-reduced-motion: reduce) {
+    .scene {
+      height: auto;
     }
-    to {
-      transform: translateY(-3rem);
+    .screen {
+      position: relative;
+      height: auto;
+      min-height: 100svh;
+      display: grid;
+    }
+    .title,
+    .offer {
+      position: relative;
+    }
+    .title {
+      min-height: 80svh;
+    }
+    .offer {
+      min-height: 100svh;
+    }
+    .picture {
+      top: auto;
+      height: 100svh;
     }
   }
 
-  .mist {
-    background: var(--mist);
-  }
-  .split {
-    display: grid;
-    grid-template-columns: 1fr 1.5fr;
-    align-items: start;
-    gap: 2rem 4rem;
+  h2 {
+    font-weight: 400;
   }
   ol {
-    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 2.5rem;
+    margin: clamp(3rem, 7vw, 6rem) 0 0;
     padding: 0;
     list-style: none;
     counter-reset: step;
   }
   li {
     display: grid;
-    grid-template-columns: 2.5rem 1fr 1.6fr;
-    gap: 0.35rem 1rem;
-    padding-block: 1.6rem;
-    border-top: 1px solid var(--line);
+    align-content: start;
+    gap: 0.75rem;
     counter-increment: step;
   }
   li::before {
     content: counter(step);
-    color: var(--violet-strong);
-    font-size: 1.25rem;
-    line-height: 1.3;
+    padding-bottom: 1.25rem;
+    color: var(--lamp);
+    font-size: clamp(3.5rem, 6vw, 5.5rem);
+    line-height: 1;
+    letter-spacing: -0.05em;
   }
   li p,
   details p {
     color: var(--muted);
   }
+  .section h2 {
+    font-size: clamp(2.3rem, 5vw, 4.5rem);
+    letter-spacing: -0.05em;
+  }
+  .faq {
+    display: grid;
+    grid-template-columns: 1fr 1.4fr;
+    align-items: start;
+    gap: 2.5rem 4rem;
+  }
   details {
-    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
   }
   summary {
     display: flex;
     justify-content: space-between;
     gap: 1.5rem;
-    padding-block: 1.4rem;
-    font-size: 1.2rem;
-    font-weight: 500;
-    letter-spacing: -0.015em;
+    padding-block: 1.5rem;
+    font-size: 1.25rem;
+    letter-spacing: -0.02em;
     list-style: none;
     cursor: pointer;
+    transition: color 0.2s;
   }
   summary::-webkit-details-marker {
     display: none;
@@ -324,94 +344,94 @@ if (questions.error) throw questions.error;
     flex: none;
     width: 0.95rem;
     height: 0.95rem;
-    margin-top: 0.4rem;
+    margin-top: 0.45rem;
     background:
       linear-gradient(currentcolor 0 0) center / 100% 1.5px no-repeat,
       linear-gradient(currentcolor 0 0) center / 1.5px 100% no-repeat;
-    transition: rotate 0.25s;
+    transition: rotate 0.3s;
   }
   [open] summary::after {
     rotate: 45deg;
   }
   summary:hover {
-    color: var(--violet-strong);
+    color: var(--lamp);
   }
   details p {
     max-width: 38rem;
-    padding-bottom: 1.6rem;
+    padding-bottom: 1.75rem;
   }
   .end {
+    position: relative;
     display: grid;
-    grid-template-columns: 1.1fr 1fr;
-    overflow: hidden;
-    margin-bottom: var(--section);
-    border-radius: 1.5rem;
+    align-items: end;
+    min-height: min(100svh, 56rem);
   }
   .end img {
-    order: 1;
+    position: absolute;
+    inset: 0;
     width: 100%;
     height: 100%;
-    max-height: 32rem;
     object-fit: cover;
+    object-position: 72% 50%;
+    mask-image: linear-gradient(transparent, #000 30%);
   }
-  .end > div {
+  .end .wrap {
+    position: relative;
     display: grid;
-    align-content: end;
     justify-items: start;
-    gap: 1.25rem;
-    padding: clamp(1.75rem, 4.5vw, 4rem);
+    gap: 1.5rem;
+    padding-block: var(--section);
   }
   .end h2 {
-    font-size: clamp(2.3rem, 4.6vw, 4rem);
+    max-width: 8ch;
+    font-size: clamp(3rem, 7.5vw, 7.5rem);
+    line-height: 0.95;
+    letter-spacing: -0.055em;
+  }
+  .end .lead {
+    max-width: 24rem;
   }
 
-  @media (max-width: 60rem) {
-    .intro,
+  @media (max-width: 50rem) {
+    .picture {
+      height: 64%;
+    }
+    .picture::after {
+      background: linear-gradient(transparent 70%, var(--black));
+    }
     .offer,
-    .ecommerce,
-    .split {
+    .title {
+      align-content: end;
+      gap: 1.1rem;
+      padding-bottom: 2.25rem;
+    }
+    ol {
+      grid-template-columns: 1fr 1fr;
+    }
+    .faq {
       grid-template-columns: minmax(0, 1fr);
     }
-    .ecommerce .text {
-      order: 0;
+    .end::before {
+      content: "";
+      position: absolute;
+      inset: 40% 0 0;
+      z-index: 1;
+      background: linear-gradient(transparent, var(--black) 75%);
     }
-    .panel {
-      height: min(95vw, 36rem);
-    }
-    .ecommerce .panel {
-      height: min(74vw, 34rem);
-    }
-    .mobile .panel {
-      height: min(125vw, 40rem);
-    }
-    .mobile .move {
-      width: min(86%, 26rem);
+    .end .wrap {
+      z-index: 2;
     }
   }
-  @media (max-width: 45rem) {
-    .scene {
-      margin-bottom: -2.5rem;
-    }
-    .main {
-      width: 135%;
-    }
-    .side {
-      right: -0.5rem;
-      bottom: -3.5rem;
-      width: 72%;
-    }
-    li {
-      grid-template-columns: 1.75rem 1fr;
-    }
-    li p {
-      grid-column: 2;
-    }
-    .end {
+  @media (max-width: 30rem) {
+    ol {
       grid-template-columns: 1fr;
     }
-    .end img {
-      order: 0;
-      max-height: 16rem;
+    li {
+      grid-template-columns: 3.5rem 1fr;
+    }
+    li::before {
+      grid-row: span 2;
+      font-size: 3rem;
     }
   }
 </style>
