@@ -3,10 +3,8 @@ import { expect, test } from "@playwright/test";
 
 const PAGES = [
   "/",
-  "/activites",
-  "/activites/photographie",
   "/boutique",
-  "/boutique/atelier-pain-au-levain",
+  "/boutique/site-ecommerce",
   "/panier",
   "/contact",
   "/a-propos",
@@ -37,33 +35,42 @@ for (const path of PAGES) {
 }
 
 test("une adresse inconnue répond 404", async ({ page }) => {
-  for (const path of ["/rien", "/activites/rien", "/boutique/rien"]) {
+  for (const path of ["/rien", "/boutique/rien"]) {
     const response = await page.goto(path);
     expect(response?.status()).toBe(404);
     await expect(page.getByRole("heading", { name: "Page introuvable" })).toBeVisible();
   }
 });
 
-test("la boutique se filtre par activité", async ({ page }) => {
-  await page.goto("/boutique");
-  await expect(page.getByRole("article")).toHaveCount(12);
-  await page
-    .getByRole("navigation", { name: "Filtrer par activité" })
-    .getByRole("link", { name: "Ateliers cuisine" })
-    .click();
-  await expect(page.getByRole("article")).toHaveCount(2);
+test("l'accueil présente les trois offres, dans l'ordre", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator("[data-shape] h2")).toHaveText([
+    "Site vitrine",
+    "Site e-commerce",
+    "App mobile",
+  ]);
+  await expect(page.locator("[data-stage][data-live]")).toBeVisible();
 });
 
-test("réserver, de la boutique à la confirmation", async ({ page }) => {
-  await page.goto("/boutique/atelier-pain-au-levain");
+test("sans WebGL, des dessins fixes remplacent l'animation", async ({ page }) => {
+  await page.addInitScript(() => {
+    HTMLCanvasElement.prototype.getContext = () => null;
+  });
+  await page.goto("/");
+  await expect(page.locator(".still svg")).toHaveCount(3);
+  await expect(page.locator(".still svg").first()).toBeVisible();
+});
+
+test("commander, des offres à la confirmation", async ({ page }) => {
+  await page.goto("/boutique/site-ecommerce");
   const add = page.getByRole("button", { name: /Ajouter/ });
   await add.click();
   await add.click();
   await page.getByRole("link", { name: "Voir le panier" }).click();
 
-  await expect(page.locator("[data-total]")).toHaveText(/110,00/);
+  await expect(page.locator("[data-total]")).toHaveText(/^5\s800 €$/);
   await page.getByRole("button", { name: /^Retirer un/ }).click();
-  await expect(page.locator("[data-total]")).toHaveText(/55,00/);
+  await expect(page.locator("[data-total]")).toHaveText(/^2\s900 €$/);
 
   await page.getByRole("button", { name: "Envoyer la demande" }).click();
   await expect(page.getByText("Indiquez votre nom")).toBeVisible();
@@ -81,7 +88,7 @@ test("réserver, de la boutique à la confirmation", async ({ page }) => {
 test("une offre retirée du catalogue quitte le panier", async ({ page }) => {
   await page.goto("/panier");
   await page.evaluate(() => {
-    localStorage.setItem("ems-panier", '{"disparue":1,"audit-de-site":1}');
+    localStorage.setItem("ems-panier", '{"disparue":1,"app-mobile":1}');
   });
   await page.reload();
   await expect(page.getByText("n'est plus proposée")).toBeVisible();
@@ -92,7 +99,7 @@ test("envoyer un message de contact", async ({ page }) => {
   await page.goto("/contact");
   await page.getByLabel("Nom").fill("Camille Durand");
   await page.getByLabel("E-mail").fill("camille@example.org");
-  await page.getByLabel("Votre message").fill("Bonjour, faites-vous des ateliers en groupe ?");
+  await page.getByLabel("Votre message").fill("Bonjour, je voudrais refaire mon site.");
   await page.getByRole("button", { name: "Envoyer le message" }).click();
   await expect(page.getByRole("heading", { name: "Message envoyé" })).toBeFocused();
 });
@@ -106,7 +113,7 @@ test("l'API refuse un prix falsifié et protège les commandes", async ({ reques
       requestId: crypto.randomUUID(),
       name: "Camille Durand",
       email: "camille@example.org",
-      items: [{ slug: "site-vitrine-cinq-pages", quantity: 1 }],
+      items: [{ slug: "site-vitrine", quantity: 1 }],
       expectedTotalCents: 100,
     },
   });

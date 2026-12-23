@@ -10,15 +10,17 @@ const catalogue = (await listOffers()).map(({ slug, title, priceCents }) => ({
 }));
 ---
 
-<Base title="Panier" description="Votre sélection et votre demande de réservation.">
-  <div class="wrap page-head">
-    <h1 id="titre" tabindex="-1">
-      Votre panier
-    </h1>
+<Base title="Panier" description="Votre sélection et votre demande de devis.">
+  <div class="dark">
+    <div class="wrap page-head">
+      <h1 id="titre" tabindex="-1">
+        Votre panier
+      </h1>
+    </div>
   </div>
   <noscript>
     <p class="wrap">
-      Le panier a besoin de JavaScript. Vous pouvez aussi réserver par la page Contact.
+      Le panier a besoin de JavaScript. Vous pouvez aussi envoyer votre demande par la page Contact.
     </p>
   </noscript>
   <div class="wrap cart-page" data-cart-page data-catalogue={JSON.stringify(catalogue)}>
@@ -59,7 +61,7 @@ const catalogue = (await listOffers()).map(({ slug, title, priceCents }) => ({
         </div>
         <div class="field">
           <label for="note">
-            Message <span class="hint">(facultatif) : dates possibles, allergies, précisions</span>
+            Message <span class="hint">(facultatif) : contexte, délai, sites que vous aimez</span>
           </label>
           <textarea id="note" name="note" aria-describedby="note-error"></textarea>
           <p class="error" id="note-error" data-error-for="note"></p>
@@ -89,6 +91,7 @@ const catalogue = (await listOffers()).map(({ slug, title, priceCents }) => ({
 
 <style>
   .cart-page {
+    padding-top: 3rem;
     padding-bottom: var(--section);
   }
   .columns {
@@ -115,12 +118,12 @@ const catalogue = (await listOffers()).map(({ slug, title, priceCents }) => ({
   .notice:not(:empty) {
     margin-bottom: 1rem;
     padding: 0.8rem 1rem;
-    border-radius: 6px;
+    border-radius: 14px;
     background: var(--mist);
   }
   .form {
     padding: clamp(1.25rem, 3vw, 2rem);
-    border-radius: 6px;
+    border-radius: 14px;
     background: var(--mist);
   }
   .form h2 {
@@ -159,7 +162,7 @@ const catalogue = (await listOffers()).map(({ slug, title, priceCents }) => ({
     width: 2.5rem;
     height: 2.5rem;
     border: 0;
-    border-radius: 6px;
+    border-radius: 14px;
     background: var(--mist);
     color: inherit;
     font: 600 1.2rem/1 var(--text);

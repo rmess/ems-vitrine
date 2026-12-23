@@ -1,22 +1,21 @@
-@import "@fontsource-variable/bricolage-grotesque/wght.css";
-@import "@fontsource-variable/atkinson-hyperlegible-next/wght.css";
+@import "@fontsource-variable/anybody/standard.css";
+@import "@fontsource-variable/instrument-sans/wght.css";
 
 :root {
-  --ink: #14181f;
-  --muted: #545c69;
+  --navy: #18183d;
+  --night: #0f0f2b;
+  --violet: #8b5cf6;
+  --violet-strong: #7c3aed;
+  --lilac: #c4b5fd;
+  --ink: #18183d;
+  --muted: #565673;
   --paper: #ffffff;
-  --mist: #edf1f5;
-  --line: #cdd4dd;
-  --cobalt: #2747d8;
-  --cobalt-dark: #1a33a8;
-  --tomato: #c93a20;
-  --sun: #f2b81f;
-  --forest: #0f3d33;
-  --mint: #9adcc0;
-  --lilac: #c9b3f2;
+  --mist: #f3f0ff;
+  --line: #d9d5ea;
+  --danger: #b42318;
 
-  --display: "Bricolage Grotesque Variable", system-ui, sans-serif;
-  --text: "Atkinson Hyperlegible Next Variable", system-ui, sans-serif;
+  --display: "Anybody Variable", system-ui, sans-serif;
+  --text: "Instrument Sans Variable", system-ui, sans-serif;
 
   --page: 76rem;
   --gutter: clamp(1.25rem, 4vw, 3rem);
@@ -44,8 +43,9 @@ h3 {
   margin: 0;
   font-family: var(--display);
   font-weight: 700;
-  line-height: 1.08;
-  letter-spacing: -0.02em;
+  font-stretch: 115%;
+  line-height: 1.05;
+  letter-spacing: -0.025em;
   text-wrap: balance;
 }
 h1 {
@@ -72,7 +72,7 @@ a {
   text-underline-offset: 0.2em;
 }
 :focus-visible {
-  outline: 3px solid var(--cobalt);
+  outline: 3px solid var(--violet-strong);
   outline-offset: 3px;
 }
 [hidden] {
@@ -106,21 +106,15 @@ a {
   color: var(--muted);
   font-size: 1.2rem;
 }
-.offer-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
-  gap: 2.5rem 1.5rem;
-}
-
 .button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   min-height: 2.9rem;
-  padding: 0.6rem 1.25rem;
+  padding: 0.7rem 1.5rem;
   border: 0;
-  border-radius: 6px;
-  background: var(--cobalt);
+  border-radius: 99px;
+  background: var(--violet-strong);
   color: #fff;
   font: 600 1rem/1.2 var(--text);
   text-decoration: none;
@@ -128,11 +122,28 @@ a {
   transition: background-color 0.15s;
 }
 .button:hover {
-  background: var(--cobalt-dark);
+  background: #6429cf;
 }
 .button:disabled {
   background: var(--muted);
   cursor: progress;
+}
+.dark {
+  background: var(--navy);
+  color: #fff;
+}
+.dark .lead {
+  color: #cfcbe6;
+}
+.dark :focus-visible {
+  outline-color: var(--lilac);
+}
+.button.ghost {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px currentColor;
+}
+.button.ghost:hover {
+  background: rgb(255 255 255 / 0.12);
 }
 .button.quiet {
   background: var(--mist);
@@ -190,11 +201,11 @@ a {
   resize: vertical;
 }
 .field [aria-invalid="true"] {
-  border-color: var(--tomato);
-  box-shadow: 0 0 0 1px var(--tomato);
+  border-color: var(--danger);
+  box-shadow: 0 0 0 1px var(--danger);
 }
 .error {
-  color: var(--tomato);
+  color: var(--danger);
   font-weight: 600;
 }
 .error:empty {

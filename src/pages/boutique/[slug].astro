@@ -2,9 +2,9 @@
 import { decodeSlug, getEmDashEntry, getSeoMeta, getSiteSettings } from "emdash";
 import { PortableText } from "emdash/ui";
 import AddToCart from "../../components/AddToCart.astro";
-import Poster from "../../components/Poster.astro";
+import Shape from "../../components/Shape.astro";
 import Base from "../../layouts/Base.astro";
-import { getActivityOf, toOffer } from "../../lib/catalogue";
+import { toOffer } from "../../lib/catalogue";
 import { formatCents } from "../../lib/money";
 
 const slug = decodeSlug(Astro.params.slug);
@@ -12,7 +12,7 @@ if (!slug) return Astro.rewrite("/404");
 
 const { entry, error } = await getEmDashEntry("offres", slug);
 if (error) throw error;
-const offer = entry && toOffer(entry.data, await getActivityOf(entry.data.id));
+const offer = entry && toOffer(entry.data);
 if (!entry || !offer) return Astro.rewrite("/404");
 
 const settings = await getSiteSettings();
@@ -21,7 +21,6 @@ const seo = getSeoMeta(entry, {
   siteUrl: Astro.url.origin,
   path: `/boutique/${slug}`,
 });
-const { activity } = offer;
 ---
 
 <Base
@@ -30,78 +29,81 @@ const { activity } = offer;
   canonical={seo.canonical}
   content={{ collection: "offres", id: offer.id, slug }}
 >
-  <div class="wrap layout">
-    <div class="art">
-      <Poster motif={activity?.motif ?? "abstrait"} />
-    </div>
-    <div class="details">
-      {activity && <a href={`/activites/${activity.slug}`}>{activity.title}</a>}
-      <h1 {...entry.edit.title}>{offer.title}</h1>
-      <p class="lead" {...entry.edit.resume}>
-        {offer.summary}
-      </p>
-      <p class="price">
-        <strong>{formatCents(offer.priceCents)}</strong> / {offer.unit}
-      </p>
-      <AddToCart slug={offer.slug} title={offer.title} full />
-      <dl>
-        {offer.duration && (
-          <div>
-            <dt>Durée</dt>
-            <dd>{offer.duration}</dd>
-          </div>
-        )}
-        {offer.place && (
-          <div>
-            <dt>Lieu</dt>
-            <dd>{offer.place}</dd>
-          </div>
-        )}
-        <div>
-          <dt>Règlement</dt>
-          <dd>Après confirmation, aucun paiement en ligne</dd>
-        </div>
-      </dl>
-      <div class="prose">
-        <PortableText value={entry.data.contenu} />
+  <div class="dark">
+    <div class="wrap top">
+      <div class="intro">
+        <h1 {...entry.edit.title}>{offer.title}</h1>
+        <p class="lead" {...entry.edit.accroche}>
+          {offer.hook}
+        </p>
+        <p class="price">
+          <strong>{formatCents(offer.priceCents)}</strong> / {offer.unit}
+        </p>
+        <AddToCart slug={offer.slug} title={offer.title} />
+      </div>
+      <div class="art">
+        <Shape motif={offer.motif} />
       </div>
     </div>
+  </div>
+  <div class="wrap section layout">
+    <div class="prose">
+      <PortableText value={entry.data.contenu} />
+    </div>
+    <dl>
+      {offer.duration && (
+        <div>
+          <dt>Délai</dt>
+          <dd>{offer.duration}</dd>
+        </div>
+      )}
+      <div>
+        <dt>Règlement</dt>
+        <dd>Après confirmation, aucun paiement en ligne</dd>
+      </div>
+    </dl>
   </div>
 </Base>
 
 <style>
-  .layout {
+  .top {
     display: grid;
-    grid-template-columns: 1fr 1.1fr;
-    align-items: start;
-    gap: clamp(2rem, 5vw, 4rem);
-    padding-block: 2rem var(--section);
+    grid-template-columns: 1.1fr 1fr;
+    align-items: center;
+    gap: 2rem 4rem;
+    padding-block: 2.5rem 4rem;
   }
-  .art {
-    aspect-ratio: 4 / 5;
-    overflow: hidden;
-    border-radius: 6px;
-  }
-  .details {
+  .intro {
     display: grid;
-    gap: 1.25rem;
+    gap: 1.5rem;
     justify-items: start;
   }
-  h1 {
-    font-size: clamp(2.1rem, 4.5vw, 3.4rem);
+  .art {
+    aspect-ratio: 5 / 4;
+  }
+  .price {
+    color: var(--lilac);
   }
   .price strong {
-    font: 700 2rem/1 var(--display);
+    color: #fff;
+    font: 700 2.2rem/1 var(--display);
+  }
+  .layout {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    align-items: start;
+    gap: 2.5rem 4rem;
   }
   dl {
-    width: 100%;
-    margin: 0.75rem 0;
-    border-bottom: 1px solid var(--line);
+    margin: 0;
+    padding: 0.5rem 1.5rem;
+    border-radius: 20px;
+    background: var(--mist);
   }
   dl div {
-    display: grid;
-    grid-template-columns: 7rem 1fr;
-    padding-block: 0.65rem;
+    padding-block: 1rem;
+  }
+  dl div + div {
     border-top: 1px solid var(--line);
   }
   dt {
@@ -109,13 +111,12 @@ const { activity } = offer;
   }
   dd {
     margin: 0;
+    font-weight: 600;
   }
   @media (max-width: 50rem) {
+    .top,
     .layout {
       grid-template-columns: 1fr;
-    }
-    .art {
-      aspect-ratio: 16 / 10;
     }
   }
 </style>

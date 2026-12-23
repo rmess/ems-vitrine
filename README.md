@@ -1,8 +1,8 @@
 # EMS Vitrine
 
-Site vitrine et boutique multi-activités, construit avec [EmDash](https://emdashcms.com/) et Astro.
-Les visiteurs parcourent les activités, remplissent un panier et envoient une demande de
-réservation. Aucun paiement n'est encaissé en ligne.
+Site d'un studio web et mobile, avec trois offres (site vitrine, site e-commerce, app mobile), construit avec [EmDash](https://emdashcms.com/) et Astro.
+Les visiteurs parcourent les offres, remplissent un panier et envoient une demande de
+devis. Aucun paiement n'est encaissé en ligne.
 
 ## Démarrer en local
 
@@ -22,15 +22,15 @@ npm run dev
 
 Tout se fait dans l'administration :
 
-| Menu                | Contenu                                                              |
-| ------------------- | -------------------------------------------------------------------- |
-| Activités           | Nom, présentation, ordre, affiche ou photo                           |
-| Offres              | Prix, unité, durée, lieu, activité liée, mise en avant sur l'accueil |
-| Pages               | À propos, mentions légales                                           |
-| Commandes, Messages | Demandes reçues, suivi du statut, suppression des données            |
-| Settings            | Nom du site et slogan, affiché en grand sur l'accueil                |
+| Menu                 | Contenu                                                   |
+| -------------------- | --------------------------------------------------------- |
+| Offres               | Prix, délai, accroche, visuel, ordre                      |
+| Questions fréquentes | Questions de l'accueil                                    |
+| Pages                | À propos, mentions légales                                |
+| Commandes, Messages  | Demandes reçues, suivi du statut, suppression des données |
+| Settings             | Nom du site et slogan, affiché en grand sur l'accueil     |
 
-Les activités, tarifs et textes fournis sont des exemples à remplacer.
+Les tarifs, délais et textes fournis sont des exemples à remplacer.
 
 ## Commandes utiles
 
@@ -47,9 +47,11 @@ Pour les tests navigateur, installez Chromium une fois : `npx playwright install
 
 - `seed/seed.json` : modèle de contenu et exemples, appliqués une seule fois à une base neuve
 - `src/lib` : panier, montants, lecture du catalogue
+- `src/scripts/matter` : animation WebGL de l'accueil, sans bibliothèque. Elle respecte le réglage
+  « réduire les animations » et laisse place à des dessins fixes si WebGL 2 est absent.
 - `src/plugins/commandes` : plugin EmDash qui valide et enregistre commandes et messages. Il relit
   les prix dans le CMS et refuse un total qui ne correspond pas.
-- `data.db`, `uploads/` et `.env` restent sur votre machine. Sauvegardez-les ensemble.
+- `data-studio.db`, `uploads/` et `.env` restent sur votre machine. Sauvegardez-les ensemble.
 
 ## Avant une mise en ligne
 

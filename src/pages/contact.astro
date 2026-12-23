@@ -4,13 +4,15 @@ import Base from "../layouts/Base.astro";
 ---
 
 <Base title="Contact" description="Une question ou une demande particulière ? Écrivez-moi.">
-  <div class="wrap page-head">
-    <h1 id="titre" tabindex="-1">
-      Contact
-    </h1>
-    <p class="lead" data-intro>
-      Une question, une demande particulière, un groupe ? Dites-moi ce que vous avez en tête.
-    </p>
+  <div class="dark">
+    <div class="wrap page-head">
+      <h1 id="titre" tabindex="-1">
+        Contact
+      </h1>
+      <p class="lead" data-intro>
+        Une question, une demande particulière, un délai serré ? Dites-moi ce que vous avez en tête.
+      </p>
+    </div>
   </div>
   <div class="wrap box">
     <form class="form" data-contact-form novalidate>
@@ -33,6 +35,7 @@ import Base from "../layouts/Base.astro";
 
 <style>
   .box {
+    padding-top: 3rem;
     padding-bottom: var(--section);
   }
   form {

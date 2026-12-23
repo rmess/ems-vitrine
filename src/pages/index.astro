@@ -1,169 +1,312 @@
 ---
-import { getSiteSettings } from "emdash";
-import { Image } from "emdash/ui";
-import OfferCard from "../components/OfferCard.astro";
-import Poster from "../components/Poster.astro";
+import { getEmDashCollection, getSiteSettings } from "emdash";
+import AddToCart from "../components/AddToCart.astro";
+import Shape from "../components/Shape.astro";
 import Base from "../layouts/Base.astro";
-import { listActivities, listOffers } from "../lib/catalogue";
+import { listOffers } from "../lib/catalogue";
+import { formatCents } from "../lib/money";
 
-const [settings, activities, offers] = await Promise.all([
+const [settings, offers, questions] = await Promise.all([
   getSiteSettings(),
-  listActivities(),
   listOffers(),
+  getEmDashCollection("questions", { orderBy: { ordre: "asc" }, limit: 20 }),
 ]);
-const featured = offers.filter((offer) => offer.featured);
+if (questions.error) throw questions.error;
 ---
 
-<Base>
-  <div class="wrap page-head">
-    <h1>{settings.tagline}</h1>
+<Base description="Sites vitrines, boutiques en ligne et apps mobiles, conçus et développés sur mesure.">
+  <div class="dark stage" data-stage>
+    <div class="matter" aria-hidden="true">
+      <canvas data-matter></canvas>
+    </div>
+    <section class="wrap step hero">
+      <h1>{settings.tagline}</h1>
+      <p class="lead">
+        Sites vitrines, boutiques en ligne et apps mobiles, conçus et développés sur mesure.
+      </p>
+      <div class="actions">
+        <a class="button" href="#offres">
+          Voir les offres
+        </a>
+        <a class="button ghost" href="/contact">
+          Parler de mon projet
+        </a>
+      </div>
+    </section>
+    <div id="offres">
+      {offers.map((offer) => (
+        <article class:list={["wrap step offer", offer.motif]} data-shape={offer.motif}>
+          <div class="still">
+            <Shape motif={offer.motif} />
+          </div>
+          <div class="text">
+            <h2>
+              {offer.title.split(" ").map((word) => (
+                <>
+                  <span class="word">{word}</span>{" "}
+                </>
+              ))}
+            </h2>
+            <p class="lead">{offer.hook}</p>
+            <p class="facts">
+              <strong>{formatCents(offer.priceCents)}</strong>
+              {offer.duration && <span>{offer.duration}</span>}
+            </p>
+            <div class="actions">
+              <AddToCart slug={offer.slug} title={offer.title} />
+              <a class="button ghost" href={`/boutique/${offer.slug}`}>
+                Voir le détail<span class="visually-hidden">&nbsp;: {offer.title}</span>
+              </a>
+            </div>
+          </div>
+        </article>
+      ))}
+    </div>
   </div>
 
-  <section class="wrap" aria-label="Activités">
-    <ul class="wall">
-      {activities.map(({ data }) => (
-        <li>
-          <a href={`/activites/${data.slug}`}>
-            <span class="art">
-              {data.photo ? <Image image={data.photo} alt="" /> : <Poster motif={data.motif} />}
-            </span>
-            <span class="name">{data.title}</span>
-            <span class="hook">{data.accroche}</span>
-          </a>
-        </li>
-      ))}
-    </ul>
+  <section class="wrap section" aria-labelledby="comment">
+    <h2 id="comment">De l'idée à la mise en ligne</h2>
+    <ol class="path">
+      <li>
+        <h3>On cadre</h3>
+        <p>
+          Un échange pour comprendre votre activité, vos clients et ce que le projet doit changer.
+        </p>
+      </li>
+      <li>
+        <h3>On prototype</h3>
+        <p>Vous manipulez une maquette et la corrigez avant que le développement commence.</p>
+      </li>
+      <li>
+        <h3>On construit</h3>
+        <p>Vous suivez l'avancement sur une adresse privée, avec un point chaque semaine.</p>
+      </li>
+      <li>
+        <h3>On lance</h3>
+        <p>Mise en ligne, prise en main de l'administration, puis corrections si besoin.</p>
+      </li>
+    </ol>
   </section>
 
-  {featured.length > 0 && (
-    <section class="wrap section" aria-labelledby="une">
-      <div class="section-head">
-        <h2 id="une">À réserver en ce moment</h2>
-        <a href="/boutique">Voir toute la boutique</a>
-      </div>
-      <div class="offer-grid featured">
-        {featured.map((offer) => (
-          <OfferCard offer={offer} />
-        ))}
+  {questions.entries.length > 0 && (
+    <section class="faq" aria-labelledby="faq">
+      <div class="wrap section">
+        <h2 id="faq">Questions fréquentes</h2>
+        <div>
+          {questions.entries.map(({ data }) => (
+            <details name="faq">
+              <summary>{data.title}</summary>
+              <p>{data.reponse}</p>
+            </details>
+          ))}
+        </div>
       </div>
     </section>
   )}
 
-  <section class="how" aria-labelledby="comment">
-    <div class="wrap section">
-      <h2 id="comment">Comment ça se passe</h2>
-      <ol>
-        <li>
-          <h3>Vous choisissez</h3>
-          <p>Ajoutez une ou plusieurs offres au panier, toutes activités confondues.</p>
-        </li>
-        <li>
-          <h3>Vous envoyez la demande</h3>
-          <p>Laissez vos coordonnées. Aucun paiement n'est demandé en ligne.</p>
-        </li>
-        <li>
-          <h3>On fixe la date</h3>
-          <p>Je vous recontacte pour convenir du créneau et du règlement.</p>
-        </li>
-      </ol>
-      <p class="ask">
-        Une question avant de réserver ? <a href="/contact">Écrivez-moi</a>.
-      </p>
+  <section class="dark" aria-labelledby="suite">
+    <div class="wrap section end">
+      <h2 id="suite">Parlons de votre projet</h2>
+      <a class="button" href="/contact">
+        Écrire un message
+      </a>
     </div>
   </section>
+  <script>
+    import { startMatter } from "../scripts/matter";
+
+    const stage = document.querySelector<HTMLElement>("[data-stage]");
+    const canvas = document.querySelector<HTMLCanvasElement>("[data-matter]");
+    if (stage && canvas) startMatter(stage, canvas);
+  </script>
 </Base>
 
 <style>
-  h1 {
-    max-width: 17ch;
+  .stage {
+    --screen: calc(100svh - var(--header, 5.125rem));
+    position: relative;
   }
-  .wall {
-    display: flex;
-    gap: 0.75rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
+  .matter {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
   }
-  .wall li {
-    flex: 1 1 0;
-    min-width: 0;
-    transition: flex-grow 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
-  }
-  .wall a {
-    display: grid;
-    gap: 0.3rem;
-    text-decoration: none;
-  }
-  .wall .art {
-    height: clamp(18rem, 42vw, 30rem);
-    margin-bottom: 0.6rem;
-    overflow: hidden;
-    border-radius: 6px;
-  }
-  .wall .art :global(img) {
+  canvas {
+    position: sticky;
+    top: var(--header, 5.125rem);
+    display: block;
     width: 100%;
-    height: 100%;
-    object-fit: cover;
+    height: var(--screen);
   }
-  .wall .name {
-    font: 700 1.15rem/1.15 var(--display);
-  }
-  .wall .hook {
-    color: var(--muted);
-    font-size: 0.98rem;
-    line-height: 1.4;
-  }
-  .wall a:hover .name {
-    text-decoration: underline;
-  }
-  @media (hover: hover) and (min-width: 60.01rem) {
-    .wall li:hover,
-    .wall li:focus-within {
-      flex-grow: 1.9;
-    }
-  }
-  @media (max-width: 60rem) {
-    .wall {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 1.75rem 1rem;
-    }
-    .wall .art {
-      height: auto;
-      aspect-ratio: 1;
-    }
-  }
-  @media (max-width: 40rem) {
-    .wall {
-      grid-template-columns: repeat(2, 1fr);
-    }
-  }
-  @media (min-width: 60.01rem) {
-    .featured {
-      grid-template-columns: repeat(3, 1fr);
-    }
-  }
-  .how {
-    background: var(--mist);
-  }
-  ol {
+  .step {
+    position: relative;
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    align-content: center;
+    min-height: var(--screen);
+  }
+  .offer {
+    min-height: calc(var(--screen) * 1.25);
+    padding-bottom: calc(var(--screen) * 0.25);
+  }
+  .hero {
+    gap: 1.75rem;
+  }
+  h1 {
+    max-width: 9ch;
+    font-size: clamp(3rem, 8.2vw, 7.75rem);
+    font-stretch: 130%;
+    font-weight: 750;
+    line-height: 1.02;
+    letter-spacing: -0.04em;
+  }
+  .hero .lead,
+  .text {
+    max-width: 30rem;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+  .text {
+    display: grid;
+    gap: 1.4rem;
+  }
+  .offer h2 {
+    font-size: clamp(2.6rem, 5.4vw, 5rem);
+    line-height: 0.95;
+  }
+  .word {
+    white-space: nowrap;
+  }
+  /* La largeur des lettres suit celle de l'écran : large, moyenne, étroite. */
+  .vitrine h2 {
+    font-stretch: 140%;
+  }
+  .ecommerce h2 {
+    font-stretch: 100%;
+  }
+  .mobile h2 {
+    font-size: clamp(3.4rem, 7.4vw, 7rem);
+    font-stretch: 62%;
+    letter-spacing: 0;
+  }
+  .facts {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 1.25rem;
+    color: var(--lilac);
+  }
+  .facts strong {
+    color: #fff;
+    font: 700 1.9rem/1 var(--display);
+  }
+  .still {
+    position: absolute;
+    top: 10%;
+    right: var(--gutter);
+    width: 42%;
+    height: 60%;
+  }
+  [data-live] .still {
+    display: none;
+  }
+  .path {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
     gap: 2rem;
-    margin: 2.5rem 0;
+    margin: 3rem 0 0;
     padding: 0;
     list-style: none;
     counter-reset: step;
   }
-  ol li {
+  .path li {
     display: grid;
-    gap: 0.5rem;
     align-content: start;
+    gap: 0.6rem;
     counter-increment: step;
   }
-  ol li::before {
+  .path li::before {
     content: counter(step);
-    color: var(--cobalt);
-    font: 800 3rem/1 var(--display);
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    margin-bottom: 0.5rem;
+    border-radius: 14px;
+    background: var(--mist);
+    color: var(--violet-strong);
+    font: 700 1.25rem/1 var(--display);
+  }
+  .path p {
+    color: var(--muted);
+  }
+  .faq {
+    background: var(--mist);
+  }
+  .faq .wrap {
+    display: grid;
+    grid-template-columns: 1fr 1.6fr;
+    gap: 2rem 4rem;
+  }
+  details {
+    border-bottom: 1px solid #c9bff0;
+  }
+  summary {
+    padding-block: 1.1rem;
+    font-size: 1.15rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  summary::marker {
+    color: var(--violet-strong);
+  }
+  details p {
+    max-width: 38rem;
+    padding-bottom: 1.4rem;
+  }
+  .end {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2rem;
+  }
+  .end h2 {
+    font-size: clamp(2.2rem, 5vw, 4rem);
+    font-stretch: 130%;
+  }
+  @media (max-width: 50rem) {
+    .stage {
+      --header: 0px;
+    }
+    .step {
+      align-content: end;
+      padding-bottom: 2rem;
+    }
+    .hero {
+      min-height: calc(100svh - 8.4rem);
+    }
+    .offer {
+      padding-bottom: calc(var(--screen) * 0.25 + 2rem);
+    }
+    .still {
+      top: 4%;
+      right: 10%;
+      width: 80%;
+      height: 38%;
+    }
+    .path {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .faq .wrap {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 30rem) {
+    .path {
+      grid-template-columns: 1fr;
+    }
   }
 </style>

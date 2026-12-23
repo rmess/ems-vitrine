@@ -24,8 +24,10 @@ const seo = getSeoMeta(entry, {
   canonical={seo.canonical}
   content={{ collection: "pages", id: entry.data.id, slug }}
 >
-  <div class="wrap page-head">
-    <h1 {...entry.edit.title}>{entry.data.title}</h1>
+  <div class="dark">
+    <div class="wrap page-head">
+      <h1 {...entry.edit.title}>{entry.data.title}</h1>
+    </div>
   </div>
   <div class="wrap body">
     <div class="prose">
@@ -36,6 +38,7 @@ const seo = getSeoMeta(entry, {
 
 <style>
   .body {
+    padding-top: 3rem;
     padding-bottom: var(--section);
   }
 </style>

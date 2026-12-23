@@ -3,19 +3,19 @@
   "version": "1",
   "meta": {
     "name": "EMS Vitrine",
-    "description": "Vitrine multi-activités avec boutique",
+    "description": "Studio web et mobile, trois offres",
     "author": "EMS Vitrine"
   },
   "settings": {
     "title": "EMS Vitrine",
-    "tagline": "Du site web au vélo, des activités à réserver en quelques clics."
+    "tagline": "Votre idée prend forme."
   },
   "collections": [
     {
-      "slug": "activites",
-      "label": "Activités",
-      "labelSingular": "Activité",
-      "urlPattern": "/activites/{slug}",
+      "slug": "offres",
+      "label": "Offres",
+      "labelSingular": "Offre",
+      "urlPattern": "/boutique/{slug}",
       "supports": ["drafts", "revisions", "preview", "search", "seo"],
       "fields": [
         {
@@ -33,26 +33,14 @@
           "searchable": true
         },
         {
-          "slug": "resume",
-          "label": "Résumé",
-          "type": "text",
-          "required": true,
-          "searchable": true
-        },
-        {
           "slug": "motif",
-          "label": "Affiche",
+          "label": "Visuel",
           "type": "select",
           "required": true,
-          "defaultValue": "abstrait",
+          "defaultValue": "vitrine",
           "validation": {
-            "options": ["web", "automatisation", "photo", "cours", "cuisine", "velo", "abstrait"]
+            "options": ["vitrine", "ecommerce", "mobile"]
           }
-        },
-        {
-          "slug": "photo",
-          "label": "Photo (remplace l'affiche)",
-          "type": "image"
         },
         {
           "slug": "ordre",
@@ -61,28 +49,6 @@
           "required": true,
           "defaultValue": 100,
           "indexed": true
-        },
-        {
-          "slug": "contenu",
-          "label": "Présentation",
-          "type": "portableText",
-          "searchable": true
-        }
-      ]
-    },
-    {
-      "slug": "offres",
-      "label": "Offres",
-      "labelSingular": "Offre",
-      "urlPattern": "/boutique/{slug}",
-      "supports": ["drafts", "revisions", "preview", "search", "seo"],
-      "fields": [
-        {
-          "slug": "title",
-          "label": "Nom",
-          "type": "string",
-          "required": true,
-          "searchable": true
         },
         {
           "slug": "resume",
@@ -102,7 +68,7 @@
         },
         {
           "slug": "unite",
-          "label": "Unité (séance, projet…)",
+          "label": "Unité (projet, mois…)",
           "type": "string",
           "required": true
         },
@@ -110,27 +76,6 @@
           "slug": "duree",
           "label": "Durée ou délai",
           "type": "string"
-        },
-        {
-          "slug": "lieu",
-          "label": "Lieu",
-          "type": "string"
-        },
-        {
-          "slug": "vedette",
-          "label": "À la une sur l'accueil",
-          "type": "boolean",
-          "defaultValue": false
-        },
-        {
-          "slug": "activite",
-          "label": "Activité",
-          "type": "reference",
-          "required": true,
-          "validation": {
-            "targetCollection": "activites",
-            "multiple": false
-          }
         },
         {
           "slug": "contenu",
@@ -161,31 +106,37 @@
           "searchable": true
         }
       ]
-    }
-  ],
-  "taxonomies": [
+    },
     {
-      "name": "domaine",
-      "label": "Domaines",
-      "labelSingular": "Domaine",
-      "hierarchical": false,
-      "collections": ["activites"],
-      "terms": [
+      "slug": "questions",
+      "label": "Questions fréquentes",
+      "labelSingular": "Question",
+      "supports": ["drafts", "revisions"],
+      "fields": [
         {
-          "slug": "numerique",
-          "label": "Numérique"
+          "slug": "title",
+          "label": "Question",
+          "type": "string",
+          "required": true
         },
         {
-          "slug": "savoir-faire",
-          "label": "Savoir-faire"
+          "slug": "reponse",
+          "label": "Réponse",
+          "type": "text",
+          "required": true
         },
         {
-          "slug": "transmission",
-          "label": "Transmission"
+          "slug": "ordre",
+          "label": "Ordre d'affichage",
+          "type": "integer",
+          "required": true,
+          "defaultValue": 100,
+          "indexed": true
         }
       ]
     }
   ],
+  "taxonomies": [],
   "menus": [
     {
       "name": "principal",
@@ -193,12 +144,7 @@
       "items": [
         {
           "type": "custom",
-          "label": "Activités",
-          "url": "/activites"
-        },
-        {
-          "type": "custom",
-          "label": "Boutique",
+          "label": "Offres",
           "url": "/boutique"
         },
         {
@@ -219,12 +165,7 @@
       "items": [
         {
           "type": "custom",
-          "label": "Activités",
-          "url": "/activites"
-        },
-        {
-          "type": "custom",
-          "label": "Boutique",
+          "label": "Offres",
           "url": "/boutique"
         },
         {
@@ -246,534 +187,20 @@
     }
   ],
   "content": {
-    "activites": [
-      {
-        "id": "creation-de-sites-web",
-        "slug": "creation-de-sites-web",
-        "status": "published",
-        "data": {
-          "title": "Création de sites web",
-          "accroche": "Un site clair, que vous modifiez vous-même.",
-          "resume": "Sites vitrines et petites boutiques, de la maquette à la mise en ligne.",
-          "motif": "web",
-          "ordre": 10,
-          "contenu": [
-            {
-              "_type": "block",
-              "style": "normal",
-              "children": [
-                {
-                  "_type": "span",
-                  "text": "Vous avez une activité et rien en ligne, ou un site que plus personne n'ose toucher. On repart de ce que vos clients cherchent, puis on construit les pages qui y répondent.",
-                  "_key": "s0"
-                }
-              ],
-              "_key": "b0"
-            },
-            {
-              "_type": "block",
-              "style": "h2",
-              "children": [
-                {
-                  "_type": "span",
-                  "text": "Ce qui est compris",
-                  "_key": "s1"
-                }
-              ],
-              "_key": "b1"
-            },
-            {
-              "_type": "block",
-              "style": "normal",
-              "listItem": "bullet",
-              "level": 1,
-              "children": [
-                {
-                  "_type": "span",
-                  "text": "Un échange pour cadrer les pages et les contenus",
-                  "_key": "s2"
-                }
-              ],
-              "_key": "b2"
-            },
-            {
-              "_type": "block",
-              "style": "normal",
-              "listItem": "bullet",
-              "level": 1,
-              "children": [
-                {
-                  "_type": "span",
-                  "text": "Une maquette validée avant tout développement",
-                  "_key": "s3"
-                }
-              ],
-              "_key": "b3"
-            },
-            {
-              "_type": "block",
-              "style": "normal",
-              "listItem": "bullet",
-              "level": 1,
-              "children": [
-                {
-                  "_type": "span",
-                  "text": "Une interface d'administration pour changer textes et prix",
-                  "_key": "s4"
-                }
-              ],
-              "_key": "b4"
-            },
-            {
-              "_type": "block",
-              "style": "normal",
-              "listItem": "bullet",
-              "level": 1,
-              "children": [
-                {
-                  "_type": "span",
-                  "text": "Une prise en main d'une heure à la livraison",
-                  "_key": "s5"
-                }
-              ],
-              "_key": "b5"
-            }
-          ]
-        },
-        "taxonomies": {
-          "domaine": ["numerique"]
-        }
-      },
-      {
-        "id": "automatisation",
-        "slug": "automatisation",
-        "status": "published",
-        "data": {
-          "title": "Automatisation",
-          "accroche": "Les tâches répétitives se font sans vous.",
-          "resume": "Relances, tableaux, factures, tri d'e-mails : on branche vos outils entre eux.",
-          "motif": "automatisation",
-          "ordre": 20,
-          "contenu": [
-            {
-              "_type": "block",
-              "style": "normal",
-              "children": [
-                {
-                  "_type": "span",
-                  "text": "Une même information recopiée dans trois fichiers, c'est du temps perdu et des erreurs. On repère ensemble ce qui se répète, puis on l'automatise avec les outils que vous avez déjà.",
-                  "_key": "s0"
-                }
-              ],
-              "_key": "b0"
-            },
-            {
-              "_type": "block",
-              "style": "h2",
-              "children": [
-                {
-                  "_type": "span",
-                  "text": "Comment on procède",
-                  "_key": "s1"
-                }
-              ],
-              "_key": "b1"
-            },
-            {
-              "_type": "block",
-              "style": "normal",
-              "listItem": "bullet",
-              "level": 1,
-              "children": [
-                {
-                  "_type": "span",
-                  "text": "On liste les tâches qui reviennent chaque semaine",
-                  "_key": "s2"
-                }
-              ],
-              "_key": "b2"
-            },
-            {
-              "_type": "block",
-              "style": "normal",
-              "listItem": "bullet",
-              "level": 1,
-              "children": [
-                {
-                  "_type": "span",
-                  "text": "On choisit celle qui vous coûte le plus de temps",
-                  "_key": "s3"
-                }
-              ],
-              "_key": "b3"
-            },
-            {
-              "_type": "block",
-              "style": "normal",
-              "listItem": "bullet",
-              "level": 1,
-              "children": [
-                {
-                  "_type": "span",
-                  "text": "On l'automatise, on la teste, puis on documente",
-                  "_key": "s4"
-                }
-              ],
-              "_key": "b4"
-            }
-          ]
-        },
-        "taxonomies": {
-          "domaine": ["numerique"]
-        }
-      },
-      {
-        "id": "photographie",
-        "slug": "photographie",
-        "status": "published",
-        "data": {
-          "title": "Photographie",
-          "accroche": "Des images à vous, pas celles d'une banque.",
-          "resume": "Portraits, produits et lieux, en lumière naturelle ou en petit studio.",
-          "motif": "photo",
-          "ordre": 30,
-          "contenu": [
-            {
-              "_type": "block",
-              "style": "normal",
-              "children": [
-                {
-                  "_type": "span",
-                  "text": "Une bonne photo montre ce que vous faites mieux qu'un paragraphe. Les séances sont courtes, préparées, et vous repartez avec des images utilisables partout.",
-                  "_key": "s0"
-                }
-              ],
-              "_key": "b0"
-            },
-            {
-              "_type": "block",
-              "style": "h2",
-              "children": [
-                {
-                  "_type": "span",
-                  "text": "Ce qui est compris",
-                  "_key": "s1"
-                }
-              ],
-              "_key": "b1"
-            },
-            {
-              "_type": "block",
-              "style": "normal",
-              "listItem": "bullet",
-              "level": 1,
-              "children": [
-                {
-                  "_type": "span",
-                  "text": "Un échange avant la séance pour choisir le lieu et les tenues",
-                  "_key": "s2"
-                }
-              ],
-              "_key": "b2"
-            },
-            {
-              "_type": "block",
-              "style": "normal",
-              "listItem": "bullet",
-              "level": 1,
-              "children": [
-                {
-                  "_type": "span",
-                  "text": "La retouche des images sélectionnées",
-                  "_key": "s3"
-                }
-              ],
-              "_key": "b3"
-            },
-            {
-              "_type": "block",
-              "style": "normal",
-              "listItem": "bullet",
-              "level": 1,
-              "children": [
-                {
-                  "_type": "span",
-                  "text": "Des fichiers prêts pour le web et pour l'impression",
-                  "_key": "s4"
-                }
-              ],
-              "_key": "b4"
-            }
-          ]
-        },
-        "taxonomies": {
-          "domaine": ["savoir-faire"]
-        }
-      },
-      {
-        "id": "cours-particuliers",
-        "slug": "cours-particuliers",
-        "status": "published",
-        "data": {
-          "title": "Cours particuliers",
-          "accroche": "Comprendre d'abord, réviser ensuite.",
-          "resume": "Maths, informatique et bureautique, pour ados et adultes.",
-          "motif": "cours",
-          "ordre": 40,
-          "contenu": [
-            {
-              "_type": "block",
-              "style": "normal",
-              "children": [
-                {
-                  "_type": "span",
-                  "text": "Chaque séance part de ce qui bloque vraiment. On reprend le point depuis le début, on s'exerce, puis on note ce qu'il faut revoir avant la fois suivante.",
-                  "_key": "s0"
-                }
-              ],
-              "_key": "b0"
-            },
-            {
-              "_type": "block",
-              "style": "h2",
-              "children": [
-                {
-                  "_type": "span",
-                  "text": "Pour qui",
-                  "_key": "s1"
-                }
-              ],
-              "_key": "b1"
-            },
-            {
-              "_type": "block",
-              "style": "normal",
-              "listItem": "bullet",
-              "level": 1,
-              "children": [
-                {
-                  "_type": "span",
-                  "text": "Collégiens et lycéens qui veulent reprendre pied",
-                  "_key": "s2"
-                }
-              ],
-              "_key": "b2"
-            },
-            {
-              "_type": "block",
-              "style": "normal",
-              "listItem": "bullet",
-              "level": 1,
-              "children": [
-                {
-                  "_type": "span",
-                  "text": "Adultes en reconversion",
-                  "_key": "s3"
-                }
-              ],
-              "_key": "b3"
-            },
-            {
-              "_type": "block",
-              "style": "normal",
-              "listItem": "bullet",
-              "level": 1,
-              "children": [
-                {
-                  "_type": "span",
-                  "text": "Toute personne à l'aise avec l'idée de poser des questions",
-                  "_key": "s4"
-                }
-              ],
-              "_key": "b4"
-            }
-          ]
-        },
-        "taxonomies": {
-          "domaine": ["transmission"]
-        }
-      },
-      {
-        "id": "ateliers-cuisine",
-        "slug": "ateliers-cuisine",
-        "status": "published",
-        "data": {
-          "title": "Ateliers cuisine",
-          "accroche": "On cuisine ensemble, puis on passe à table.",
-          "resume": "De petits groupes autour d'un thème : pain, pâtes fraîches, cuisine de saison.",
-          "motif": "cuisine",
-          "ordre": 50,
-          "contenu": [
-            {
-              "_type": "block",
-              "style": "normal",
-              "children": [
-                {
-                  "_type": "span",
-                  "text": "Pas de démonstration à regarder de loin : chacun met la main à la pâte. Les recettes sont choisies pour être refaites chez soi, avec du matériel ordinaire.",
-                  "_key": "s0"
-                }
-              ],
-              "_key": "b0"
-            },
-            {
-              "_type": "block",
-              "style": "h2",
-              "children": [
-                {
-                  "_type": "span",
-                  "text": "Bon à savoir",
-                  "_key": "s1"
-                }
-              ],
-              "_key": "b1"
-            },
-            {
-              "_type": "block",
-              "style": "normal",
-              "listItem": "bullet",
-              "level": 1,
-              "children": [
-                {
-                  "_type": "span",
-                  "text": "Six personnes au maximum",
-                  "_key": "s2"
-                }
-              ],
-              "_key": "b2"
-            },
-            {
-              "_type": "block",
-              "style": "normal",
-              "listItem": "bullet",
-              "level": 1,
-              "children": [
-                {
-                  "_type": "span",
-                  "text": "Ingrédients et tabliers fournis",
-                  "_key": "s3"
-                }
-              ],
-              "_key": "b3"
-            },
-            {
-              "_type": "block",
-              "style": "normal",
-              "listItem": "bullet",
-              "level": 1,
-              "children": [
-                {
-                  "_type": "span",
-                  "text": "Signalez vos allergies au moment de la demande",
-                  "_key": "s4"
-                }
-              ],
-              "_key": "b4"
-            }
-          ]
-        },
-        "taxonomies": {
-          "domaine": ["transmission"]
-        }
-      },
-      {
-        "id": "reparation-de-velos",
-        "slug": "reparation-de-velos",
-        "status": "published",
-        "data": {
-          "title": "Réparation de vélos",
-          "accroche": "Votre vélo repart droit, et vous savez pourquoi.",
-          "resume": "Révisions, freins, transmission, et ateliers pour apprendre à le faire.",
-          "motif": "velo",
-          "ordre": 60,
-          "contenu": [
-            {
-              "_type": "block",
-              "style": "normal",
-              "children": [
-                {
-                  "_type": "span",
-                  "text": "Un vélo entretenu dure des années. Le diagnostic est fait devant vous, avec un prix annoncé avant toute réparation.",
-                  "_key": "s0"
-                }
-              ],
-              "_key": "b0"
-            },
-            {
-              "_type": "block",
-              "style": "h2",
-              "children": [
-                {
-                  "_type": "span",
-                  "text": "Ce qui est vérifié",
-                  "_key": "s1"
-                }
-              ],
-              "_key": "b1"
-            },
-            {
-              "_type": "block",
-              "style": "normal",
-              "listItem": "bullet",
-              "level": 1,
-              "children": [
-                {
-                  "_type": "span",
-                  "text": "Freins, câbles et patins",
-                  "_key": "s2"
-                }
-              ],
-              "_key": "b2"
-            },
-            {
-              "_type": "block",
-              "style": "normal",
-              "listItem": "bullet",
-              "level": 1,
-              "children": [
-                {
-                  "_type": "span",
-                  "text": "Chaîne, cassette et dérailleurs",
-                  "_key": "s3"
-                }
-              ],
-              "_key": "b3"
-            },
-            {
-              "_type": "block",
-              "style": "normal",
-              "listItem": "bullet",
-              "level": 1,
-              "children": [
-                {
-                  "_type": "span",
-                  "text": "Roues, pneus et jeu de direction",
-                  "_key": "s4"
-                }
-              ],
-              "_key": "b4"
-            }
-          ]
-        },
-        "taxonomies": {
-          "domaine": ["savoir-faire"]
-        }
-      }
-    ],
     "offres": [
       {
-        "id": "site-vitrine-cinq-pages",
-        "slug": "site-vitrine-cinq-pages",
+        "id": "site-vitrine",
+        "slug": "site-vitrine",
         "status": "published",
         "data": {
-          "title": "Site vitrine cinq pages",
-          "resume": "Cinq pages, un formulaire de contact et une administration en français.",
+          "title": "Site vitrine",
+          "accroche": "Votre activité, claire dès la première seconde.",
+          "resume": "Un site rapide et sur mesure, que vous modifiez vous-même.",
+          "motif": "vitrine",
+          "ordre": 10,
           "prix": 1200,
           "unite": "projet",
           "duree": "3 à 4 semaines",
-          "lieu": "À distance",
-          "vedette": true,
-          "activite": "$ref:creation-de-sites-web",
           "contenu": [
             {
               "_type": "block",
@@ -781,7 +208,7 @@
               "children": [
                 {
                   "_type": "span",
-                  "text": "Le bon format pour présenter une activité : accueil, services, à propos, contact et mentions légales.",
+                  "text": "Pour présenter ce que vous faites et recevoir des demandes.",
                   "_key": "s0"
                 }
               ],
@@ -789,44 +216,15 @@
             },
             {
               "_type": "block",
-              "style": "normal",
+              "style": "h2",
               "children": [
                 {
                   "_type": "span",
-                  "text": "Les textes et les photos sont à fournir. L'hébergement et le nom de domaine restent à votre nom.",
+                  "text": "Ce qui est compris",
                   "_key": "s1"
                 }
               ],
               "_key": "b1"
-            }
-          ]
-        }
-      },
-      {
-        "id": "audit-de-site",
-        "slug": "audit-de-site",
-        "status": "published",
-        "data": {
-          "title": "Audit de votre site",
-          "resume": "Un état des lieux lisible, avec les corrections classées par priorité.",
-          "prix": 180,
-          "unite": "audit",
-          "duree": "5 jours",
-          "lieu": "À distance",
-          "vedette": false,
-          "activite": "$ref:creation-de-sites-web",
-          "contenu": [
-            {
-              "_type": "block",
-              "style": "normal",
-              "children": [
-                {
-                  "_type": "span",
-                  "text": "Vitesse, accessibilité, référencement et parcours client : chaque point est noté et expliqué.",
-                  "_key": "s0"
-                }
-              ],
-              "_key": "b0"
             },
             {
               "_type": "block",
@@ -834,57 +232,72 @@
               "children": [
                 {
                   "_type": "span",
-                  "text": "Vous recevez un document de quelques pages, puis on en parle pendant trente minutes.",
-                  "_key": "s1"
+                  "text": "Cinq pages dessinées sur mesure",
+                  "_key": "s2"
                 }
               ],
-              "_key": "b1"
-            }
-          ]
-        }
-      },
-      {
-        "id": "diagnostic-automatisation",
-        "slug": "diagnostic-automatisation",
-        "status": "published",
-        "data": {
-          "title": "Diagnostic automatisation",
-          "resume": "Une heure et demie pour trouver la tâche à automatiser en premier.",
-          "prix": 90,
-          "unite": "séance",
-          "duree": "1 h 30",
-          "lieu": "En visio",
-          "vedette": true,
-          "activite": "$ref:automatisation",
-          "contenu": [
+              "_key": "b2",
+              "listItem": "bullet",
+              "level": 1
+            },
             {
               "_type": "block",
               "style": "normal",
               "children": [
                 {
                   "_type": "span",
-                  "text": "On passe en revue vos outils et vos habitudes. Vous repartez avec une liste courte, le temps gagné estimé et la marche à suivre.",
-                  "_key": "s0"
+                  "text": "Un formulaire de contact",
+                  "_key": "s3"
                 }
               ],
-              "_key": "b0"
+              "_key": "b3",
+              "listItem": "bullet",
+              "level": 1
+            },
+            {
+              "_type": "block",
+              "style": "normal",
+              "children": [
+                {
+                  "_type": "span",
+                  "text": "Une administration pour changer textes et images",
+                  "_key": "s4"
+                }
+              ],
+              "_key": "b4",
+              "listItem": "bullet",
+              "level": 1
+            },
+            {
+              "_type": "block",
+              "style": "normal",
+              "children": [
+                {
+                  "_type": "span",
+                  "text": "Une prise en main d'une heure",
+                  "_key": "s5"
+                }
+              ],
+              "_key": "b5",
+              "listItem": "bullet",
+              "level": 1
             }
           ]
         }
       },
       {
-        "id": "automatisation-sur-mesure",
-        "slug": "automatisation-sur-mesure",
+        "id": "site-ecommerce",
+        "slug": "site-ecommerce",
         "status": "published",
         "data": {
-          "title": "Automatisation sur mesure",
-          "resume": "Une tâche répétitive automatisée, testée et documentée.",
-          "prix": 450,
+          "title": "Site e-commerce",
+          "accroche": "Une boutique simple à parcourir, simple à gérer.",
+          "resume": "Catalogue, panier et commandes, réunis dans une seule administration.",
+          "motif": "ecommerce",
+          "ordre": 20,
+          "prix": 2900,
           "unite": "projet",
-          "duree": "1 à 2 semaines",
-          "lieu": "À distance",
-          "vedette": false,
-          "activite": "$ref:automatisation",
+          "duree": "6 à 8 semaines",
           "contenu": [
             {
               "_type": "block",
@@ -892,36 +305,7 @@
               "children": [
                 {
                   "_type": "span",
-                  "text": "Un seul processus, traité de bout en bout. Une notice explique comment le modifier ou l'arrêter.",
-                  "_key": "s0"
-                }
-              ],
-              "_key": "b0"
-            }
-          ]
-        }
-      },
-      {
-        "id": "seance-portrait",
-        "slug": "seance-portrait",
-        "status": "published",
-        "data": {
-          "title": "Séance portrait",
-          "resume": "Une heure de prise de vue et dix images retouchées.",
-          "prix": 140,
-          "unite": "séance",
-          "duree": "1 h",
-          "lieu": "En extérieur ou chez vous",
-          "vedette": true,
-          "activite": "$ref:photographie",
-          "contenu": [
-            {
-              "_type": "block",
-              "style": "normal",
-              "children": [
-                {
-                  "_type": "span",
-                  "text": "Pour un CV, un site ou simplement pour vous. On choisit le lieu ensemble avant la séance.",
+                  "text": "Pour vendre en ligne sans dépendre d'un outil que vous ne maîtrisez pas.",
                   "_key": "s0"
                 }
               ],
@@ -929,32 +313,88 @@
             },
             {
               "_type": "block",
-              "style": "normal",
+              "style": "h2",
               "children": [
                 {
                   "_type": "span",
-                  "text": "Les dix images sont livrées sous une semaine.",
+                  "text": "Ce qui est compris",
                   "_key": "s1"
                 }
               ],
               "_key": "b1"
+            },
+            {
+              "_type": "block",
+              "style": "normal",
+              "children": [
+                {
+                  "_type": "span",
+                  "text": "Un catalogue avec fiches produits",
+                  "_key": "s2"
+                }
+              ],
+              "_key": "b2",
+              "listItem": "bullet",
+              "level": 1
+            },
+            {
+              "_type": "block",
+              "style": "normal",
+              "children": [
+                {
+                  "_type": "span",
+                  "text": "Un panier et un parcours de commande",
+                  "_key": "s3"
+                }
+              ],
+              "_key": "b3",
+              "listItem": "bullet",
+              "level": 1
+            },
+            {
+              "_type": "block",
+              "style": "normal",
+              "children": [
+                {
+                  "_type": "span",
+                  "text": "Le suivi des commandes dans l'administration",
+                  "_key": "s4"
+                }
+              ],
+              "_key": "b4",
+              "listItem": "bullet",
+              "level": 1
+            },
+            {
+              "_type": "block",
+              "style": "normal",
+              "children": [
+                {
+                  "_type": "span",
+                  "text": "Le raccordement au prestataire de paiement de votre choix",
+                  "_key": "s5"
+                }
+              ],
+              "_key": "b5",
+              "listItem": "bullet",
+              "level": 1
             }
           ]
         }
       },
       {
-        "id": "photos-de-produits",
-        "slug": "photos-de-produits",
+        "id": "app-mobile",
+        "slug": "app-mobile",
         "status": "published",
         "data": {
-          "title": "Photos de produits",
-          "resume": "Quinze produits photographiés sur fond uni, prêts pour votre boutique.",
-          "prix": 260,
-          "unite": "série",
-          "duree": "Une demi-journée",
-          "lieu": "En studio",
-          "vedette": false,
-          "activite": "$ref:photographie",
+          "title": "App mobile",
+          "accroche": "Votre service, dans la poche de vos clients.",
+          "resume": "Une application iOS et Android, de la maquette à la publication.",
+          "motif": "mobile",
+          "ordre": 30,
+          "prix": 6500,
+          "unite": "projet",
+          "duree": "10 à 14 semaines",
           "contenu": [
             {
               "_type": "block",
@@ -962,185 +402,79 @@
               "children": [
                 {
                   "_type": "span",
-                  "text": "Deux vues par produit, détourées et recadrées aux formats demandés par votre boutique.",
+                  "text": "Pour un usage régulier, qui mérite mieux qu'un onglet de navigateur.",
                   "_key": "s0"
                 }
               ],
               "_key": "b0"
-            }
-          ]
-        }
-      },
-      {
-        "id": "cours-a-l-unite",
-        "slug": "cours-a-l-unite",
-        "status": "published",
-        "data": {
-          "title": "Cours à l'unité",
-          "resume": "Une heure sur le point qui bloque, sans engagement.",
-          "prix": 35,
-          "unite": "heure",
-          "duree": "1 h",
-          "lieu": "À domicile ou en visio",
-          "vedette": false,
-          "activite": "$ref:cours-particuliers",
-          "contenu": [
+            },
+            {
+              "_type": "block",
+              "style": "h2",
+              "children": [
+                {
+                  "_type": "span",
+                  "text": "Ce qui est compris",
+                  "_key": "s1"
+                }
+              ],
+              "_key": "b1"
+            },
             {
               "_type": "block",
               "style": "normal",
               "children": [
                 {
                   "_type": "span",
-                  "text": "Idéal pour un premier contact ou pour préparer un contrôle précis.",
-                  "_key": "s0"
+                  "text": "Un prototype cliquable avant tout développement",
+                  "_key": "s2"
                 }
               ],
-              "_key": "b0"
-            }
-          ]
-        }
-      },
-      {
-        "id": "carnet-dix-cours",
-        "slug": "carnet-dix-cours",
-        "status": "published",
-        "data": {
-          "title": "Carnet de dix cours",
-          "resume": "Dix heures à répartir comme vous voulez sur six mois.",
-          "prix": 300,
-          "unite": "carnet",
-          "duree": "10 × 1 h",
-          "lieu": "À domicile ou en visio",
-          "vedette": true,
-          "activite": "$ref:cours-particuliers",
-          "contenu": [
+              "_key": "b2",
+              "listItem": "bullet",
+              "level": 1
+            },
             {
               "_type": "block",
               "style": "normal",
               "children": [
                 {
                   "_type": "span",
-                  "text": "Le rythme se décide ensemble. Un point écrit est fait toutes les trois séances.",
-                  "_key": "s0"
+                  "text": "Une seule base de code pour iOS et Android",
+                  "_key": "s3"
                 }
               ],
-              "_key": "b0"
-            }
-          ]
-        }
-      },
-      {
-        "id": "atelier-pain-au-levain",
-        "slug": "atelier-pain-au-levain",
-        "status": "published",
-        "data": {
-          "title": "Atelier pain au levain",
-          "resume": "Pétrir, façonner, cuire : vous repartez avec votre pain et du levain.",
-          "prix": 55,
-          "unite": "place",
-          "duree": "3 h",
-          "lieu": "En atelier",
-          "vedette": true,
-          "activite": "$ref:ateliers-cuisine",
-          "contenu": [
+              "_key": "b3",
+              "listItem": "bullet",
+              "level": 1
+            },
             {
               "_type": "block",
               "style": "normal",
               "children": [
                 {
                   "_type": "span",
-                  "text": "On part d'un levain déjà actif pour cuire le jour même. La recette et les conseils d'entretien sont fournis.",
-                  "_key": "s0"
+                  "text": "Les notifications",
+                  "_key": "s4"
                 }
               ],
-              "_key": "b0"
-            }
-          ]
-        }
-      },
-      {
-        "id": "atelier-pates-fraiches",
-        "slug": "atelier-pates-fraiches",
-        "status": "published",
-        "data": {
-          "title": "Atelier pâtes fraîches",
-          "resume": "Trois formes, deux sauces, et le repas à la fin.",
-          "prix": 60,
-          "unite": "place",
-          "duree": "3 h",
-          "lieu": "En atelier",
-          "vedette": false,
-          "activite": "$ref:ateliers-cuisine",
-          "contenu": [
+              "_key": "b4",
+              "listItem": "bullet",
+              "level": 1
+            },
             {
               "_type": "block",
               "style": "normal",
               "children": [
                 {
                   "_type": "span",
-                  "text": "Pâte aux œufs et pâte à la semoule, à la main puis au laminoir. On déjeune ensemble.",
-                  "_key": "s0"
+                  "text": "L'accompagnement pour publier sur les deux boutiques d'applications",
+                  "_key": "s5"
                 }
               ],
-              "_key": "b0"
-            }
-          ]
-        }
-      },
-      {
-        "id": "revision-complete-velo",
-        "slug": "revision-complete-velo",
-        "status": "published",
-        "data": {
-          "title": "Révision complète",
-          "resume": "Contrôle, réglages et nettoyage de la transmission.",
-          "prix": 75,
-          "unite": "vélo",
-          "duree": "Sous 48 h",
-          "lieu": "En atelier",
-          "vedette": true,
-          "activite": "$ref:reparation-de-velos",
-          "contenu": [
-            {
-              "_type": "block",
-              "style": "normal",
-              "children": [
-                {
-                  "_type": "span",
-                  "text": "Main-d'œuvre comprise. Les pièces à remplacer sont chiffrées et validées avec vous avant d'être posées.",
-                  "_key": "s0"
-                }
-              ],
-              "_key": "b0"
-            }
-          ]
-        }
-      },
-      {
-        "id": "apprendre-a-reparer",
-        "slug": "apprendre-a-reparer",
-        "status": "published",
-        "data": {
-          "title": "Apprendre à réparer",
-          "resume": "Crevaison, freins, dérailleur : les trois pannes à savoir régler soi-même.",
-          "prix": 40,
-          "unite": "place",
-          "duree": "2 h",
-          "lieu": "En atelier",
-          "vedette": false,
-          "activite": "$ref:reparation-de-velos",
-          "contenu": [
-            {
-              "_type": "block",
-              "style": "normal",
-              "children": [
-                {
-                  "_type": "span",
-                  "text": "Venez avec votre vélo : on travaille dessus. Quatre participants au maximum.",
-                  "_key": "s0"
-                }
-              ],
-              "_key": "b0"
+              "_key": "b5",
+              "listItem": "bullet",
+              "level": 1
             }
           ]
         }
@@ -1160,7 +494,7 @@
               "children": [
                 {
                   "_type": "span",
-                  "text": "Ce site rassemble plusieurs activités au même endroit : numérique, savoir-faire manuels et transmission.",
+                  "text": "Ce studio conçoit des sites vitrines, des boutiques en ligne et des applications mobiles.",
                   "_key": "s0"
                 }
               ],
@@ -1172,7 +506,7 @@
               "children": [
                 {
                   "_type": "span",
-                  "text": "Pourquoi plusieurs activités",
+                  "text": "À personnaliser",
                   "_key": "s1"
                 }
               ],
@@ -1184,35 +518,11 @@
               "children": [
                 {
                   "_type": "span",
-                  "text": "Parce qu'elles se nourrissent. La photo sert aux sites web, les ateliers servent aux cours, et l'atelier vélo rappelle qu'une bonne explication vaut une réparation.",
+                  "text": "Remplacez ce texte par votre parcours depuis l'administration, dans Pages puis À propos.",
                   "_key": "s2"
                 }
               ],
               "_key": "b2"
-            },
-            {
-              "_type": "block",
-              "style": "h2",
-              "children": [
-                {
-                  "_type": "span",
-                  "text": "À personnaliser",
-                  "_key": "s3"
-                }
-              ],
-              "_key": "b3"
-            },
-            {
-              "_type": "block",
-              "style": "normal",
-              "children": [
-                {
-                  "_type": "span",
-                  "text": "Remplacez ce texte par votre parcours depuis l'administration, dans Pages puis À propos.",
-                  "_key": "s4"
-                }
-              ],
-              "_key": "b4"
             }
           ]
         }
@@ -1309,6 +619,58 @@
               "_key": "b6"
             }
           ]
+        }
+      }
+    ],
+    "questions": [
+      {
+        "id": "q1",
+        "slug": "question-1",
+        "status": "published",
+        "data": {
+          "title": "Que dois-je préparer avant de commencer ?",
+          "reponse": "Rien de formel. Une description de votre activité et deux ou trois sites que vous aimez suffisent pour le premier échange.",
+          "ordre": 10
+        }
+      },
+      {
+        "id": "q2",
+        "slug": "question-2",
+        "status": "published",
+        "data": {
+          "title": "Pourrai-je modifier le site moi-même ?",
+          "reponse": "Oui. Textes, images et prix se changent depuis une administration en français, sans toucher au code.",
+          "ordre": 20
+        }
+      },
+      {
+        "id": "q3",
+        "slug": "question-3",
+        "status": "published",
+        "data": {
+          "title": "Comment se passe le paiement ?",
+          "reponse": "Aucun paiement n'est demandé en ligne. Le règlement se décide ensemble, une fois le projet cadré.",
+          "ordre": 30
+        }
+      },
+      {
+        "id": "q4",
+        "slug": "question-4",
+        "status": "published",
+        "data": {
+          "title": "À qui appartiennent le site et le code ?",
+          "reponse": "À vous, comme le nom de domaine et l'hébergement.",
+          "ordre": 40
+        }
+      },
+      {
+        "id": "q5",
+        "slug": "question-5",
+        "status": "published",
+        "data": {
+          "title": "Site ou app mobile : que choisir ?",
+          "reponse": "Un site suffit dans la plupart des cas. L'app se justifie quand vos clients reviennent souvent, ou ont besoin de notifications.",
+          "ordre": 50
         }
       }
     ]

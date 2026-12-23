@@ -55,23 +55,25 @@ const isCurrent = (url: string) => pathname === url || pathname.startsWith(`${ur
     <a class="skip" href="#contenu">
       Aller au contenu
     </a>
-    <header class="wrap site-header">
-      <a class="brand" href="/">
-        {siteTitle}
-      </a>
-      <nav aria-label="Principale">
-        {menu?.items.map((item) => (
-          <a href={item.url} aria-current={isCurrent(item.url) ? "page" : undefined}>
-            {item.label}
-          </a>
-        ))}
-      </nav>
-      <a class="cart" href="/panier">
-        Panier{" "}
-        <span class="count" data-cart-count>
-          0
-        </span>
-      </a>
+    <header class="dark">
+      <div class="wrap site-header">
+        <a class="brand" href="/">
+          {siteTitle}
+        </a>
+        <nav aria-label="Principale">
+          {menu?.items.map((item) => (
+            <a href={item.url} aria-current={isCurrent(item.url) ? "page" : undefined}>
+              {item.label}
+            </a>
+          ))}
+        </nav>
+        <a class="cart" href="/panier">
+          Panier{" "}
+          <span class="count" data-cart-count>
+            0
+          </span>
+        </a>
+      </div>
     </header>
     <main id="contenu" tabindex="-1">
       <slot />
@@ -107,15 +109,22 @@ const isCurrent = (url: string) => pathname === url || pathname.startsWith(`${ur
   .skip:focus {
     top: 1rem;
   }
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 4;
+  }
   .site-header {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 0.5rem 2rem;
+    min-height: 5.125rem;
     padding-block: 1.1rem;
   }
   .brand {
-    font: 800 1.35rem/1 var(--display);
+    font: 800 1.2rem/1 var(--display);
+    font-stretch: 130%;
     letter-spacing: -0.03em;
     text-decoration: none;
   }
@@ -143,7 +152,7 @@ const isCurrent = (url: string) => pathname === url || pathname.startsWith(`${ur
     min-width: 1.7em;
     padding: 0.1em 0.45em;
     border-radius: 99px;
-    background: var(--ink);
+    background: var(--violet-strong);
     color: #fff;
     text-align: center;
     font-variant-numeric: tabular-nums;
@@ -166,7 +175,7 @@ const isCurrent = (url: string) => pathname === url || pathname.startsWith(`${ur
     padding: 0;
   }
   footer {
-    background: var(--ink);
+    background: var(--night);
     color: #fff;
   }
   footer .wrap {
@@ -181,6 +190,11 @@ const isCurrent = (url: string) => pathname === url || pathname.startsWith(`${ur
     display: flex;
     flex-wrap: wrap;
     gap: 0 1.5rem;
+  }
+  @media (max-width: 50rem) {
+    header {
+      position: static;
+    }
   }
   @media (max-width: 40rem) {
     .site-header nav {
