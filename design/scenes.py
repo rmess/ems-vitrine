@@ -305,7 +305,7 @@ def telephone():
     sc.collection.objects.link(ph)
     metal = noise(mat((0.62, 0.42, 0.28), 0.25, 1.0), 40, 0.25, 0.28)
     front = mat((0.004, 0.004, 0.005), 0.03, Coat_Weight=1.0)
-    back = mat((0.10, 0.055, 0.035), 0.32, 0.5, Coat_Weight=0.6)
+    back = mat((0.10, 0.055, 0.035), 0.38, 0.5, Coat_Weight=0.4, Coat_Roughness=0.3)
     parts = [slab(1.44, 2.98, 0.155, 0.235, metal, 0.03), slab(1.40, 2.94, 0.161, 0.215, front, 0.004)]
     bk = slab(1.40, 2.94, 0.02, 0.215, back, 0.004); bk.location = (0, 0.075, 0); parts.append(bk)
     for z, h in ((0.62, 0.34), (0.2, 0.34)):
@@ -341,8 +341,16 @@ def telephone():
     parts.append(s)
     for o in parts:
         o.parent = ph
-    light((-3.6, 1.6, 1.4), (0, 0, 0), 0.8, 190, COLD, 4.5)
-    light((3.4, 1.8, 1.2), (0, 0, 0), 0.8, 210, (1, 0.62, 0.34), 4.5)
+    # les contre-jours dessinent les tranches ; le verre ne les reflète pas, sinon un rectangle blanc le traverse
+    edges = bpy.data.collections.new("tranches")
+    for o in parts:
+        if o not in (parts[1], s):
+            edges.objects.link(o)
+    for o in (
+        light((-3.6, 1.6, 1.4), (0, 0, 0), 0.8, 190, COLD, 4.5),
+        light((3.4, 1.8, 1.2), (0, 0, 0), 0.8, 210, (1, 0.62, 0.34), 4.5),
+    ):
+        o.light_linking.receiver_collection = edges
     # ces deux lumières éclairent sans se refléter en bandes sur l'écran
     for o in (
         light((-2.6, -5.2, 0.6), (0, 0, 0), 0.6, 95, (1, 0.86, 0.72), 12.0),

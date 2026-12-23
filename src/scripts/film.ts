@@ -1,97 +1,82 @@
-import {
-  coverCrop,
-  FRAME_COUNT,
-  follow,
-  loadOrder,
-  nearestLoaded,
-  sceneProgress,
-} from "../lib/film";
+import { canvasSize, follow, pickVersion, sceneProgress, VERSIONS } from "../lib/film";
+import type { FilmMessage } from "./film-worker";
 
 const NARROW = matchMedia("(max-width: 50rem)");
 const CALM = matchMedia("(prefers-reduced-motion: reduce)");
-const PARALLEL_LOADS = 6;
 
-/** Une séquence d'images que le défilement fait avancer, dessinée dans un canvas. */
+/** Une séquence d'images que le défilement fait avancer. Le dessin a lieu dans un worker. */
 function startScene(section: HTMLElement): void {
   const canvas = section.querySelector("canvas");
-  const context = canvas?.getContext("2d", { alpha: false });
   const { scene, focus } = section.dataset;
-  if (!canvas || !context || !scene) return;
+  if (!canvas || !scene) return;
 
-  const small = NARROW.matches;
-  const frames: (HTMLImageElement | undefined)[] = [];
-  const queue = loadOrder(FRAME_COUNT, small ? 2 : 1);
-  const subject = Number(focus);
+  let worker: Worker | undefined;
+  let count = 0;
+  let index = -1;
   let current = 0;
   let previous = 0;
   let request = 0;
-  let painted = -1;
   let visible = false;
-  let loading = false;
+
+  const send = (message: FilmMessage, transfer: Transferable[] = []) => {
+    worker?.postMessage(message, transfer);
+  };
 
   const schedule = (since = performance.now()) => {
     if (!visible || request !== 0) return;
     previous = since;
-    request = requestAnimationFrame(draw);
+    request = requestAnimationFrame(update);
   };
 
-  const paint = (index: number) => {
-    const image = frames[index];
-    if (!image) return;
-    const place = canvas.width < canvas.height * 1.1 ? 0.5 : subject;
-    const { x, y, width, height } = coverCrop(image, canvas, subject, place);
-    context.drawImage(image, x, y, width, height);
-  };
-
-  function draw(now: number): void {
+  function update(now: number): void {
     request = 0;
     const { top, height } = section.getBoundingClientRect();
     const target = sceneProgress(top, height, innerHeight);
     // Temps réel écoulé, pour que la scène ne traîne pas sur un appareil lent.
     current = follow(current, target, Math.max(0, now - previous) / 1000);
     section.style.setProperty("--progress", current.toFixed(4));
-
-    const ratio = Math.min(devicePixelRatio, 2);
-    const wide = Math.round(canvas!.clientWidth * ratio);
-    const high = Math.round(canvas!.clientHeight * ratio);
-    if (canvas!.width !== wide || canvas!.height !== high) {
-      canvas!.width = wide;
-      canvas!.height = high;
-      painted = -1;
-    }
-    const wanted = Math.round(current * (FRAME_COUNT - 1));
-    const index = nearestLoaded(wanted, (i) => frames[i] !== undefined, FRAME_COUNT);
-    if (index !== null && index !== painted) {
-      paint(index);
-      painted = index;
-      section.dataset["ready"] = "";
+    const next = Math.round(current * (count - 1));
+    if (worker && next !== index) {
+      index = next;
+      send({ type: "frame", index });
     }
     if (current !== target) schedule(now);
   }
 
-  const loadNext = () => {
-    const index = queue.shift();
-    if (index === undefined) return;
-    const image = new Image();
-    image.src = `/film/${scene}${small ? "-mobile" : ""}/${String(index).padStart(2, "0")}.webp`;
-    image
-      .decode()
-      .then(() => {
-        frames[index] = image;
-        schedule();
-      })
-      .catch(() => {
-        // Image absente : la plus proche déjà chargée prend sa place.
-      })
-      .finally(loadNext);
+  const start = () => {
+    // Navigateur trop ancien : l'image fixe reste affichée, les textes suivent quand même.
+    if (worker || !("transferControlToOffscreen" in canvas)) return;
+    const area = { width: canvas.clientWidth, height: canvas.clientHeight };
+    const version = pickVersion(area, devicePixelRatio, NARROW.matches);
+    count = VERSIONS[version].count;
+    worker = new Worker(new URL("./film-worker.ts", import.meta.url), { type: "module" });
+    worker.addEventListener("message", () => {
+      section.dataset["ready"] = "";
+    });
+    const offscreen = canvas.transferControlToOffscreen();
+    send(
+      {
+        type: "start",
+        canvas: offscreen,
+        scene,
+        version,
+        focus: version === "mobile" ? 0.5 : Number(focus),
+      },
+      [offscreen],
+    );
+    new ResizeObserver(() => {
+      const { clientWidth: width, clientHeight: height } = canvas;
+      if (width === 0 || height === 0) return;
+      const size = canvasSize({ width, height }, devicePixelRatio, VERSIONS[version]);
+      send({ type: "size", ...size });
+    }).observe(canvas);
+    schedule();
   };
 
   // Le téléchargement commence un écran avant l'arrivée de la scène.
   new IntersectionObserver(
     ([entry]) => {
-      if (!entry?.isIntersecting || loading) return;
-      loading = true;
-      for (let i = 0; i < PARALLEL_LOADS; i += 1) loadNext();
+      if (entry?.isIntersecting) start();
     },
     { rootMargin: "100% 0px" },
   ).observe(section);

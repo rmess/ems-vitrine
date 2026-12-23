@@ -6,6 +6,7 @@ import telephoneSmall from "../assets/telephone-petit.webp";
 import vitrine from "../assets/vitrine.webp";
 import vitrineSmall from "../assets/vitrine-petit.webp";
 import type { Motif } from "../lib/catalogue";
+import { framePath, VERSIONS } from "../lib/film";
 
 interface Props {
   motif: Motif;
@@ -23,12 +24,15 @@ const IMAGES = {
 } as const satisfies Record<Motif, readonly unknown[]>;
 const [small, large] = IMAGES[motif];
 const final = `${small.src} ${small.width}w, ${large.src} ${large.width}w`;
-const first = `/film/${sequence}-mobile/00.webp 960w, /film/${sequence}/00.webp 1440w`;
+const first = (["moyen", "grand"] as const)
+  .map((version) => `${framePath(sequence ?? "", version, 0)} ${VERSIONS[version].width}w`)
+  .join(", ");
 ---
 
 {/* Décorative : le nom et le résumé de l'offre sont toujours écrits à côté. */}
 <picture>
   {sequence && <source media="(prefers-reduced-motion: reduce)" srcset={final} sizes={sizes} />}
+  {sequence && <source media="(max-width: 50rem)" srcset={framePath(sequence, "mobile", 0)} />}
   <img
     src={small.src}
     srcset={sequence ? first : final}

@@ -49,7 +49,8 @@ Pour les tests navigateur, installez Chromium une fois : `npx playwright install
 - `src/lib` : panier, montants, lecture du catalogue
 - `src/scripts/film.ts` : fait avancer les séquences de `public/film` avec le défilement. Avec
   « réduire les animations », des images fixes les remplacent et rien n'est téléchargé.
-- `design/scenes.py` : scènes 3D des séquences (Blender en Python, `pip install bpy`).
+- `src/scripts/film-worker.ts` : charge et dessine ces images à part, pour que la page reste fluide.
+- `design` : scènes 3D des séquences et conversion en images (voir `design/README.md`).
 - `src/plugins/commandes` : plugin EmDash qui valide et enregistre commandes et messages. Il relit
   les prix dans le CMS et refuse un total qui ne correspond pas.
 - `data-studio.db`, `uploads/` et `.env` restent sur votre machine. Sauvegardez-les ensemble.

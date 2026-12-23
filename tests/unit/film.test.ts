@@ -1,12 +1,16 @@
-import { existsSync } from "node:fs";
+import { readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
+  canvasSize,
   coverCrop,
-  FRAME_COUNT,
+  decodeWindow,
   follow,
+  framePath,
   loadOrder,
   nearestLoaded,
+  pickVersion,
   sceneProgress,
+  VERSIONS,
 } from "../../src/lib/film";
 
 describe("avancement", () => {
@@ -33,14 +37,17 @@ describe("avancement", () => {
 
 describe("chargement", () => {
   it("demande chaque image une fois, les extrémités d'abord", () => {
-    const order = loadOrder(73);
-    expect(order.slice(0, 2)).toEqual([0, 72]);
-    expect([...order].sort((a, b) => a - b)).toEqual(Array.from({ length: 73 }, (_, i) => i));
+    const order = loadOrder(145);
+    expect(order.slice(0, 2)).toEqual([0, 144]);
+    expect([...order].sort((a, b) => a - b)).toEqual(Array.from({ length: 145 }, (_, i) => i));
   });
 
-  it("prend une image sur deux quand on le demande", () => {
-    expect(loadOrder(73, 2).every((index) => index % 2 === 0)).toBe(true);
-    expect(loadOrder(73, 2)).toHaveLength(37);
+  it("décode d'abord l'image demandée, puis surtout dans le sens du défilement", () => {
+    expect(decodeWindow(50, 1, 145).slice(0, 3)).toEqual([50, 51, 49]);
+    expect(decodeWindow(50, -1, 145).slice(0, 3)).toEqual([50, 49, 51]);
+    expect(Math.max(...decodeWindow(50, 1, 145))).toBe(58);
+    expect(Math.min(...decodeWindow(50, 1, 145))).toBe(47);
+    expect(decodeWindow(144, 1, 145)).toEqual([144, 143, 142, 141]);
   });
 
   it("retombe sur l'image chargée la plus proche", () => {
@@ -50,14 +57,39 @@ describe("chargement", () => {
     expect(nearestLoaded(5, () => false, 37)).toBeNull();
   });
 
-  it("trouve tous les fichiers des séquences", () => {
+  it("trouve tous les fichiers des séquences, et aucun en trop", () => {
     for (const scene of ["vitrine", "coffret", "telephone"]) {
-      for (let index = 0; index < FRAME_COUNT; index += 1) {
-        const file = `${String(index).padStart(2, "0")}.webp`;
-        expect(existsSync(`public/film/${scene}/${file}`), `${scene}/${file}`).toBe(true);
-        if (index % 2 === 0) expect(existsSync(`public/film/${scene}-mobile/${file}`)).toBe(true);
+      for (const version of ["mobile", "moyen", "grand"] as const) {
+        const expected = Array.from({ length: VERSIONS[version].count }, (_, index) =>
+          framePath(scene, version, index),
+        );
+        const found = readdirSync(`public/film/${scene}/${version}`).map(
+          (file) => `/film/${scene}/${version}/${file}`,
+        );
+        expect(found.sort()).toEqual(expected);
       }
     }
+  });
+});
+
+describe("netteté", () => {
+  it("choisit la version selon les pixels réels de l'écran", () => {
+    expect(pickVersion({ width: 1440, height: 900 }, 1, false)).toBe("moyen");
+    expect(pickVersion({ width: 1440, height: 900 }, 2, false)).toBe("grand");
+    expect(pickVersion({ width: 2560, height: 1440 }, 1, false)).toBe("grand");
+    expect(pickVersion({ width: 390, height: 540 }, 3, true)).toBe("mobile");
+  });
+
+  it("ne dessine jamais plus de pixels que l'image n'en contient", () => {
+    const { grand } = VERSIONS;
+    expect(canvasSize({ width: 1920, height: 1080 }, 2, grand)).toEqual({
+      width: 2560,
+      height: 1440,
+    });
+    expect(canvasSize({ width: 1280, height: 720 }, 1, grand)).toEqual({
+      width: 1280,
+      height: 720,
+    });
   });
 });
 
