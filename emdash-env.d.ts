@@ -14,8 +14,6 @@ export interface Offre {
   motif: "vitrine" | "ecommerce" | "mobile";
   ordre: number;
   resume: string;
-  prix: number;
-  unite: string;
   duree?: string;
   contenu?: PortableTextBlock[];
   createdAt: Date;

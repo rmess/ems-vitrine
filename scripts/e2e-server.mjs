@@ -1,4 +1,4 @@
-// Serveur des tests navigateur : base neuve à chaque lancement, sans toucher à data.db.
+// Serveur des tests navigateur : base neuve à chaque lancement, sans toucher à data-epure.db.
 import { spawnSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { rmSync } from "node:fs";

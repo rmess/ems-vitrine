@@ -1,0 +1,12 @@
+@import "../../node_modules/@fontsource-variable/inter/opsz.css";
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+body {
+  position: relative;
+  overflow: hidden;
+  font: 400 16px/1.4 "Inter Variable";
+  letter-spacing: -0.015em;
+}

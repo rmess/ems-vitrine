@@ -6,12 +6,12 @@ import { listOffers } from "../../lib/catalogue";
 const offers = await listOffers();
 ---
 
-<Base title="Offres" description="Site vitrine, site e-commerce ou app mobile : prix et délais.">
+<Base title="Offres" description="Site vitrine, site e-commerce ou app mobile, sur mesure.">
   <div class="wrap page-head">
-    <h1>Offres</h1>
-    <p class="lead">Trois formats, un prix affiché. Rien n'est débité en ligne.</p>
+    <h1>Trois façons d'exister en ligne.</h1>
+    <p class="lead">Chaque projet part de votre activité, jamais d'un modèle tout fait.</p>
   </div>
-  <section class="wrap section" aria-label="Toutes les offres">
+  <section class="wrap offers" aria-label="Toutes les offres">
     {offers.length > 0 ? (
       <div class="grid">
         {offers.map((offer) => (
@@ -27,9 +27,19 @@ const offers = await listOffers();
 </Base>
 
 <style>
+  .offers {
+    padding-bottom: var(--section);
+  }
   .grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
-    gap: 3rem 1.75rem;
+    gap: 1.25rem;
+  }
+  @media (min-width: 60rem) {
+    .grid {
+      grid-template-columns: 1fr 1fr;
+    }
+    .grid > :global(:first-child) {
+      grid-column: 1 / -1;
+    }
   }
 </style>

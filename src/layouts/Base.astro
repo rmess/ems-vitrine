@@ -8,12 +8,10 @@ interface Props {
   title?: string | undefined;
   description?: string | null | undefined;
   canonical?: string | null | undefined;
-  /** L'en-tête se pose sur l'image d'ouverture au lieu de la précéder. */
-  overlay?: boolean;
   content?: { collection: string; id: string; slug: string } | undefined;
 }
 
-const { title, description, canonical, content, overlay = false } = Astro.props;
+const { title, description, canonical, content } = Astro.props;
 const [settings, menu, footer] = await Promise.all([
   getSiteSettings(),
   getMenu("principal"),
@@ -57,7 +55,7 @@ const isCurrent = (url: string) => pathname === url || pathname.startsWith(`${ur
     <a class="skip" href="#contenu">
       Aller au contenu
     </a>
-    <header class:list={{ overlay }}>
+    <header>
       <div class="wrap site-header">
         <a class="brand" href="/">
           {siteTitle}
@@ -69,18 +67,11 @@ const isCurrent = (url: string) => pathname === url || pathname.startsWith(`${ur
             </a>
           ))}
         </nav>
-        <a class="cart" href="/panier">
-          Panier{" "}
-          <span class="count" data-cart-count>
-            0
-          </span>
-        </a>
       </div>
     </header>
     <main id="contenu" tabindex="-1">
       <slot />
     </main>
-    <p class="cart-status" role="status" data-cart-status></p>
     <footer>
       <div class="wrap">
         <p class="brand">{siteTitle}</p>
@@ -92,7 +83,7 @@ const isCurrent = (url: string) => pathname === url || pathname.startsWith(`${ur
       </div>
     </footer>
     <script>
-      import "../scripts/header-cart";
+      import "../scripts/header";
     </script>
     <EmDashBodyEnd page={page} />
   </body>
@@ -105,8 +96,9 @@ const isCurrent = (url: string) => pathname === url || pathname.startsWith(`${ur
     left: 1rem;
     z-index: 10;
     padding: 0.6rem 1rem;
+    border-radius: 0.5rem;
     background: var(--ink);
-    color: var(--black);
+    color: var(--white);
   }
   .skip:focus {
     top: 1rem;
@@ -115,108 +107,65 @@ const isCurrent = (url: string) => pathname === url || pathname.startsWith(`${ur
     position: sticky;
     top: 0;
     z-index: 4;
-    background: linear-gradient(rgb(6 8 9 / 0.95) 45%, rgb(6 8 9 / 0.75) 75%, transparent);
+    background: rgb(251 251 253 / 0.82);
+    backdrop-filter: saturate(180%) blur(20px);
+    transition: background-color 0.3s;
   }
-  .overlay {
-    margin-bottom: calc(var(--header) * -1);
+  header.dark {
+    background: rgb(22 22 23 / 0.82);
+    color: #f5f5f7;
+  }
+  .dark nav a {
+    color: #d2d2d7;
+  }
+  .dark nav a:hover {
+    color: #fff;
   }
   .site-header {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
-    gap: 0.5rem 2rem;
-    min-height: var(--header);
-    padding-block: 1.1rem;
+    justify-content: space-between;
+    gap: 1rem;
+    height: var(--header);
   }
   .brand {
-    font: 600 1.2rem/1 var(--display);
-    letter-spacing: -0.04em;
+    font-weight: 600;
+    letter-spacing: -0.03em;
     text-decoration: none;
+    white-space: nowrap;
   }
-  .site-header nav {
+  nav {
     display: flex;
     flex-wrap: wrap;
-    gap: 0 1.5rem;
-    margin-left: auto;
+    gap: 0 clamp(1rem, 3vw, 2.25rem);
+    font-size: 0.875rem;
+    letter-spacing: -0.005em;
   }
-  nav a,
-  .cart {
-    padding-block: 0.5rem;
+  nav a {
+    padding-block: 0.6rem;
+    color: #424245;
     text-decoration: none;
+    transition: color 0.2s;
   }
   nav a:hover,
   nav a[aria-current] {
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
-    text-underline-offset: 0.4em;
+    color: #000;
   }
-  .cart {
-    font-weight: 500;
-  }
-  .count {
-    display: inline-block;
-    min-width: 1.7em;
-    padding: 0.1em 0.45em;
-    border-radius: 99px;
-    background: var(--ink);
-    color: var(--black);
-    font-size: 0.9rem;
-    text-align: center;
-    font-variant-numeric: tabular-nums;
+  nav a[aria-current] {
+    font-weight: 600;
   }
   main:focus {
     outline: none;
   }
-  .cart-status {
-    position: fixed;
-    right: 1rem;
-    bottom: 1rem;
-    z-index: 5;
-    max-width: min(24rem, calc(100vw - 2rem));
-    padding: 0.9rem 1.1rem;
-    border-radius: 0.75rem;
-    background: var(--ink);
-    color: var(--black);
-  }
-  .cart-status:empty {
-    padding: 0;
-  }
   footer {
-    border-top: 1px solid var(--line);
+    background: var(--grey);
   }
   footer .wrap {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 1rem 2rem;
-    padding-block: 2.5rem;
-  }
-  footer nav {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0 1.5rem;
-  }
-  @media (max-width: 50rem) {
-    header {
-      position: relative;
-    }
-    .overlay {
-      position: absolute;
-      width: 100%;
-      margin: 0;
-    }
-  }
-  @media (max-width: 40rem) {
-    .site-header nav {
-      order: 3;
-      width: 100%;
-      margin: 0;
-      justify-content: space-between;
-      gap: 0 0.75rem;
-    }
-    .cart {
-      margin-left: auto;
-    }
+    gap: 0.5rem 2rem;
+    padding-block: 1.75rem;
   }
 </style>

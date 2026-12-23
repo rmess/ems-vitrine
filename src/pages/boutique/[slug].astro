@@ -1,11 +1,10 @@
 ---
 import { decodeSlug, getEmDashEntry, getSeoMeta, getSiteSettings } from "emdash";
 import { PortableText } from "emdash/ui";
-import AddToCart from "../../components/AddToCart.astro";
 import Still from "../../components/Still.astro";
 import Base from "../../layouts/Base.astro";
 import { toOffer } from "../../lib/catalogue";
-import { formatCents } from "../../lib/money";
+import { SCENES } from "../../lib/film";
 
 const slug = decodeSlug(Astro.params.slug);
 if (!slug) return Astro.rewrite("/404");
@@ -24,106 +23,85 @@ const seo = getSeoMeta(entry, {
 ---
 
 <Base
-  overlay
   title={seo.title}
   description={seo.description ?? offer.summary}
   canonical={seo.canonical}
   content={{ collection: "offres", id: offer.id, slug }}
 >
-  <div class="top-band">
-    <Still motif={offer.motif} sizes="100vw" eager />
-    <div class="wrap top">
-      <div class="intro">
-        <h1 {...entry.edit.title}>{offer.title}</h1>
-        <p class="lead" {...entry.edit.accroche}>
-          {offer.hook}
-        </p>
-        <p class="price">
-          <strong>{formatCents(offer.priceCents)}</strong> / {offer.unit}
-        </p>
-        <AddToCart slug={offer.slug} title={offer.title} />
-      </div>
+  <div class:list={["top", SCENES[offer.motif].tone]}>
+    <div class="page-head">
+      <h1 {...entry.edit.title}>{offer.title}</h1>
+      <p class="lead" {...entry.edit.accroche}>
+        {offer.hook}
+      </p>
+      <a class="button" href={`/contact?offre=${offer.slug}`}>
+        Démarrer un projet
+      </a>
+    </div>
+    <div class="art">
+      <Still motif={offer.motif} sizes="(max-width: 50rem) 170vw, 100vw" eager />
     </div>
   </div>
   <div class="wrap section layout">
+    <p class="statement" {...entry.edit.resume}>
+      {offer.summary}
+    </p>
     <div class="prose">
       <PortableText value={entry.data.contenu} />
-    </div>
-    <dl>
       {offer.duration && (
-        <div>
-          <dt>Délai</dt>
-          <dd>{offer.duration}</dd>
-        </div>
+        <dl>
+          <dt>Délai habituel</dt>
+          <dd {...entry.edit.duree}>{offer.duration}</dd>
+        </dl>
       )}
-      <div>
-        <dt>Règlement</dt>
-        <dd>Après confirmation, aucun paiement en ligne</dd>
-      </div>
-    </dl>
+    </div>
   </div>
 </Base>
 
 <style>
-  .top-band {
-    position: relative;
-    display: grid;
-    align-items: center;
-    min-height: min(92svh, 54rem);
+  .top {
+    overflow: hidden;
   }
-  .top-band :global(img) {
-    position: absolute;
-    inset: 0;
+  .page-head {
+    position: relative;
+    z-index: 1;
+    padding-inline: var(--gutter);
+    padding-bottom: 0;
+  }
+  /* L'image garde de la place au-dessus de l'objet : elle remonte sous le titre. */
+  .art {
+    width: min(100%, 100rem);
+    margin: -9% auto 0;
+    aspect-ratio: 16 / 9;
+  }
+  .art :global(img) {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    object-position: 73% 50%;
   }
-  .top-band::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background:
-      linear-gradient(transparent 75%, var(--black)),
-      linear-gradient(90deg, rgb(6 8 9 / 0.75), transparent 46%);
-  }
-  .top {
-    position: relative;
-    z-index: 1;
-  }
-  .intro {
-    display: grid;
-    gap: 1.5rem;
-    justify-items: start;
-  }
-  h1 {
-    font-size: clamp(2.7rem, 5vw, 5.5rem);
-    white-space: nowrap;
-  }
-  .price {
-    color: var(--muted);
-  }
-  .price strong {
-    color: var(--ink);
-    font: 500 2rem/1 var(--display);
-    letter-spacing: -0.03em;
+  .button {
+    margin-top: 0.5rem;
   }
   .layout {
     display: grid;
-    grid-template-columns: 1.1fr 1fr;
+    grid-template-columns: 1fr 1fr;
     align-items: start;
-    gap: 2.5rem 4rem;
+    gap: 2.5rem clamp(3rem, 8vw, 8rem);
+  }
+  .statement {
+    font-size: clamp(1.75rem, 3.2vw, 2.75rem);
+    font-weight: 600;
+    line-height: 1.12;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
   }
   dl {
-    margin: 0;
-    padding: 0.5rem 1.5rem;
-    border-radius: 1rem;
-    background: var(--coal);
-  }
-  dl div {
-    padding-block: 1rem;
-  }
-  dl div + div {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+    margin: 2.5rem 0 0;
+    padding-top: 1.25rem;
     border-top: 1px solid var(--line);
   }
   dt {
@@ -134,16 +112,9 @@ const seo = getSeoMeta(entry, {
     font-weight: 600;
   }
   @media (max-width: 50rem) {
-    .top-band {
-      align-items: end;
-      padding-bottom: 1.5rem;
-    }
-    .top-band :global(img) {
-      top: 6.5rem;
-      height: 55%;
-    }
-    .top-band::after {
-      background: linear-gradient(transparent 45%, var(--black) 68%);
+    .art {
+      margin-top: -12%;
+      aspect-ratio: 1;
     }
     .layout {
       grid-template-columns: minmax(0, 1fr);

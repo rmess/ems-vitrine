@@ -1,41 +1,42 @@
 ---
-import coffret from "../assets/coffret.webp";
-import coffretSmall from "../assets/coffret-petit.webp";
-import telephone from "../assets/telephone.webp";
-import telephoneSmall from "../assets/telephone-petit.webp";
-import vitrine from "../assets/vitrine.webp";
-import vitrineSmall from "../assets/vitrine-petit.webp";
+import casque from "../assets/casque.webp";
+import casqueSmall from "../assets/casque-petit.webp";
+import duo from "../assets/duo.webp";
+import duoSmall from "../assets/duo-petit.webp";
+import ordinateur from "../assets/ordinateur.webp";
+import ordinateurSmall from "../assets/ordinateur-petit.webp";
 import type { Motif } from "../lib/catalogue";
-import { framePath, VERSIONS } from "../lib/film";
+import { framePath, SCENES, VERSIONS } from "../lib/film";
 
 interface Props {
   motif: Motif;
   sizes: string;
   eager?: boolean;
-  /** Séquence dont la première image remplace la vue finale, sauf si les animations sont réduites. */
-  sequence?: string;
+  /** Montre la première image de la séquence, sauf si les animations sont réduites. */
+  opening?: boolean;
 }
 
-const { motif, sizes, eager = false, sequence } = Astro.props;
+const { motif, sizes, eager = false, opening = false } = Astro.props;
 const IMAGES = {
-  vitrine: [vitrineSmall, vitrine],
-  ecommerce: [coffretSmall, coffret],
-  mobile: [telephoneSmall, telephone],
+  vitrine: [ordinateurSmall, ordinateur],
+  ecommerce: [casqueSmall, casque],
+  mobile: [duoSmall, duo],
 } as const satisfies Record<Motif, readonly unknown[]>;
 const [small, large] = IMAGES[motif];
+const scene = SCENES[motif].name;
 const final = `${small.src} ${small.width}w, ${large.src} ${large.width}w`;
 const first = (["moyen", "grand"] as const)
-  .map((version) => `${framePath(sequence ?? "", version, 0)} ${VERSIONS[version].width}w`)
+  .map((version) => `${framePath(scene, version, 0)} ${VERSIONS[version].width}w`)
   .join(", ");
 ---
 
-{/* Décorative : le nom et le résumé de l'offre sont toujours écrits à côté. */}
+{/* Décorative : le nom et l'accroche de l'offre sont toujours écrits à côté. */}
 <picture>
-  {sequence && <source media="(prefers-reduced-motion: reduce)" srcset={final} sizes={sizes} />}
-  {sequence && <source media="(max-width: 50rem)" srcset={framePath(sequence, "mobile", 0)} />}
+  {opening && <source media="(prefers-reduced-motion: reduce)" srcset={final} sizes={sizes} />}
+  {opening && <source media="(max-width: 50rem)" srcset={framePath(scene, "mobile", 0)} />}
   <img
     src={small.src}
-    srcset={sequence ? first : final}
+    srcset={opening ? first : final}
     sizes={sizes}
     width={large.width}
     height={large.height}

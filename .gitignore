@@ -12,3 +12,5 @@ data*.db-*
 playwright-report/
 test-results/
 .DS_Store
+# Captures produites par design/ecrans/photographier.mjs
+design/ecrans/*.png

@@ -58,21 +58,6 @@
           "searchable": true
         },
         {
-          "slug": "prix",
-          "label": "Prix TTC (€)",
-          "type": "number",
-          "required": true,
-          "validation": {
-            "min": 0
-          }
-        },
-        {
-          "slug": "unite",
-          "label": "Unité (projet, mois…)",
-          "type": "string",
-          "required": true
-        },
-        {
           "slug": "duree",
           "label": "Durée ou délai",
           "type": "string"
@@ -198,8 +183,6 @@
           "resume": "Un site rapide et sur mesure, que vous modifiez vous-même.",
           "motif": "vitrine",
           "ordre": 10,
-          "prix": 1200,
-          "unite": "projet",
           "duree": "3 à 4 semaines",
           "contenu": [
             {
@@ -295,8 +278,6 @@
           "resume": "Catalogue, panier et commandes, réunis dans une seule administration.",
           "motif": "ecommerce",
           "ordre": 20,
-          "prix": 2900,
-          "unite": "projet",
           "duree": "6 à 8 semaines",
           "contenu": [
             {
@@ -392,8 +373,6 @@
           "resume": "Une application iOS et Android, de la maquette à la publication.",
           "motif": "mobile",
           "ordre": 30,
-          "prix": 6500,
-          "unite": "projet",
           "duree": "10 à 14 semaines",
           "contenu": [
             {
@@ -639,7 +618,7 @@
         "status": "published",
         "data": {
           "title": "Pourrai-je modifier le site moi-même ?",
-          "reponse": "Oui. Textes, images et prix se changent depuis une administration en français, sans toucher au code.",
+          "reponse": "Oui. Textes et images se changent depuis une administration en français, sans toucher au code.",
           "ordre": 20
         }
       },
@@ -648,8 +627,8 @@
         "slug": "question-3",
         "status": "published",
         "data": {
-          "title": "Comment se passe le paiement ?",
-          "reponse": "Aucun paiement n'est demandé en ligne. Le règlement se décide ensemble, une fois le projet cadré.",
+          "title": "Comment se décide le budget ?",
+          "reponse": "Après un premier échange, une fois le projet cadré. Rien ne se paie en ligne.",
           "ordre": 30
         }
       },

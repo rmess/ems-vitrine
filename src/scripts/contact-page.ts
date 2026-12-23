@@ -1,4 +1,4 @@
-import { createRequestIds, post, readFields, showFieldErrors } from "./form";
+import { createRequestIds, readFields, sendMessage, showFieldErrors } from "./form";
 
 const form = document.querySelector<HTMLFormElement>("[data-contact-form]");
 const heading = document.querySelector<HTMLElement>("#titre");
@@ -11,7 +11,7 @@ if (form && heading && intro && formError && submit) {
 
   const send = async (): Promise<void> => {
     const payload = readFields(form);
-    const result = await post("contact", { ...payload, requestId: requestId(payload) });
+    const result = await sendMessage({ ...payload, requestId: requestId(payload) });
     if (!result.ok) {
       const shown = showFieldErrors(form, result.error.details["fields"]);
       formError.textContent = shown

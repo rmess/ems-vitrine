@@ -10,6 +10,7 @@ import {
   nearestLoaded,
   pickVersion,
   sceneProgress,
+  SCENES,
   VERSIONS,
 } from "../../src/lib/film";
 
@@ -58,7 +59,7 @@ describe("chargement", () => {
   });
 
   it("trouve tous les fichiers des séquences, et aucun en trop", () => {
-    for (const scene of ["vitrine", "coffret", "telephone"]) {
+    for (const scene of Object.values(SCENES).map(({ name }) => name)) {
       for (const version of ["mobile", "moyen", "grand"] as const) {
         const expected = Array.from({ length: VERSIONS[version].count }, (_, index) =>
           framePath(scene, version, index),
@@ -96,22 +97,17 @@ describe("netteté", () => {
 describe("recadrage", () => {
   const image = { width: 1440, height: 810 };
 
-  it("remplit toujours la zone", () => {
+  it("remplit toujours la zone, sans décentrer l'image", () => {
     for (const area of [
       { width: 1920, height: 1080 },
       { width: 390, height: 600 },
       { width: 2560, height: 1000 },
     ]) {
-      const crop = coverCrop(image, area, 0.7, 0.5);
-      expect(crop.x).toBeLessThanOrEqual(0);
-      expect(crop.x + crop.width).toBeGreaterThanOrEqual(area.width - 0.001);
-      expect(crop.y).toBeLessThanOrEqual(0);
-      expect(crop.y + crop.height).toBeGreaterThanOrEqual(area.height - 0.001);
+      const { x, y, width, height } = coverCrop(image, area);
+      expect(width).toBeGreaterThanOrEqual(area.width - 0.001);
+      expect(height).toBeGreaterThanOrEqual(area.height - 0.001);
+      expect(x + width / 2).toBeCloseTo(area.width / 2);
+      expect(y + height / 2).toBeCloseTo(area.height / 2);
     }
-  });
-
-  it("centre le sujet sur mobile", () => {
-    const crop = coverCrop(image, { width: 390, height: 600 }, 0.7, 0.5);
-    expect(crop.x + crop.width * 0.7).toBeCloseTo(195);
   });
 });

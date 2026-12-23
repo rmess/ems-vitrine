@@ -7,7 +7,7 @@ const CALM = matchMedia("(prefers-reduced-motion: reduce)");
 /** Une séquence d'images que le défilement fait avancer. Le dessin a lieu dans un worker. */
 function startScene(section: HTMLElement): void {
   const canvas = section.querySelector("canvas");
-  const { scene, focus } = section.dataset;
+  const { scene } = section.dataset;
   if (!canvas || !scene) return;
 
   let worker: Worker | undefined;
@@ -54,16 +54,7 @@ function startScene(section: HTMLElement): void {
       section.dataset["ready"] = "";
     });
     const offscreen = canvas.transferControlToOffscreen();
-    send(
-      {
-        type: "start",
-        canvas: offscreen,
-        scene,
-        version,
-        focus: version === "mobile" ? 0.5 : Number(focus),
-      },
-      [offscreen],
-    );
+    send({ type: "start", canvas: offscreen, scene, version }, [offscreen]);
     new ResizeObserver(() => {
       const { clientWidth: width, clientHeight: height } = canvas;
       if (width === 0 || height === 0) return;

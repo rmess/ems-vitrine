@@ -1,0 +1,73 @@
+<!doctype html>
+<meta charset="utf-8" />
+<link rel="stylesheet" href="base.css" />
+<style>
+  body {
+    width: 1366px;
+    height: 1000px;
+    background: #fff;
+    color: #1d1d1f;
+  }
+  .scene {
+    position: absolute;
+    inset: 28px 28px 250px;
+    border-radius: 44px;
+    background: radial-gradient(circle at 50% 45%, #ffd9bd, #ff9d5c 75%);
+  }
+  .top {
+    position: absolute;
+    inset: 62px 72px auto;
+    display: flex;
+    justify-content: space-between;
+    color: #5b2505;
+    font-size: 25px;
+    font-weight: 600;
+  }
+  .bas {
+    position: absolute;
+    inset: auto 56px 52px;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    justify-items: start;
+    gap: 24px 40px;
+  }
+  h1 {
+    font-size: 68px;
+    font-weight: 650;
+    line-height: 1;
+    letter-spacing: -0.05em;
+  }
+  .teintes {
+    display: flex;
+    gap: 18px;
+  }
+  .teintes i {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--c);
+  }
+  .teintes i:first-child {
+    box-shadow:
+      0 0 0 5px #fff,
+      0 0 0 8px #0071e3;
+  }
+  .achat {
+    padding: 24px 46px;
+    border-radius: 99px;
+    background: #0071e3;
+    color: #fff;
+    font-size: 28px;
+    font-weight: 600;
+  }
+</style>
+<div class="scene"></div>
+<div class="top"><span>halo</span><span>Panier</span></div>
+<div class="bas">
+  <h1>Casque Halo</h1>
+  <div class="teintes">
+    <i style="--c: #ee6a23"></i><i style="--c: #2f3a4a"></i><i style="--c: #d9d5cc"></i>
+  </div>
+  <span class="achat">Ajouter au panier</span>
+</div>

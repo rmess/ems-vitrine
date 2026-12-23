@@ -21,7 +21,7 @@ if (existsSync(envFile)) {
 const cli = fileURLToPath(new URL("../node_modules/emdash/dist/cli/index.mjs", import.meta.url));
 const seed = spawnSync(
   process.execPath,
-  [cli, "seed", "seed/seed.json", "--database", "data-studio.db"],
+  [cli, "seed", "seed/seed.json", "--database", "data-epure.db"],
   {
     cwd: root,
     stdio: "inherit",

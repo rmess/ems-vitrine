@@ -1,24 +1,26 @@
-@import "@fontsource-variable/host-grotesk/wght.css";
+@import "@fontsource-variable/inter/opsz.css";
 
 :root {
   font-size: max(100%, 50% + 0.5556vw);
-  --black: #060809;
-  --coal: #111516;
-  --ink: #f5ede3;
-  --muted: #aaa59c;
-  --lamp: #ffab66;
-  --line: #2a2f30;
-  --danger: #ff9a86;
+  /* Les fonds des scènes : les images de public/film sont calculées sur ces couleurs exactes. */
+  --white: #fff;
+  --grey: #f5f5f7;
+  --black: #000;
 
-  --display: "Host Grotesk Variable", system-ui, sans-serif;
-  --text: "Host Grotesk Variable", system-ui, sans-serif;
+  --ink: #1d1d1f;
+  --muted: #6e6e73;
+  --action: #0071e3;
+  --link: #0066cc;
+  --line: #d2d2d7;
+  --danger: #c5000f;
 
   /* Au-delà de 1440 px, la page garde ses proportions au lieu de se tasser au centre. */
-  --page: clamp(78rem, 86.7vw, 140rem);
-  --header: 5rem;
+  --page: clamp(68rem, 76vw, 120rem);
+  --header: 3.25rem;
   --gutter: clamp(1.25rem, 4vw, 3rem);
-  --section: clamp(3.5rem, 8vw, 6.5rem);
-  color-scheme: dark;
+  --section: clamp(4.5rem, 9vw, 8rem);
+  --radius: 1.75rem;
+  color-scheme: light;
 }
 
 *,
@@ -29,9 +31,13 @@
 
 body {
   margin: 0;
-  background: var(--black);
+  background: var(--white);
   color: var(--ink);
-  font: 400 1.0625rem/1.6 var(--text);
+  font:
+    400 1.0625rem/1.5 "Inter Variable",
+    system-ui,
+    sans-serif;
+  letter-spacing: -0.014em;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -39,21 +45,21 @@ h1,
 h2,
 h3 {
   margin: 0;
-  font-family: var(--display);
-  font-weight: 400;
-  line-height: 1.04;
-  letter-spacing: -0.04em;
+  font-weight: 600;
+  line-height: 1.07;
+  letter-spacing: -0.035em;
   text-wrap: balance;
 }
 h1 {
-  font-size: clamp(3rem, 8vw, 7.5rem);
+  font-size: clamp(2.75rem, 6vw, 5rem);
 }
 h2 {
-  font-size: clamp(1.9rem, 3.4vw, 2.75rem);
+  font-size: clamp(2.1rem, 4.4vw, 3.5rem);
 }
 h3 {
-  font-size: 1.25rem;
-  letter-spacing: -0.02em;
+  font-size: 1.5rem;
+  line-height: 1.17;
+  letter-spacing: -0.025em;
 }
 p {
   margin: 0;
@@ -69,11 +75,25 @@ a {
   text-underline-offset: 0.2em;
 }
 :focus-visible {
-  outline: 2px solid var(--lamp);
+  outline: 3px solid var(--action);
   outline-offset: 3px;
 }
 [hidden] {
   display: none !important;
+}
+
+.blanc {
+  background: var(--white);
+}
+.gris {
+  background: var(--grey);
+}
+.noir {
+  --ink: #f5f5f7;
+  --muted: #a1a1a6;
+  --link: #2997ff;
+  background: var(--black);
+  color: var(--ink);
 }
 
 .wrap {
@@ -85,61 +105,68 @@ a {
 .section {
   padding-block: var(--section);
 }
-.section-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.75rem 2rem;
-  margin-bottom: 2rem;
-}
 .page-head {
   display: grid;
+  justify-items: center;
   gap: 1rem;
-  padding-block: clamp(2.5rem, 6vw, 4.5rem) clamp(2rem, 4vw, 3rem);
+  padding-block: clamp(3.5rem, 8vw, 6.5rem) clamp(2.5rem, 5vw, 4rem);
+  text-align: center;
 }
 .lead {
   max-width: 38rem;
   color: var(--muted);
-  font-size: 1.15rem;
+  font-size: clamp(1.15rem, 1.6vw, 1.4rem);
+  line-height: 1.38;
+  letter-spacing: -0.018em;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem clamp(1.1rem, 2vw, 1.6rem);
 }
 .button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 2.9rem;
-  padding: 0.7rem 1.25rem;
+  min-height: 2.75rem;
+  padding: 0.6rem 1.35rem;
   border: 0;
   border-radius: 99px;
-  background: var(--ink);
-  color: var(--black);
-  font: 500 1rem/1.2 var(--text);
-  letter-spacing: -0.01em;
+  background: var(--action);
+  color: #fff;
+  font: inherit;
   text-decoration: none;
   cursor: pointer;
-  transition: background-color 0.15s;
+  transition: background-color 0.2s;
 }
 .button:hover {
-  background: #ffd9b5;
+  background: #0062c4;
 }
 .button:disabled {
-  background: #8d887f;
+  background: #6e6e73;
   cursor: progress;
 }
-.button.ghost {
-  background: rgb(6 8 9 / 0.35);
-  color: var(--ink);
-  box-shadow: inset 0 0 0 1px rgb(245 237 227 / 0.4);
+.more {
+  padding-block: 0.6rem;
+  color: var(--link);
+  text-decoration: none;
 }
-.button.ghost:hover {
-  background: rgb(245 237 227 / 0.14);
+.more::after {
+  content: "";
+  display: inline-block;
+  width: 0.42em;
+  height: 0.42em;
+  margin-left: 0.4em;
+  border: solid currentcolor;
+  border-width: 0.1em 0.1em 0 0;
+  rotate: 45deg;
+  translate: 0 -0.08em;
+  transition: translate 0.2s;
 }
-.button.quiet {
-  background: var(--coal);
-  color: var(--ink);
-}
-.button.quiet:hover {
-  background: var(--line);
+.more:hover::after {
+  translate: 0.18em -0.08em;
 }
 
 .prose {
@@ -170,23 +197,20 @@ a {
 .field label {
   font-weight: 600;
 }
-.field .hint {
-  color: var(--muted);
-  font-size: 0.95rem;
-  font-weight: 400;
-}
 .field input,
+.field select,
 .field textarea {
   width: 100%;
-  padding: 0.7rem 0.85rem;
-  border: 1px solid #6f6b65;
-  border-radius: 0.6rem;
-  background: var(--black);
+  min-height: 3.25rem;
+  padding: 0.8rem 1rem;
+  border: 1px solid #86868b;
+  border-radius: 0.75rem;
+  background: var(--white);
   color: inherit;
   font: inherit;
 }
 .field textarea {
-  min-height: 7rem;
+  min-height: 9rem;
   resize: vertical;
 }
 .field [aria-invalid="true"] {

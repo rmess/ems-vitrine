@@ -1,3 +1,12 @@
+import type { Motif } from "./catalogue";
+
+/** Séquence de chaque offre. `tone` est la classe de fond, de la même couleur que les images. */
+export const SCENES = {
+  vitrine: { name: "ordinateur", tone: "gris" },
+  ecommerce: { name: "casque", tone: "blanc" },
+  mobile: { name: "duo", tone: "noir" },
+} as const satisfies Record<Motif, { name: string; tone: string }>;
+
 /**
  * Les trois versions de chaque séquence, dans `public/film/<scène>/<dossier>`. Les images sont
  * numérotées à partir de 000. La version `mobile` est carrée, centrée sur le sujet.
@@ -77,16 +86,10 @@ export function nearestLoaded(wanted: number, loaded: (index: number) => boolean
   return null;
 }
 
-/** Recadrage qui remplit la zone en gardant le sujet (`focus`, de 0 à 1) à la position `place`. */
-export function coverCrop(image: Size, area: Size, focus: number, place: number) {
+/** Recadrage centré qui remplit la zone. */
+export function coverCrop(image: Size, area: Size) {
   const scale = Math.max(area.width / image.width, area.height / image.height);
   const width = image.width * scale;
   const height = image.height * scale;
-  const left = area.width * place - width * focus;
-  return {
-    x: Math.min(0, Math.max(area.width - width, left)),
-    y: (area.height - height) / 2,
-    width,
-    height,
-  };
+  return { x: (area.width - width) / 2, y: (area.height - height) / 2, width, height };
 }

@@ -10,7 +10,7 @@ import type { VersionName } from "../lib/film";
 
 /** Messages reçus de la page. */
 export type FilmMessage =
-  | { type: "start"; canvas: OffscreenCanvas; scene: string; version: VersionName; focus: number }
+  | { type: "start"; canvas: OffscreenCanvas; scene: string; version: VersionName }
   | { type: "size"; width: number; height: number }
   | { type: "frame"; index: number };
 
@@ -21,7 +21,7 @@ const PARALLEL_DECODES = 3;
  * Télécharge, décode et dessine une séquence hors du fil principal : la page défile sans attendre.
  * Les fichiers restent compressés en mémoire ; seules les images proches sont décodées.
  */
-function startFilm({ canvas, scene, version, focus }: FilmMessage & { type: "start" }) {
+function startFilm({ canvas, scene, version }: FilmMessage & { type: "start" }) {
   const context = canvas.getContext("2d", { alpha: false });
   const { count } = VERSIONS[version];
   const queue = loadOrder(count);
@@ -43,8 +43,7 @@ function startFilm({ canvas, scene, version, focus }: FilmMessage & { type: "sta
     if (index === null || index === painted) return;
     const image = bitmaps.get(index);
     if (!image || !context || canvas.width === 0) return;
-    const place = canvas.width < canvas.height * 1.1 ? 0.5 : focus;
-    const { x, y, width, height } = coverCrop(image, canvas, focus, place);
+    const { x, y, width, height } = coverCrop(image, canvas);
     context.drawImage(image, x, y, width, height);
     if (painted === -1) postMessage("ready");
     painted = index;

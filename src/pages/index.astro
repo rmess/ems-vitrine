@@ -1,11 +1,11 @@
 ---
 import { getEmDashCollection, getSiteSettings } from "emdash";
-import street from "../assets/rue.webp";
-import AddToCart from "../components/AddToCart.astro";
+import family from "../assets/famille.webp";
+import OfferLinks from "../components/OfferLinks.astro";
 import Still from "../components/Still.astro";
 import Base from "../layouts/Base.astro";
 import { listOffers } from "../lib/catalogue";
-import { formatCents } from "../lib/money";
+import { SCENES } from "../lib/film";
 
 const [settings, offers, questions] = await Promise.all([
   getSiteSettings(),
@@ -13,106 +13,112 @@ const [settings, offers, questions] = await Promise.all([
   getEmDashCollection("questions", { orderBy: { ordre: "asc" }, limit: 20 }),
 ]);
 if (questions.error) throw questions.error;
-
-/** Séquence de chaque offre et position horizontale de son sujet dans l'image. */
-const SCENES = {
-  vitrine: { name: "vitrine", focus: 0.73 },
-  ecommerce: { name: "coffret", focus: 0.69 },
-  mobile: { name: "telephone", focus: 0.69 },
-} as const;
 ---
 
-<Base
-  overlay
-  description="Sites vitrines, boutiques en ligne et apps mobiles, conçus et développés sur mesure."
->
+<Base description="Sites vitrines, boutiques en ligne et apps mobiles, conçus et développés sur mesure.">
   {offers.length === 0 && <h1 class="wrap section">{settings.tagline}</h1>}
   {offers.map((offer, index) => {
-    const scene = SCENES[offer.motif];
+    const { name, tone } = SCENES[offer.motif];
     return (
-      <section
-        class:list={["scene", { opening: index === 0 }]}
-        data-scene={scene.name}
-        data-focus={scene.focus}
-      >
+      <section class:list={["scene", tone, { opening: index === 0 }]} data-scene={name}>
         <div class="screen">
-          <div class="picture" aria-hidden="true">
-            <Still motif={offer.motif} sizes="100vw" eager={index === 0} sequence={scene.name} />
-            <canvas />
-          </div>
           {index === 0 && (
-            <div class="wrap title">
+            <div class="text title">
               <h1>{settings.tagline}</h1>
               <p class="lead">
                 Sites vitrines, boutiques en ligne et apps mobiles, conçus et développés sur mesure.
               </p>
-              <a class="button ghost" href="/contact">
-                Parler de mon projet
+              <a class="button" href="/contact">
+                Démarrer un projet
               </a>
             </div>
           )}
-          <article class="wrap offer" data-offer>
+          <article class="text offer" data-offer>
             <h2>{offer.title}</h2>
-            <p class="lead">{offer.summary}</p>
-            <p class="facts">
-              <strong>{formatCents(offer.priceCents)}</strong>
-              {offer.duration && <span>{offer.duration}</span>}
-            </p>
-            <div class="actions">
-              <AddToCart slug={offer.slug} title={offer.title} />
-              <a class="button ghost" href={`/boutique/${offer.slug}`}>
-                Voir le détail<span class="visually-hidden">&nbsp;: {offer.title}</span>
-              </a>
-            </div>
+            <p class="lead">{offer.hook}</p>
+            <OfferLinks slug={offer.slug} title={offer.title} />
           </article>
+          <div class="picture" aria-hidden="true">
+            <Still
+              motif={offer.motif}
+              sizes="(max-width: 50rem) 100vw, 178vh"
+              eager={index === 0}
+              opening
+            />
+            <canvas />
+          </div>
         </div>
       </section>
     );
   })}
 
-  <section class="wrap section" aria-labelledby="comment">
-    <h2 id="comment">De l'idée à la mise en ligne</h2>
-    <ol>
-      <li>
-        <h3>On cadre</h3>
-        <p>
-          Un échange pour comprendre votre activité, vos clients et ce que le projet doit changer.
-        </p>
-      </li>
-      <li>
-        <h3>On prototype</h3>
-        <p>Vous manipulez une maquette et la corrigez avant que le développement commence.</p>
-      </li>
-      <li>
-        <h3>On construit</h3>
-        <p>Vous suivez l'avancement sur une adresse privée, avec un point chaque semaine.</p>
-      </li>
-      <li>
-        <h3>On lance</h3>
-        <p>Mise en ligne, prise en main de l'administration, puis corrections si besoin.</p>
-      </li>
-    </ol>
+  <section class="blanc section" aria-labelledby="compris">
+    <div class="wrap">
+      <h2 id="compris">Compris dans chaque projet.</h2>
+      <div class="bento">
+        <div class="tile wide gris">
+          <h3>Pensé pour tous les écrans.</h3>
+          <p>Téléphone, tablette ou ordinateur : la même qualité partout.</p>
+          <img src={family.src} width={family.width} height={family.height} alt="" loading="lazy" />
+        </div>
+        <div class="tile gris">
+          <h3>À vous, entièrement.</h3>
+          <p>Le site, le code, le nom de domaine et l'hébergement vous appartiennent.</p>
+        </div>
+        <div class="tile gris">
+          <h3>Modifiable sans code.</h3>
+          <p>Textes et images se changent depuis une administration en français.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="gris section" aria-labelledby="comment">
+    <div class="wrap">
+      <h2 id="comment">De l'idée à la mise en ligne.</h2>
+      <ol>
+        <li>
+          <h3>On cadre.</h3>
+          <p>
+            Un échange pour comprendre votre activité, vos clients et ce que le projet doit changer.
+          </p>
+        </li>
+        <li>
+          <h3>On prototype.</h3>
+          <p>Vous manipulez une maquette et la corrigez avant que le développement commence.</p>
+        </li>
+        <li>
+          <h3>On construit.</h3>
+          <p>Vous suivez l'avancement sur une adresse privée, avec un point chaque semaine.</p>
+        </li>
+        <li>
+          <h3>On lance.</h3>
+          <p>Mise en ligne, prise en main de l'administration, puis corrections si besoin.</p>
+        </li>
+      </ol>
+    </div>
   </section>
 
   {questions.entries.length > 0 && (
-    <section class="wrap section faq" aria-labelledby="faq">
-      <h2 id="faq">Questions fréquentes</h2>
-      <div>
-        {questions.entries.map(({ data }) => (
-          <details name="faq">
-            <summary>{data.title}</summary>
-            <p>{data.reponse}</p>
-          </details>
-        ))}
+    <section class="blanc section" aria-labelledby="faq">
+      <div class="wrap faq">
+        <h2 id="faq">Vos questions.</h2>
+        <div>
+          {questions.entries.map(({ data }) => (
+            <details name="faq">
+              <summary>{data.title}</summary>
+              <p>{data.reponse}</p>
+            </details>
+          ))}
+        </div>
       </div>
     </section>
   )}
 
-  <section class="end" aria-labelledby="suite">
-    <img src={street.src} width={street.width} height={street.height} alt="" loading="lazy" />
+  <section class="gris section end" aria-labelledby="suite">
     <div class="wrap">
-      <h2 id="suite">Parlons de votre projet</h2>
-      <p class="lead">Décrivez-le en quelques lignes, même s'il est encore flou.</p>
+      <h2 id="suite">Et si on commençait ?</h2>
+      <p class="lead">Décrivez votre projet en quelques lignes, même s'il est encore flou.</p>
       <a class="button" href="/contact">
         Écrire un message
       </a>
@@ -127,10 +133,11 @@ const SCENES = {
   .scene {
     --progress: 1;
     position: relative;
-    height: 260vh;
+    height: 280vh;
   }
   .opening {
     height: 340vh;
+    margin-top: calc(var(--header) * -1);
   }
   .screen {
     position: sticky;
@@ -139,7 +146,18 @@ const SCENES = {
     height: 100vh;
     height: 100svh;
   }
-  .picture,
+  /*
+   * Le fond des images a la couleur de la section : le cadre peut être plus petit que l'écran sans
+   * que ses bords se voient. L'objet occupe la moitié centrale, de 28 % à 95 % de la hauteur.
+   */
+  .picture {
+    position: absolute;
+    bottom: -2.5%;
+    left: 50%;
+    height: min(100%, 100vw);
+    aspect-ratio: 16 / 9;
+    translate: -50%;
+  }
   .picture :global(img),
   canvas {
     position: absolute;
@@ -148,8 +166,8 @@ const SCENES = {
     height: 100%;
   }
   .picture :global(img) {
+    max-width: none;
     object-fit: cover;
-    object-position: 73% 50%;
   }
   canvas {
     opacity: 0;
@@ -157,80 +175,53 @@ const SCENES = {
   [data-ready] canvas {
     opacity: 1;
   }
-  /* Assombrit le côté du texte, et fond la scène dans la suivante. */
-  .picture::after {
-    content: "";
+  .text {
     position: absolute;
-    inset: 0;
-    background:
-      linear-gradient(transparent 78%, var(--black)),
-      linear-gradient(90deg, rgb(6 8 9 / 0.75), transparent 46%);
-  }
-  .title,
-  .offer {
-    position: absolute;
-    inset: 0;
+    inset: var(--header) var(--gutter) auto;
+    z-index: 1;
     display: grid;
     align-content: center;
-    justify-items: start;
-    gap: 1.5rem;
+    justify-items: center;
+    text-align: center;
   }
   .title {
-    align-content: end;
-    padding-bottom: clamp(2.5rem, 9vh, 6rem);
+    height: 52svh;
+    gap: 1.4rem;
+  }
+  .offer {
+    height: calc(29.5svh - var(--header));
+    gap: min(0.6rem, 1svh);
   }
   h1 {
-    max-width: 8ch;
-    font-size: clamp(3.4rem, 8vw, 9rem);
-    font-weight: 400;
-    line-height: 0.92;
-    letter-spacing: -0.06em;
-  }
-  .title .lead {
-    max-width: 27rem;
+    max-width: 12ch;
+    font-size: clamp(3.2rem, min(8.4vw, 14svh), 9rem);
+    line-height: 0.98;
+    letter-spacing: -0.05em;
   }
   .offer h2 {
-    font-size: clamp(2.7rem, 5vw, 5.5rem);
-    font-weight: 400;
-    line-height: 0.95;
-    letter-spacing: -0.055em;
-    white-space: nowrap;
+    font-size: clamp(2.4rem, min(5.4vw, 7.6svh), 5rem);
+    letter-spacing: -0.045em;
   }
   .offer .lead {
-    max-width: 24rem;
-  }
-  .facts {
-    display: flex;
-    align-items: baseline;
-    gap: 0.9rem;
-    color: var(--muted);
-  }
-  .facts strong {
+    font-size: clamp(1.1rem, min(1.7vw, 2.7svh), 1.5rem);
     color: var(--ink);
-    font-size: 1.6rem;
-    font-weight: 500;
-    letter-spacing: -0.03em;
-  }
-  .actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.6rem;
   }
 
   /* Le texte suit la séquence : l'accueil s'efface, puis l'offre arrive. */
   @media (prefers-reduced-motion: no-preference) {
     .title {
-      --out: clamp(0, var(--progress) * 4.5 - 0.35, 1);
+      --out: clamp(0, var(--progress) * 6 - 0.3, 1);
       opacity: calc(1 - var(--out));
-      translate: 0 calc(var(--out) * -4rem);
+      translate: 0 calc(var(--out) * -3rem);
+      scale: calc(1 - var(--out) * 0.06);
     }
     .offer {
-      --in: clamp(0, var(--progress) * 4 - 0.5, 1);
+      --in: clamp(0, var(--progress) * 8, 1);
       opacity: var(--in);
-      translate: 0 calc((1 - var(--in)) * 3rem);
+      translate: 0 calc((1 - var(--in)) * 2rem);
     }
     .opening .offer {
-      --in: clamp(0, var(--progress) * 4 - 2.2, 1);
+      --in: clamp(0, var(--progress) * 5 - 2.4, 1);
     }
     .scene:not([data-ready]) .title {
       --out: 0;
@@ -242,20 +233,31 @@ const SCENES = {
       --in: 0;
     }
     /* Seul le texte lisible reçoit les clics ; le clavier atteint tout. */
-    .title,
-    .offer {
+    .text {
       pointer-events: none;
     }
-    .title > *,
-    .offer > * {
+    .text > :global(*) {
       pointer-events: auto;
     }
-    .title:has(:focus-visible),
-    .offer:has(:focus-visible) {
+    .text:has(:focus-visible) {
       opacity: 1;
     }
+    /* Les tuiles montent légèrement à leur arrivée. */
+    @supports (animation-timeline: view()) {
+      .tile,
+      li {
+        animation: rise linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 90%;
+      }
+    }
   }
-  /* Sans animation, l'accueil et sa première offre se suivent au lieu de se superposer. */
+  @keyframes rise {
+    from {
+      translate: 0 3.5rem;
+    }
+  }
+  /* Sans animation, textes et images se suivent au lieu de se superposer. */
   @media (prefers-reduced-motion: reduce) {
     .scene {
       height: auto;
@@ -263,33 +265,71 @@ const SCENES = {
     .screen {
       position: relative;
       height: auto;
-      min-height: 100svh;
-      display: grid;
     }
-    .title,
-    .offer {
+    .text {
       position: relative;
-    }
-    .title {
-      min-height: 80svh;
-    }
-    .offer {
-      min-height: 100svh;
+      inset: auto;
+      height: auto;
+      padding: calc(var(--header) + 3rem) var(--gutter) 0;
     }
     .picture {
-      top: auto;
-      height: 100svh;
+      position: relative;
+      bottom: auto;
+      height: min(90svh, 100vw);
+      margin-top: -4rem;
     }
   }
 
-  h2 {
-    font-weight: 400;
+  .section h2 {
+    text-align: center;
+    letter-spacing: -0.045em;
   }
+  .bento {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.25rem;
+    margin-top: clamp(2.5rem, 5vw, 4rem);
+  }
+  .tile {
+    --pad: clamp(1.75rem, 3.4vw, 3rem);
+    overflow: hidden;
+    padding: var(--pad);
+    border-radius: var(--radius);
+  }
+  .tile p,
+  li p,
+  details p {
+    color: var(--muted);
+  }
+  .tile h3 {
+    margin-bottom: 0.5rem;
+    font-size: clamp(1.6rem, 2.5vw, 2.25rem);
+    letter-spacing: -0.035em;
+  }
+  .tile p {
+    max-width: 26rem;
+    font-size: 1.15rem;
+  }
+  .wide {
+    grid-column: 1 / -1;
+    text-align: center;
+  }
+  .wide p {
+    margin-inline: auto;
+  }
+  /* L'image va jusqu'aux bords de la tuile, dont elle a la couleur. */
+  .wide img {
+    width: calc(100% + 2 * var(--pad));
+    max-width: none;
+    height: auto;
+    margin: clamp(1rem, 2vw, 2rem) calc(var(--pad) * -1) calc(var(--pad) * -0.5);
+  }
+
   ol {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    gap: 2.5rem;
-    margin: clamp(3rem, 7vw, 6rem) 0 0;
+    gap: 1.25rem;
+    margin: clamp(2.5rem, 5vw, 4rem) 0 0;
     padding: 0;
     list-style: none;
     counter-reset: step;
@@ -297,30 +337,29 @@ const SCENES = {
   li {
     display: grid;
     align-content: start;
-    gap: 0.75rem;
+    gap: 0.6rem;
+    padding: 2rem 1.75rem 2.25rem;
+    border-radius: var(--radius);
+    background: var(--white);
     counter-increment: step;
   }
   li::before {
     content: counter(step);
-    padding-bottom: 1.25rem;
-    color: var(--lamp);
-    font-size: clamp(3.5rem, 6vw, 5.5rem);
+    margin-bottom: clamp(2rem, 5vw, 4.5rem);
+    color: var(--action);
+    font-size: 2.5rem;
+    font-weight: 600;
     line-height: 1;
-    letter-spacing: -0.05em;
-  }
-  li p,
-  details p {
-    color: var(--muted);
-  }
-  .section h2 {
-    font-size: clamp(2.3rem, 5vw, 4.5rem);
-    letter-spacing: -0.05em;
+    letter-spacing: -0.04em;
   }
   .faq {
     display: grid;
-    grid-template-columns: 1fr 1.4fr;
-    align-items: start;
-    gap: 2.5rem 4rem;
+    gap: clamp(2rem, 4vw, 3rem);
+  }
+  .faq > div {
+    width: 100%;
+    max-width: 48rem;
+    margin-inline: auto;
   }
   details {
     border-bottom: 1px solid var(--line);
@@ -329,12 +368,12 @@ const SCENES = {
     display: flex;
     justify-content: space-between;
     gap: 1.5rem;
-    padding-block: 1.5rem;
+    padding-block: 1.4rem;
     font-size: 1.25rem;
-    letter-spacing: -0.02em;
+    font-weight: 600;
+    letter-spacing: -0.022em;
     list-style: none;
     cursor: pointer;
-    transition: color 0.2s;
   }
   summary::-webkit-details-marker {
     display: none;
@@ -342,102 +381,68 @@ const SCENES = {
   summary::after {
     content: "";
     flex: none;
-    width: 0.95rem;
-    height: 0.95rem;
-    margin-top: 0.45rem;
-    background:
-      linear-gradient(currentcolor 0 0) center / 100% 1.5px no-repeat,
-      linear-gradient(currentcolor 0 0) center / 1.5px 100% no-repeat;
+    width: 0.6rem;
+    height: 0.6rem;
+    margin: 0.4rem 0.3rem 0;
+    border: solid currentcolor;
+    border-width: 0 2px 2px 0;
+    rotate: 45deg;
     transition: rotate 0.3s;
   }
   [open] summary::after {
-    rotate: 45deg;
-  }
-  summary:hover {
-    color: var(--lamp);
+    rotate: 225deg;
   }
   details p {
-    max-width: 38rem;
-    padding-bottom: 1.75rem;
-  }
-  .end {
-    position: relative;
-    display: grid;
-    align-items: end;
-    min-height: min(100svh, 56rem);
-  }
-  .end img {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: 40% 50%;
-    mask-image: linear-gradient(transparent, #000 30%);
+    max-width: 40rem;
+    padding-bottom: 1.6rem;
   }
   .end .wrap {
-    position: relative;
     display: grid;
-    justify-items: start;
-    gap: 1.5rem;
-    padding-block: var(--section);
+    justify-items: center;
+    gap: 1.25rem;
+    text-align: center;
   }
   .end h2 {
-    max-width: 8ch;
-    font-size: clamp(3rem, 6vw, 6rem);
-    line-height: 0.95;
-    letter-spacing: -0.055em;
-  }
-  .end .lead {
-    max-width: 24rem;
+    font-size: clamp(2.6rem, 6.5vw, 5.75rem);
   }
 
+  /* Tablette tenue droite : l'image ne remplit pas la hauteur, le texte s'en rapproche. */
+  @media (min-width: 50.01rem) and (max-aspect-ratio: 1 / 1) {
+    .picture {
+      bottom: 9%;
+    }
+    .offer {
+      height: 40svh;
+      gap: 1rem;
+    }
+  }
   @media (max-width: 50rem) {
     .picture {
-      height: 64%;
+      bottom: 5%;
+      height: min(100vw, 62svh);
+      aspect-ratio: 1;
     }
-    .picture :global(img) {
-      object-position: 50% 50%;
-    }
-    .picture::after {
-      background: linear-gradient(transparent 70%, var(--black));
-    }
-    .offer,
     .title {
-      align-content: end;
+      height: 56svh;
       gap: 1.1rem;
-      padding-bottom: 2.25rem;
+    }
+    .offer {
+      height: 40svh;
+      gap: 0.8rem;
+    }
+    .bento {
+      grid-template-columns: minmax(0, 1fr);
     }
     ol {
       grid-template-columns: 1fr 1fr;
     }
-    .faq {
-      grid-template-columns: minmax(0, 1fr);
-    }
-    .end img {
-      object-position: 72% 50%;
-    }
-    .end::before {
-      content: "";
-      position: absolute;
-      inset: 40% 0 0;
-      z-index: 1;
-      background: linear-gradient(transparent, var(--black) 75%);
-    }
-    .end .wrap {
-      z-index: 2;
-    }
   }
   @media (max-width: 30rem) {
     ol {
-      grid-template-columns: 1fr;
-    }
-    li {
-      grid-template-columns: 3.5rem 1fr;
+      grid-template-columns: minmax(0, 1fr);
     }
     li::before {
-      grid-row: span 2;
-      font-size: 3rem;
+      margin-bottom: 1rem;
     }
   }
 </style>

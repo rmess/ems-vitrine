@@ -22,9 +22,9 @@ export function readResponse(ok: boolean, body: unknown): ApiResult {
   };
 }
 
-export async function post(route: "commander" | "contact", payload: unknown): Promise<ApiResult> {
+export async function sendMessage(payload: unknown): Promise<ApiResult> {
   try {
-    const response = await fetch(`/_emdash/api/plugins/commandes/${route}`, {
+    const response = await fetch("/_emdash/api/plugins/messages/contact", {
       method: "POST",
       headers: { "Content-Type": "application/json", "X-EmDash-Request": "1" },
       body: JSON.stringify(payload),

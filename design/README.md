@@ -1,25 +1,29 @@
 # Scènes 3D
 
-`scenes.py` décrit les trois séquences de l'accueil et la rue de fin de page (Blender en Python).
-`export.py` convertit ses rendus en images pour le site.
+`scenes.py` décrit les trois séquences de l'accueil (Blender en Python), `ecrans` le contenu des
+écrans, et `export.py` convertit les rendus en images pour le site.
 
 ```bash
-pip install bpy==5.3.1 pillow opencv-python-headless    # Python 3.13
-cd design
-python scenes.py coffret rendus 2560 1440 12 0 0.5 1
-python export.py rendus
+npm install                                  # à la racine, pour photographier les écrans
+node design/ecrans/photographier.mjs
+pip install bpy==5.3.1 pillow numpy          # Python 3.13
+python design/scenes.py duo rendus 2560 1440 12 0 0.5 1
+python design/export.py rendus
 ```
 
-Arguments de `scenes.py` : scène (`vitrine`, `coffret`, `telephone`, `rue`), dossier de sortie,
-largeur, hauteur, échantillons, puis les instants à calculer, de 0 à 1.
+Arguments de `scenes.py` : scène, dossier de sortie, largeur, hauteur, échantillons, puis les
+instants à calculer, de 0 à 1.
 
-`export.py` attend des rendus de 2560 × 1440 :
+| Scène        | Offre           | Fond    |
+| ------------ | --------------- | ------- |
+| `ordinateur` | Site vitrine    | #f5f5f7 |
+| `casque`     | Site e-commerce | #ffffff |
+| `duo`        | App mobile      | #000000 |
 
-- 145 par séquence, aux instants 0, 1/144, 2/144… jusqu'à 1, arrondis à quatre décimales. Pour
-  `vitrine`, une image sur deux suffit : les autres sont calculées à partir de leurs voisines.
-- la `rue` à l'instant 1, avec 24 échantillons.
-
-Il remplit `src/assets` et, pour chaque séquence, trois dossiers de `public/film/<scène>` :
+`export.py` attend 145 rendus de 2560 × 1440 par scène, aux instants 0, 1/144, 2/144… jusqu'à 1,
+arrondis à quatre décimales. Leur fond est transparent : l'export pose la couleur exacte de la page,
+la même que dans `src/styles/global.css`. Il remplit `src/assets` et, pour chaque séquence, trois
+dossiers de `public/film/<scène>` :
 
 | Dossier  | Taille      | Images |
 | -------- | ----------- | ------ |
@@ -27,5 +31,5 @@ Il remplit `src/assets` et, pour chaque séquence, trois dossiers de `public/fil
 | `moyen`  | 1600 × 900  | 145    |
 | `mobile` | 1080 × 1080 | 73     |
 
-L'écran du téléphone vient de `ecran.html`, photographié en `ecran.png` à côté du script. Il utilise
-`fauteuil.webp`, un recadrage de la scène `vitrine`.
+Les marques Onde, Halo et Sentier sont imaginaires. Le téléphone pliant reprend les proportions d'un
+iPhone Duo, sans logo.

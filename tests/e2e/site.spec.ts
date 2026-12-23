@@ -5,7 +5,6 @@ const PAGES = [
   "/",
   "/boutique",
   "/boutique/site-ecommerce",
-  "/panier",
   "/contact",
   "/a-propos",
   "/mentions-legales",
@@ -40,6 +39,29 @@ test("une adresse inconnue répond 404", async ({ page }) => {
     expect(response?.status()).toBe(404);
     await expect(page.getByRole("heading", { name: "Page introuvable" })).toBeVisible();
   }
+});
+
+test("aucun prix ni panier sur le site", async ({ page }) => {
+  for (const path of [...PAGES, "/boutique/site-vitrine", "/boutique/app-mobile"]) {
+    await page.goto(path);
+    await expect(page.locator("body")).not.toContainText(/€|\bprix\b|\btarif/i);
+    await expect(page.locator('a[href*="panier"]')).toHaveCount(0);
+  }
+  expect((await page.goto("/panier"))?.status()).toBe(404);
+});
+
+test("l'en-tête devient sombre sur la scène noire, puis redevient clair", async ({ page }) => {
+  await page.goto("/");
+  const header = page.locator("body > header");
+  await expect(header).not.toHaveClass(/dark/);
+  await page.locator('[data-scene="duo"]').evaluate((node) => {
+    node.scrollIntoView({ block: "start", behavior: "instant" });
+  });
+  await expect(header).toHaveClass(/dark/);
+  await page.locator("#compris").evaluate((node) => {
+    node.scrollIntoView({ block: "start", behavior: "instant" });
+  });
+  await expect(header).not.toHaveClass(/dark/);
 });
 
 test("l'accueil présente les trois offres, dans l'ordre", async ({ page }) => {
@@ -92,7 +114,9 @@ test("sur un très grand écran, la page grandit au lieu de se tasser au centre"
   page,
 }) => {
   const share = () =>
-    page.locator("h1").evaluate((node) => node.getBoundingClientRect().left / innerWidth);
+    page
+      .locator("header .brand")
+      .evaluate((node) => node.getBoundingClientRect().left / innerWidth);
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
   const usual = await share();
@@ -117,67 +141,39 @@ test("« réduire les animations » : images fixes, textes visibles, aucune séq
   expect(frames).toEqual([]);
 });
 
-test("commander, des offres à la confirmation", async ({ page }) => {
-  await page.goto("/boutique/site-ecommerce");
-  const add = page.getByRole("button", { name: /Ajouter/ });
-  await add.click();
-  await add.click();
-  await page.getByRole("link", { name: "Voir le panier" }).click();
+test("démarrer un projet depuis une offre", async ({ page }) => {
+  await page.goto("/boutique/app-mobile");
+  await page.getByRole("link", { name: "Démarrer un projet" }).click();
+  await expect(page.getByLabel("Votre projet")).toHaveValue("App mobile");
 
-  await expect(page.locator("[data-total]")).toHaveText(/^5\s800\s€$/);
-  await page.getByRole("button", { name: /^Retirer un/ }).click();
-  await expect(page.locator("[data-total]")).toHaveText(/^2\s900\s€$/);
-
-  await page.getByRole("button", { name: "Envoyer la demande" }).click();
+  await page.getByRole("button", { name: "Envoyer le message" }).click();
   await expect(page.getByText("Indiquez votre nom")).toBeVisible();
   await expect(page.getByLabel("Nom")).toBeFocused();
 
   await page.getByLabel("Nom").fill("Camille Durand");
   await page.getByLabel("E-mail").fill("camille@example.org");
-  await page.getByRole("button", { name: "Envoyer la demande" }).click();
-
-  await expect(page.getByRole("heading", { name: "Demande envoyée" })).toBeFocused();
-  await expect(page.locator("[data-reference]")).toHaveText(/^EMS-[0-9A-F]{8}$/);
-  await expect(page.locator("[data-cart-count]")).toHaveText("0");
-});
-
-test("une offre retirée du catalogue quitte le panier", async ({ page }) => {
-  await page.goto("/panier");
-  await page.evaluate(() => {
-    localStorage.setItem("ems-panier", '{"disparue":1,"app-mobile":1}');
-  });
-  await page.reload();
-  await expect(page.getByText("n'est plus proposée")).toBeVisible();
-  await expect(page.locator(".cart-line")).toHaveCount(1);
-});
-
-test("envoyer un message de contact", async ({ page }) => {
-  await page.goto("/contact");
-  await page.getByLabel("Nom").fill("Camille Durand");
-  await page.getByLabel("E-mail").fill("camille@example.org");
-  await page.getByLabel("Votre message").fill("Bonjour, je voudrais refaire mon site.");
+  await page.getByLabel("Votre message").fill("Bonjour, je voudrais créer une app.");
   await page.getByRole("button", { name: "Envoyer le message" }).click();
   await expect(page.getByRole("heading", { name: "Message envoyé" })).toBeFocused();
 });
 
-test("l'API refuse un prix falsifié et protège les commandes", async ({ request }) => {
-  const api = "/_emdash/api/plugins/commandes";
+test("une offre inconnue dans l'adresse laisse le choix ouvert", async ({ page }) => {
+  await page.goto("/contact?offre=rien");
+  await expect(page.getByLabel("Votre projet")).toHaveValue("");
+});
+
+test("l'API refuse une saisie invalide et protège les messages", async ({ request }) => {
+  const api = "/_emdash/api/plugins/messages";
   const headers = { "X-EmDash-Request": "1" };
-  const forged = await request.post(`${api}/commander`, {
+  const invalid = await request.post(`${api}/contact`, {
     headers,
-    data: {
-      requestId: crypto.randomUUID(),
-      name: "Camille Durand",
-      email: "camille@example.org",
-      items: [{ slug: "site-vitrine", quantity: 1 }],
-      expectedTotalCents: 100,
-    },
+    data: { requestId: crypto.randomUUID(), name: "", email: "non", message: "" },
   });
-  expect(forged.status()).toBe(409);
+  expect(invalid.status()).toBe(422);
 
   const admin = await request.post(`${api}/admin`, {
     headers,
-    data: { type: "page_load", page: "/commandes" },
+    data: { type: "page_load", page: "/messages" },
   });
   expect(admin.status()).toBe(401);
 });

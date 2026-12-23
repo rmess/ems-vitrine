@@ -1,19 +1,36 @@
 ---
 import IdentityFields from "../components/IdentityFields.astro";
 import Base from "../layouts/Base.astro";
+import { listOffers } from "../lib/catalogue";
+
+const offers = await listOffers();
+const chosen = Astro.url.searchParams.get("offre");
 ---
 
-<Base title="Contact" description="Une question ou une demande particulière ? Écrivez-moi.">
+<Base title="Contact" description="Un projet, une question ? Écrivez-moi.">
   <div class="wrap page-head">
     <h1 id="titre" tabindex="-1">
-      Contact
+      Parlons de votre projet.
     </h1>
     <p class="lead" data-intro>
-      Une question, une demande particulière, un délai serré ? Dites-moi ce que vous avez en tête.
+      Décrivez-le en quelques lignes, même s'il est encore flou.
     </p>
   </div>
   <div class="wrap box">
     <form class="form" data-contact-form novalidate>
+      {offers.length > 0 && (
+        <div class="field">
+          <label for="offer">Votre projet</label>
+          <select id="offer" name="offer">
+            <option value="">Je ne sais pas encore</option>
+            {offers.map(({ slug, title }) => (
+              <option value={title} selected={slug === chosen}>
+                {title}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
       <IdentityFields />
       <div class="field">
         <label for="message">Votre message</label>
@@ -33,10 +50,10 @@ import Base from "../layouts/Base.astro";
 
 <style>
   .box {
-    padding-top: 1rem;
     padding-bottom: var(--section);
   }
   form {
     max-width: 36rem;
+    margin-inline: auto;
   }
 </style>

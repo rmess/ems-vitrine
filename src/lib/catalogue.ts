@@ -1,16 +1,15 @@
 import { getEmDashCollection } from "emdash";
 import type { Offre } from "../../emdash-env";
-import type { CatalogueOffer } from "./cart";
-import { eurosToCents } from "./money";
 
 export type Motif = Offre["motif"];
 
-export interface Offer extends CatalogueOffer {
+export interface Offer {
   id: string;
+  slug: string;
+  title: string;
   hook: string;
   summary: string;
   motif: Motif;
-  unit: string;
   duration: string | undefined;
 }
 
@@ -25,8 +24,6 @@ export function toOffer(data: Offre): Offer | undefined {
     hook: data.accroche,
     summary: data.resume,
     motif: data.motif,
-    priceCents: eurosToCents(data.prix),
-    unit: data.unite,
     duration: data.duree,
   };
 }

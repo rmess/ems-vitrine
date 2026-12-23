@@ -5,16 +5,13 @@ import { defineConfig } from "astro/config";
 import emdash, { local } from "emdash/astro";
 import { sqlite } from "emdash/db";
 
-/** Plugin maison : enregistre les commandes et les messages, consultables dans l'admin. */
-const commandes = {
-  id: "commandes",
+/** Plugin maison : enregistre les messages du formulaire, consultables dans l'admin. */
+const messages = {
+  id: "messages",
   version: "0.1.0",
   format: "native",
-  entrypoint: fileURLToPath(new URL("./src/plugins/commandes/index.ts", import.meta.url)),
-  adminPages: [
-    { path: "/commandes", label: "Commandes", icon: "list" },
-    { path: "/messages", label: "Messages", icon: "envelope" },
-  ],
+  entrypoint: fileURLToPath(new URL("./src/plugins/messages/index.ts", import.meta.url)),
+  adminPages: [{ path: "/messages", label: "Messages", icon: "envelope" }],
 };
 
 export default defineConfig({
@@ -25,9 +22,9 @@ export default defineConfig({
   integrations: [
     react(),
     emdash({
-      database: sqlite({ url: process.env.EMS_DATABASE_URL ?? "file:./data-studio.db" }),
+      database: sqlite({ url: process.env.EMS_DATABASE_URL ?? "file:./data-epure.db" }),
       storage: local({ directory: "./uploads", baseUrl: "/_emdash/api/media/file" }),
-      plugins: [commandes],
+      plugins: [messages],
       // Polices système dans l'admin : aucun téléchargement chez Google au démarrage.
       fonts: false,
     }),

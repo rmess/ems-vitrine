@@ -1,0 +1,225 @@
+<!doctype html>
+<meta charset="utf-8" />
+<link rel="stylesheet" href="base.css" />
+<style>
+  body {
+    background: #0b0d0c;
+    color: #fff;
+  }
+  /* ?dehors : écran extérieur, 420 x 604. Sinon, écran intérieur, 846 x 604. */
+  body {
+    width: 846px;
+    height: 604px;
+  }
+  body.dehors {
+    width: 420px;
+  }
+  canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .etat {
+    position: absolute;
+    inset: 17px 30px auto;
+    display: flex;
+    justify-content: space-between;
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .trou {
+    display: none;
+    position: absolute;
+    top: 16px;
+    left: 50%;
+    width: 22px;
+    height: 22px;
+    translate: -50%;
+    border-radius: 50%;
+    background: #000;
+  }
+  .dehors .trou {
+    display: block;
+  }
+  .titre {
+    position: absolute;
+    left: 30px;
+    top: 58px;
+  }
+  h1 {
+    font-size: 42px;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.05em;
+  }
+  .titre p {
+    margin-top: 9px;
+    color: #b9c2bc;
+    font-size: 17px;
+    font-weight: 500;
+  }
+  .fiche {
+    position: absolute;
+    border-radius: 30px;
+    background: rgb(28 32 30 / 0.94);
+  }
+  .bilan {
+    left: 18px;
+    right: 18px;
+    bottom: 18px;
+    padding: 22px 24px;
+  }
+  .dedans .bilan {
+    display: none;
+  }
+  .detail {
+    display: none;
+  }
+  .dedans .detail {
+    display: grid;
+    align-content: space-between;
+    top: 18px;
+    right: 18px;
+    bottom: 18px;
+    width: 388px;
+    padding: 28px;
+  }
+  .grand {
+    font-size: 78px;
+    font-weight: 700;
+    line-height: 0.95;
+    letter-spacing: -0.06em;
+  }
+  .grand small {
+    color: #c8f751;
+    font-size: 30px;
+    letter-spacing: -0.03em;
+  }
+  .ligne {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .ligne div {
+    font-size: 25px;
+    font-weight: 650;
+    letter-spacing: -0.03em;
+  }
+  .ligne em {
+    display: block;
+    color: #9aa59e;
+    font-size: 14px;
+    font-style: normal;
+    font-weight: 500;
+    letter-spacing: 0;
+  }
+  .go {
+    padding: 19px;
+    border-radius: 99px;
+    background: #c8f751;
+    color: #11150a;
+    font-size: 20px;
+    font-weight: 650;
+    text-align: center;
+  }
+  .barres {
+    display: flex;
+    align-items: end;
+    gap: 8px;
+    height: 112px;
+  }
+  .barres i {
+    flex: 1;
+    height: var(--h);
+    border-radius: 9px;
+    background: #37403a;
+  }
+  .barres i.fort {
+    background: #c8f751;
+  }
+</style>
+<body>
+  <canvas></canvas>
+  <div class="etat"><span>9:41</span></div>
+  <div class="trou"></div>
+  <div class="titre">
+    <h1>Sentier</h1>
+    <p>Boucle du lac</p>
+  </div>
+  <div class="fiche bilan">
+    <div class="ligne">
+      <div><em>Distance</em>8,4 km</div>
+      <div><em>Dénivelé</em>310 m</div>
+      <div><em>Durée</em>2 h 10</div>
+    </div>
+  </div>
+  <div class="fiche detail">
+    <p class="grand">8,4 <small>km</small></p>
+    <div class="barres"></div>
+    <div class="ligne">
+      <div><em>Dénivelé</em>310 m</div>
+      <div><em>Durée</em>2 h 10</div>
+      <div><em>Niveau</em>Facile</div>
+    </div>
+    <p class="go">Partir</p>
+  </div>
+</body>
+<script>
+  const outside = location.search === "?dehors";
+  document.body.className = outside ? "dehors" : "dedans";
+  const bars = [28, 40, 58, 46, 72, 96, 88, 64, 50, 34, 42, 24];
+  document.querySelector(".barres").innerHTML = bars
+    .map((h) => `<i class="${h > 60 ? "fort" : ""}" style="--h:${h}%"></i>`)
+    .join("");
+
+  // Carte en courbes de niveau : relief calculé, puis lac et tracé.
+  const canvas = document.querySelector("canvas");
+  const { clientWidth: w, clientHeight: h } = canvas;
+  canvas.width = w * devicePixelRatio;
+  canvas.height = h * devicePixelRatio;
+  const c = canvas.getContext("2d");
+  c.scale(devicePixelRatio, devicePixelRatio);
+  const relief = (x, y) =>
+    Math.sin(x / 71 + 0.6) * Math.cos(y / 83) +
+    0.6 * Math.sin((x + y) / 97 + 1) +
+    0.35 * Math.cos((x - 1.4 * y) / 49);
+  const step = 0.5;
+  for (let y = 0; y < h; y += step)
+    for (let x = 0; x < w; x += step) {
+      const v = relief(x, y);
+      const slope = Math.hypot(relief(x + 1, y) - v, relief(x, y + 1) - v) + 0.002;
+      const line = Math.abs(((v * 7) % 1) - Math.sign(v) * 0.5) / (slope * 7);
+      const shade = 20 + v * 9;
+      const [r, g, b] = [shade * 0.8, shade * 1.35, shade * 1.1];
+      const k = line < 0.75 ? 26 : 0;
+      c.fillStyle = `rgb(${r + k} ${g + k * 1.2} ${b + k})`;
+      c.fillRect(x, y, step, step);
+    }
+  const blob = (cx, cy, r, wobble) => {
+    c.beginPath();
+    for (let i = 0; i <= 180; i += 1) {
+      const a = (i / 180) * Math.PI * 2;
+      const d = r * (1 + wobble * Math.sin(a * 3 + 0.7) + wobble * 0.7 * Math.cos(a * 2));
+      c.lineTo(cx + d * Math.cos(a) * 0.85, cy + d * Math.sin(a) * 1.15);
+    }
+    c.closePath();
+  };
+  const cx = 205;
+  const cy = outside ? 285 : 335;
+  blob(cx, cy, 82, 0.12);
+  c.fillStyle = "#1c6f8c";
+  c.fill();
+  blob(cx, cy, 126, 0.16);
+  c.lineJoin = "round";
+  c.lineWidth = 15;
+  c.strokeStyle = "rgb(200 247 81 / 0.22)";
+  c.stroke();
+  c.lineWidth = 6;
+  c.strokeStyle = "#c8f751";
+  c.stroke();
+  c.beginPath();
+  c.arc(cx + 126 * 1.21 * 0.85, cy, 12, 0, 7);
+  c.fillStyle = "#fff";
+  c.fill();
+</script>
