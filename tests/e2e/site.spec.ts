@@ -1,9 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
-/** Bruit du rendu logiciel de Chromium sans écran : le site ne lit jamais les pixels du canvas. */
-const DRIVER_NOISE = /GL Driver Message .*GPU stall due to ReadPixels/;
-
 const PAGES = [
   "/",
   "/boutique",
@@ -19,7 +16,6 @@ for (const path of PAGES) {
     const problems: string[] = [];
     page.on("pageerror", (error) => problems.push(error.message));
     page.on("console", (message) => {
-      if (DRIVER_NOISE.test(message.text())) return;
       if (["error", "warning"].includes(message.type())) problems.push(message.text());
     });
 
@@ -48,40 +44,33 @@ test("une adresse inconnue répond 404", async ({ page }) => {
 
 test("l'accueil présente les trois offres, dans l'ordre", async ({ page }) => {
   await page.goto("/");
-  await expect(page.locator("[data-shape] h2")).toHaveText([
+  await expect(page.locator("[data-offer] h2")).toHaveText([
     "Site vitrine",
     "Site e-commerce",
     "App mobile",
   ]);
-  await expect(page.locator("[data-stage][data-live]")).toBeVisible();
 });
 
-test("sans WebGL, des dessins fixes remplacent l'animation", async ({ page }) => {
-  await page.addInitScript(() => {
-    HTMLCanvasElement.prototype.getContext = () => null;
-  });
+test("les maquettes se chargent et tiennent dans la page", async ({ page }) => {
   await page.goto("/");
-  await expect(page.locator(".still svg")).toHaveCount(3);
-  await expect(page.locator(".still svg").first()).toBeVisible();
+  for (const offer of await page.locator("[data-offer]").all()) {
+    await offer.scrollIntoViewIfNeeded();
+    for (const image of await offer.locator("img").all()) {
+      await expect
+        .poll(() => image.evaluate((node: HTMLImageElement) => node.naturalWidth))
+        .toBeGreaterThan(0);
+    }
+  }
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  expect(overflow).toBe(0);
 });
 
-test("« réduire les animations » arrête le mouvement continu", async ({ page }) => {
+test("« réduire les animations » fige les maquettes", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.addInitScript(() => {
-    const original = window.requestAnimationFrame.bind(window);
-    window.requestAnimationFrame = (callback) => {
-      document.documentElement.dataset["frames"] = String(
-        Number(document.documentElement.dataset["frames"] ?? 0) + 1,
-      );
-      return original(callback);
-    };
-  });
   await page.goto("/");
-  await expect(page.locator("[data-stage][data-live]")).toBeVisible();
-  await page.waitForTimeout(800);
-  const frames = await page.evaluate(() => Number(document.documentElement.dataset["frames"] ?? 0));
-  expect(frames).toBeGreaterThan(0);
-  expect(frames).toBeLessThan(5);
+  await expect(page.locator(".move").first()).toHaveCSS("animation-name", "none");
 });
 
 test("commander, des offres à la confirmation", async ({ page }) => {

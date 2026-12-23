@@ -2,7 +2,7 @@
 import { decodeSlug, getEmDashEntry, getSeoMeta, getSiteSettings } from "emdash";
 import { PortableText } from "emdash/ui";
 import AddToCart from "../../components/AddToCart.astro";
-import Shape from "../../components/Shape.astro";
+import Mockup from "../../components/Mockup.astro";
 import Base from "../../layouts/Base.astro";
 import { toOffer } from "../../lib/catalogue";
 import { formatCents } from "../../lib/money";
@@ -29,7 +29,7 @@ const seo = getSeoMeta(entry, {
   canonical={seo.canonical}
   content={{ collection: "offres", id: offer.id, slug }}
 >
-  <div class="dark">
+  <div class="dark top-band">
     <div class="wrap top">
       <div class="intro">
         <h1 {...entry.edit.title}>{offer.title}</h1>
@@ -41,8 +41,12 @@ const seo = getSeoMeta(entry, {
         </p>
         <AddToCart slug={offer.slug} title={offer.title} />
       </div>
-      <div class="art">
-        <Shape motif={offer.motif} />
+      <div class:list={["art", offer.motif]}>
+        <Mockup
+          motif={offer.motif}
+          sizes={offer.motif === "mobile" ? "14rem" : "(max-width: 50rem) 92vw, 46rem"}
+          eager
+        />
       </div>
     </div>
   </div>
@@ -66,9 +70,13 @@ const seo = getSeoMeta(entry, {
 </Base>
 
 <style>
+  .top-band {
+    overflow: hidden;
+    background: radial-gradient(75% 90% at 90% 110%, #6a4bd0, transparent), var(--navy);
+  }
   .top {
     display: grid;
-    grid-template-columns: 1.1fr 1fr;
+    grid-template-columns: 1fr 1.5fr;
     align-items: center;
     gap: 2rem 4rem;
     padding-block: 2.5rem 4rem;
@@ -78,15 +86,22 @@ const seo = getSeoMeta(entry, {
     gap: 1.5rem;
     justify-items: start;
   }
-  .art {
-    aspect-ratio: 5 / 4;
+  .art.mobile {
+    width: min(100%, 30rem);
+    margin-inline: auto;
+    padding-bottom: 5rem;
+  }
+  h1 {
+    font-size: clamp(2.5rem, 4.4vw, 3.75rem);
+    white-space: nowrap;
   }
   .price {
     color: var(--lilac);
   }
   .price strong {
     color: #fff;
-    font: 700 2.2rem/1 var(--display);
+    font: 500 2rem/1 var(--display);
+    letter-spacing: -0.03em;
   }
   .layout {
     display: grid;
@@ -97,7 +112,7 @@ const seo = getSeoMeta(entry, {
   dl {
     margin: 0;
     padding: 0.5rem 1.5rem;
-    border-radius: 20px;
+    border-radius: 1rem;
     background: var(--mist);
   }
   dl div {
@@ -116,7 +131,7 @@ const seo = getSeoMeta(entry, {
   @media (max-width: 50rem) {
     .top,
     .layout {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
     }
   }
 </style>

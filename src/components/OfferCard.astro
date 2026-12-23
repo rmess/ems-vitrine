@@ -2,7 +2,7 @@
 import type { Offer } from "../lib/catalogue";
 import { formatCents } from "../lib/money";
 import AddToCart from "./AddToCart.astro";
-import Shape from "./Shape.astro";
+import Mockup from "./Mockup.astro";
 
 interface Props {
   offer: Offer;
@@ -12,8 +12,10 @@ const { offer } = Astro.props;
 ---
 
 <article class="card">
-  <div class="art">
-    <Shape motif={offer.motif} />
+  <div class:list={["art", offer.motif]}>
+    <div>
+      <Mockup motif={offer.motif} sizes={offer.motif === "mobile" ? "9rem" : "32rem"} eager />
+    </div>
   </div>
   <div class="body">
     <h2>
@@ -37,31 +39,42 @@ const { offer } = Astro.props;
     gap: 1.25rem;
   }
   .art {
+    overflow: hidden;
     width: 100%;
-    aspect-ratio: 5 / 4;
-    padding: 8%;
-    border-radius: 20px;
-    background: var(--navy);
+    aspect-ratio: 1;
+    padding: 12% 0 0 12%;
+    border-radius: 1.25rem;
+    background: linear-gradient(160deg, #ece7fb, #cfc2f5);
   }
-  .art :global(rect) {
-    transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+  .art > div {
+    width: 150%;
+    transition: translate 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
   }
-  .card:hover .art :global(rect:nth-child(odd)) {
-    transform: translateY(-0.04px);
+  .art.ecommerce {
+    background: linear-gradient(200deg, #f4ebf1, #dccfe9);
   }
-  .card:hover .art :global(rect:nth-child(even)) {
-    transform: translateY(0.04px);
+  .art.ecommerce > div {
+    margin-left: -72%;
+  }
+  .art.mobile {
+    background: linear-gradient(170deg, #211d56, #7a5ae0);
+  }
+  .art.mobile > div {
+    width: 86%;
+  }
+  .card:hover .art > div {
+    translate: 0 -0.6rem;
   }
   .body {
     display: grid;
-    gap: 0.6rem;
     flex: 1;
     align-content: start;
+    gap: 0.5rem;
     color: var(--muted);
   }
   h2 {
     color: var(--ink);
-    font-size: 1.7rem;
+    font-size: 1.6rem;
   }
   h2 a {
     text-decoration: none;
@@ -71,9 +84,6 @@ const { offer } = Astro.props;
     position: absolute;
     inset: 0;
   }
-  .card:hover h2 a {
-    text-decoration: underline;
-  }
   .card :global(button) {
     position: relative;
   }
@@ -81,9 +91,13 @@ const { offer } = Astro.props;
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 0 1rem;
+    gap: 0 0.8rem;
+    color: var(--muted);
   }
   .price strong {
-    font: 700 1.6rem/1 var(--display);
+    color: var(--ink);
+    font-size: 1.4rem;
+    font-weight: 500;
+    letter-spacing: -0.03em;
   }
 </style>

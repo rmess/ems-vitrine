@@ -47,8 +47,8 @@ Pour les tests navigateur, installez Chromium une fois : `npx playwright install
 
 - `seed/seed.json` : modèle de contenu et exemples, appliqués une seule fois à une base neuve
 - `src/lib` : panier, montants, lecture du catalogue
-- `src/scripts/matter` : animation WebGL de l'accueil, sans bibliothèque. Elle respecte le réglage
-  « réduire les animations » et laisse place à des dessins fixes si WebGL 2 est absent.
+- `design` : écrans des maquettes (`ecrans.html`). Après une modification, `node design/capture.mjs`
+  régénère les images de `src/assets`.
 - `src/plugins/commandes` : plugin EmDash qui valide et enregistre commandes et messages. Il relit
   les prix dans le CMS et refuse un total qui ne correspond pas.
 - `data-studio.db`, `uploads/` et `.env` restent sur votre machine. Sauvegardez-les ensemble.

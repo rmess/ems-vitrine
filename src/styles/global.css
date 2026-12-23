@@ -1,23 +1,21 @@
-@import "@fontsource-variable/anybody/standard.css";
-@import "@fontsource-variable/instrument-sans/wght.css";
+@import "@fontsource-variable/host-grotesk/wght.css";
 
 :root {
   --navy: #18183d;
-  --night: #0f0f2b;
-  --violet: #8b5cf6;
-  --violet-strong: #7c3aed;
+  --violet-strong: #6d3fe0;
   --lilac: #c4b5fd;
   --ink: #18183d;
-  --muted: #565673;
+  --muted: #5f5c78;
   --paper: #ffffff;
-  --mist: #f3f0ff;
-  --line: #d9d5ea;
+  --mist: #f6f4fb;
+  --line: #dfdbea;
   --danger: #b42318;
 
-  --display: "Anybody Variable", system-ui, sans-serif;
-  --text: "Instrument Sans Variable", system-ui, sans-serif;
+  --display: "Host Grotesk Variable", system-ui, sans-serif;
+  --text: "Host Grotesk Variable", system-ui, sans-serif;
 
-  --page: 76rem;
+  --page: 78rem;
+  --header: 5rem;
   --gutter: clamp(1.25rem, 4vw, 3rem);
   --section: clamp(3.5rem, 8vw, 6.5rem);
   color-scheme: light;
@@ -42,21 +40,20 @@ h2,
 h3 {
   margin: 0;
   font-family: var(--display);
-  font-weight: 700;
-  font-stretch: 115%;
-  line-height: 1.05;
-  letter-spacing: -0.025em;
+  font-weight: 500;
+  line-height: 1.06;
+  letter-spacing: -0.04em;
   text-wrap: balance;
 }
 h1 {
-  font-size: clamp(2.4rem, 6vw, 4.5rem);
+  font-size: clamp(2.6rem, 5.6vw, 4.75rem);
 }
 h2 {
-  font-size: clamp(1.7rem, 3.4vw, 2.5rem);
+  font-size: clamp(1.9rem, 3.4vw, 2.75rem);
 }
 h3 {
-  font-size: 1.3rem;
-  letter-spacing: -0.01em;
+  font-size: 1.25rem;
+  letter-spacing: -0.02em;
 }
 p {
   margin: 0;
@@ -104,25 +101,26 @@ a {
 .lead {
   max-width: 38rem;
   color: var(--muted);
-  font-size: 1.2rem;
+  font-size: 1.15rem;
 }
 .button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   min-height: 2.9rem;
-  padding: 0.7rem 1.5rem;
+  padding: 0.7rem 1.25rem;
   border: 0;
-  border-radius: 99px;
+  border-radius: 0.75rem;
   background: var(--violet-strong);
   color: #fff;
-  font: 600 1rem/1.2 var(--text);
+  font: 500 1rem/1.2 var(--text);
+  letter-spacing: -0.01em;
   text-decoration: none;
   cursor: pointer;
   transition: background-color 0.15s;
 }
 .button:hover {
-  background: #6429cf;
+  background: #5a2fc4;
 }
 .button:disabled {
   background: var(--muted);
@@ -133,17 +131,24 @@ a {
   color: #fff;
 }
 .dark .lead {
-  color: #cfcbe6;
+  color: #d6d1ec;
 }
 .dark :focus-visible {
   outline-color: var(--lilac);
 }
 .button.ghost {
   background: transparent;
-  box-shadow: inset 0 0 0 1.5px currentColor;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.45);
 }
 .button.ghost:hover {
   background: rgb(255 255 255 / 0.12);
+}
+.button.light {
+  background: #fff;
+  color: var(--ink);
+}
+.button.light:hover {
+  background: #e6defc;
 }
 .button.quiet {
   background: var(--mist);
@@ -190,8 +195,8 @@ a {
 .field textarea {
   width: 100%;
   padding: 0.7rem 0.85rem;
-  border: 1px solid #7d8693;
-  border-radius: 6px;
+  border: 1px solid #87839d;
+  border-radius: 0.6rem;
   background: #fff;
   color: inherit;
   font: inherit;

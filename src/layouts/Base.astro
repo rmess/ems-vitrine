@@ -119,13 +119,12 @@ const isCurrent = (url: string) => pathname === url || pathname.startsWith(`${ur
     flex-wrap: wrap;
     align-items: center;
     gap: 0.5rem 2rem;
-    min-height: 5.125rem;
+    min-height: var(--header);
     padding-block: 1.1rem;
   }
   .brand {
-    font: 800 1.2rem/1 var(--display);
-    font-stretch: 130%;
-    letter-spacing: -0.03em;
+    font: 600 1.2rem/1 var(--display);
+    letter-spacing: -0.04em;
     text-decoration: none;
   }
   .site-header nav {
@@ -142,18 +141,20 @@ const isCurrent = (url: string) => pathname === url || pathname.startsWith(`${ur
   nav a:hover,
   nav a[aria-current] {
     text-decoration: underline;
-    text-decoration-thickness: 2px;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.4em;
   }
   .cart {
-    font-weight: 600;
+    font-weight: 500;
   }
   .count {
     display: inline-block;
     min-width: 1.7em;
     padding: 0.1em 0.45em;
     border-radius: 99px;
-    background: var(--violet-strong);
-    color: #fff;
+    background: #fff;
+    color: var(--ink);
+    font-size: 0.9rem;
     text-align: center;
     font-variant-numeric: tabular-nums;
   }
@@ -167,7 +168,7 @@ const isCurrent = (url: string) => pathname === url || pathname.startsWith(`${ur
     z-index: 5;
     max-width: min(24rem, calc(100vw - 2rem));
     padding: 0.9rem 1.1rem;
-    border-radius: 6px;
+    border-radius: 0.75rem;
     background: var(--ink);
     color: #fff;
   }
@@ -175,7 +176,7 @@ const isCurrent = (url: string) => pathname === url || pathname.startsWith(`${ur
     padding: 0;
   }
   footer {
-    background: var(--night);
+    background: var(--navy);
     color: #fff;
   }
   footer .wrap {
@@ -193,7 +194,7 @@ const isCurrent = (url: string) => pathname === url || pathname.startsWith(`${ur
   }
   @media (max-width: 50rem) {
     header {
-      position: static;
+      position: relative;
     }
   }
   @media (max-width: 40rem) {

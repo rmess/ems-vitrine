@@ -1,7 +1,8 @@
 ---
 import { getEmDashCollection, getSiteSettings } from "emdash";
+import dusk from "../assets/crepuscule.webp";
 import AddToCart from "../components/AddToCart.astro";
-import Shape from "../components/Shape.astro";
+import Mockup from "../components/Mockup.astro";
 import Base from "../layouts/Base.astro";
 import { listOffers } from "../lib/catalogue";
 import { formatCents } from "../lib/money";
@@ -15,298 +16,402 @@ if (questions.error) throw questions.error;
 ---
 
 <Base description="Sites vitrines, boutiques en ligne et apps mobiles, conçus et développés sur mesure.">
-  <div class="dark stage" data-stage>
-    <div class="matter" aria-hidden="true">
-      <canvas data-matter></canvas>
-    </div>
-    <section class="wrap step hero">
+  <section class="dark hero">
+    <div class="wrap intro">
       <h1>{settings.tagline}</h1>
-      <p class="lead">
-        Sites vitrines, boutiques en ligne et apps mobiles, conçus et développés sur mesure.
-      </p>
-      <div class="actions">
-        <a class="button" href="#offres">
-          Voir les offres
-        </a>
-        <a class="button ghost" href="/contact">
-          Parler de mon projet
-        </a>
+      <div class="pitch">
+        <p class="lead">
+          Sites vitrines, boutiques en ligne et apps mobiles, conçus et développés sur mesure.
+        </p>
+        <div class="actions">
+          <a class="button light" href="#offres">
+            Voir les offres
+          </a>
+          <a class="button ghost" href="/contact">
+            Parler de mon projet
+          </a>
+        </div>
       </div>
-    </section>
-    <div id="offres">
-      {offers.map((offer) => (
-        <article class:list={["wrap step offer", offer.motif]} data-shape={offer.motif}>
-          <div class="still">
-            <Shape motif={offer.motif} />
-          </div>
-          <div class="text">
-            <h2>
-              {offer.title.split(" ").map((word) => (
-                <>
-                  <span class="word">{word}</span>{" "}
-                </>
-              ))}
-            </h2>
-            <p class="lead">{offer.hook}</p>
-            <p class="facts">
-              <strong>{formatCents(offer.priceCents)}</strong>
-              {offer.duration && <span>{offer.duration}</span>}
-            </p>
-            <div class="actions">
-              <AddToCart slug={offer.slug} title={offer.title} />
-              <a class="button ghost" href={`/boutique/${offer.slug}`}>
-                Voir le détail<span class="visually-hidden">&nbsp;: {offer.title}</span>
-              </a>
-            </div>
-          </div>
-        </article>
-      ))}
     </div>
+    <div class="wrap scene">
+      <div class="main">
+        <Mockup motif="vitrine" sizes="(max-width: 80rem) 92vw, 76rem" eager />
+      </div>
+      <div class="side">
+        <Mockup motif="mobile" sizes="(max-width: 80rem) 24vw, 17rem" eager />
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap offers" id="offres">
+    {offers.map((offer) => (
+      <article class:list={["offer", offer.motif]} data-offer>
+        <div class="text">
+          <h2>{offer.title}</h2>
+          <p class="lead">{offer.summary}</p>
+          <p class="facts">
+            <strong>{formatCents(offer.priceCents)}</strong>
+            {offer.duration && <span>{offer.duration}</span>}
+          </p>
+          <div class="actions">
+            <AddToCart slug={offer.slug} title={offer.title} />
+            <a class="button quiet" href={`/boutique/${offer.slug}`}>
+              Voir le détail<span class="visually-hidden">&nbsp;: {offer.title}</span>
+            </a>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="move">
+            <Mockup
+              motif={offer.motif}
+              sizes={
+                offer.motif === "mobile"
+                  ? "(max-width: 60rem) 42vw, 17rem"
+                  : "(max-width: 60rem) 110vw, 60rem"
+              }
+            />
+          </div>
+        </div>
+      </article>
+    ))}
   </div>
 
-  <section class="wrap section" aria-labelledby="comment">
-    <h2 id="comment">De l'idée à la mise en ligne</h2>
-    <ol class="path">
-      <li>
-        <h3>On cadre</h3>
-        <p>
-          Un échange pour comprendre votre activité, vos clients et ce que le projet doit changer.
-        </p>
-      </li>
-      <li>
-        <h3>On prototype</h3>
-        <p>Vous manipulez une maquette et la corrigez avant que le développement commence.</p>
-      </li>
-      <li>
-        <h3>On construit</h3>
-        <p>Vous suivez l'avancement sur une adresse privée, avec un point chaque semaine.</p>
-      </li>
-      <li>
-        <h3>On lance</h3>
-        <p>Mise en ligne, prise en main de l'administration, puis corrections si besoin.</p>
-      </li>
-    </ol>
+  <section class="mist" aria-labelledby="comment">
+    <div class="wrap section split">
+      <h2 id="comment">De l'idée à la mise en ligne</h2>
+      <ol>
+        <li>
+          <h3>On cadre</h3>
+          <p>
+            Un échange pour comprendre votre activité, vos clients et ce que le projet doit changer.
+          </p>
+        </li>
+        <li>
+          <h3>On prototype</h3>
+          <p>Vous manipulez une maquette et la corrigez avant que le développement commence.</p>
+        </li>
+        <li>
+          <h3>On construit</h3>
+          <p>Vous suivez l'avancement sur une adresse privée, avec un point chaque semaine.</p>
+        </li>
+        <li>
+          <h3>On lance</h3>
+          <p>Mise en ligne, prise en main de l'administration, puis corrections si besoin.</p>
+        </li>
+      </ol>
+    </div>
   </section>
 
   {questions.entries.length > 0 && (
-    <section class="faq" aria-labelledby="faq">
-      <div class="wrap section">
-        <h2 id="faq">Questions fréquentes</h2>
-        <div>
-          {questions.entries.map(({ data }) => (
-            <details name="faq">
-              <summary>{data.title}</summary>
-              <p>{data.reponse}</p>
-            </details>
-          ))}
-        </div>
+    <section class="wrap section split" aria-labelledby="faq">
+      <h2 id="faq">Questions fréquentes</h2>
+      <div>
+        {questions.entries.map(({ data }) => (
+          <details name="faq">
+            <summary>{data.title}</summary>
+            <p>{data.reponse}</p>
+          </details>
+        ))}
       </div>
     </section>
   )}
 
-  <section class="dark" aria-labelledby="suite">
-    <div class="wrap section end">
-      <h2 id="suite">Parlons de votre projet</h2>
-      <a class="button" href="/contact">
-        Écrire un message
-      </a>
+  <section class="wrap" aria-labelledby="suite">
+    <div class="dark end">
+      <img src={dusk.src} width={dusk.width} height={dusk.height} alt="" loading="lazy" />
+      <div>
+        <h2 id="suite">Parlons de votre projet</h2>
+        <p class="lead">Décrivez-le en quelques lignes, même s'il est encore flou.</p>
+        <a class="button light" href="/contact">
+          Écrire un message
+        </a>
+      </div>
     </div>
   </section>
-  <script>
-    import { startMatter } from "../scripts/matter";
-
-    const stage = document.querySelector<HTMLElement>("[data-stage]");
-    const canvas = document.querySelector<HTMLCanvasElement>("[data-matter]");
-    if (stage && canvas) startMatter(stage, canvas);
-  </script>
 </Base>
 
 <style>
-  .stage {
-    --screen: calc(100svh - var(--header, 5.125rem));
-    position: relative;
-  }
-  .matter {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-  }
-  canvas {
-    position: sticky;
-    top: var(--header, 5.125rem);
-    display: block;
-    width: 100%;
-    height: var(--screen);
-  }
-  .step {
-    position: relative;
-    display: grid;
-    align-content: center;
-    min-height: var(--screen);
-  }
-  .offer {
-    min-height: calc(var(--screen) * 1.25);
-    padding-bottom: calc(var(--screen) * 0.25);
-  }
   .hero {
-    gap: 1.75rem;
+    overflow: hidden;
+    margin-top: calc(var(--header) * -1);
+    padding-top: var(--header);
+    background:
+      radial-gradient(70% 55% at 78% 100%, #b49cf5, transparent),
+      radial-gradient(90% 70% at 25% 105%, #6d4bd8, transparent),
+      linear-gradient(#18183d 35%, #35288a);
+  }
+  .intro {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    align-items: end;
+    gap: 2rem 4rem;
+    padding-block: clamp(3rem, 7vw, 6rem) clamp(2.5rem, 5vw, 4.5rem);
   }
   h1 {
-    max-width: 9ch;
-    font-size: clamp(3rem, 8.2vw, 7.75rem);
-    font-stretch: 130%;
-    font-weight: 750;
-    line-height: 1.02;
-    letter-spacing: -0.04em;
+    max-width: 10ch;
+    font-size: clamp(3.1rem, 7.6vw, 6.75rem);
+    line-height: 0.98;
+    letter-spacing: -0.05em;
   }
-  .hero .lead,
-  .text {
-    max-width: 30rem;
+  .pitch {
+    display: grid;
+    gap: 1.75rem;
   }
   .actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.75rem;
+    gap: 0.6rem;
+  }
+  .scene {
+    position: relative;
+    margin-bottom: -7rem;
+  }
+  .side {
+    position: absolute;
+    right: calc(var(--gutter) - 1.5rem);
+    bottom: 2rem;
+    width: 41%;
+  }
+  .side :global(.frame:first-child) {
+    visibility: hidden;
+  }
+  .side :global(.frame:nth-child(2)) {
+    margin-block: 0;
+  }
+
+  .offers {
+    display: grid;
+    gap: clamp(4.5rem, 10vw, 9rem);
+    padding-block: clamp(4.5rem, 10vw, 9rem);
+  }
+  .offer {
+    display: grid;
+    grid-template-columns: 22rem 1fr;
+    align-items: center;
+    gap: clamp(2rem, 5vw, 5rem);
   }
   .text {
     display: grid;
-    gap: 1.4rem;
+    gap: 1.25rem;
   }
   .offer h2 {
-    font-size: clamp(2.6rem, 5.4vw, 5rem);
-    line-height: 0.95;
-  }
-  .word {
+    font-size: clamp(2.3rem, 3.6vw, 3rem);
     white-space: nowrap;
-  }
-  /* La largeur des lettres suit celle de l'écran : large, moyenne, étroite. */
-  .vitrine h2 {
-    font-stretch: 140%;
-  }
-  .ecommerce h2 {
-    font-stretch: 100%;
-  }
-  .mobile h2 {
-    font-size: clamp(3.4rem, 7.4vw, 7rem);
-    font-stretch: 62%;
-    letter-spacing: 0;
   }
   .facts {
     display: flex;
-    flex-wrap: wrap;
     align-items: baseline;
-    gap: 0.25rem 1.25rem;
-    color: var(--lilac);
+    gap: 0.9rem;
+    padding-block: 0.4rem;
+    color: var(--muted);
   }
   .facts strong {
-    color: #fff;
-    font: 700 1.9rem/1 var(--display);
+    color: var(--ink);
+    font-size: 1.6rem;
+    font-weight: 500;
+    letter-spacing: -0.03em;
   }
-  .still {
+  .panel {
+    position: relative;
+    overflow: hidden;
+    height: clamp(21rem, 47vw, 39rem);
+    border-radius: 1.5rem;
+  }
+  .vitrine .panel {
+    background: linear-gradient(160deg, #ece7fb, #cfc2f5);
+  }
+  .ecommerce .panel {
+    background: linear-gradient(200deg, #f4ebf1, #dccfe9);
+  }
+  .mobile .panel {
+    background: linear-gradient(170deg, #211d56, #7a5ae0);
+  }
+  /* Le site vitrine déborde du cadre ; la boutique et l'app y tiennent en entier. */
+  .move {
     position: absolute;
-    top: 10%;
-    right: var(--gutter);
-    width: 42%;
-    height: 60%;
+    top: 12%;
+    left: 9%;
+    width: 122%;
   }
-  [data-live] .still {
-    display: none;
+  .ecommerce .panel {
+    height: clamp(17rem, 42vw, 35rem);
   }
-  .path {
+  .ecommerce .move {
+    top: 14%;
+    left: 5%;
+    width: 90%;
+  }
+  .mobile .move {
+    left: 50%;
+    width: min(76%, 35rem);
+    translate: -50%;
+  }
+  .ecommerce .text {
+    order: 1;
+  }
+  .ecommerce {
+    grid-template-columns: 1fr 22rem;
+  }
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .move {
+        animation: rise linear both;
+        animation-timeline: view();
+      }
+    }
+  }
+  @keyframes rise {
+    from {
+      transform: translateY(5rem);
+    }
+    to {
+      transform: translateY(-3rem);
+    }
+  }
+
+  .mist {
+    background: var(--mist);
+  }
+  .split {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 2rem;
-    margin: 3rem 0 0;
+    grid-template-columns: 1fr 1.5fr;
+    align-items: start;
+    gap: 2rem 4rem;
+  }
+  ol {
+    margin: 0;
     padding: 0;
     list-style: none;
     counter-reset: step;
   }
-  .path li {
+  li {
     display: grid;
-    align-content: start;
-    gap: 0.6rem;
+    grid-template-columns: 2.5rem 1fr 1.6fr;
+    gap: 0.35rem 1rem;
+    padding-block: 1.6rem;
+    border-top: 1px solid var(--line);
     counter-increment: step;
   }
-  .path li::before {
+  li::before {
     content: counter(step);
-    display: grid;
-    place-items: center;
-    width: 3rem;
-    height: 3rem;
-    margin-bottom: 0.5rem;
-    border-radius: 14px;
-    background: var(--mist);
     color: var(--violet-strong);
-    font: 700 1.25rem/1 var(--display);
+    font-size: 1.25rem;
+    line-height: 1.3;
   }
-  .path p {
+  li p,
+  details p {
     color: var(--muted);
   }
-  .faq {
-    background: var(--mist);
-  }
-  .faq .wrap {
-    display: grid;
-    grid-template-columns: 1fr 1.6fr;
-    gap: 2rem 4rem;
-  }
   details {
-    border-bottom: 1px solid #c9bff0;
+    border-top: 1px solid var(--line);
   }
   summary {
-    padding-block: 1.1rem;
-    font-size: 1.15rem;
-    font-weight: 600;
+    display: flex;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding-block: 1.4rem;
+    font-size: 1.2rem;
+    font-weight: 500;
+    letter-spacing: -0.015em;
+    list-style: none;
     cursor: pointer;
   }
-  summary::marker {
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary::after {
+    content: "";
+    flex: none;
+    width: 0.95rem;
+    height: 0.95rem;
+    margin-top: 0.4rem;
+    background:
+      linear-gradient(currentcolor 0 0) center / 100% 1.5px no-repeat,
+      linear-gradient(currentcolor 0 0) center / 1.5px 100% no-repeat;
+    transition: rotate 0.25s;
+  }
+  [open] summary::after {
+    rotate: 45deg;
+  }
+  summary:hover {
     color: var(--violet-strong);
   }
   details p {
     max-width: 38rem;
-    padding-bottom: 1.4rem;
+    padding-bottom: 1.6rem;
   }
   .end {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 2rem;
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    overflow: hidden;
+    margin-bottom: var(--section);
+    border-radius: 1.5rem;
+  }
+  .end img {
+    order: 1;
+    width: 100%;
+    height: 100%;
+    max-height: 32rem;
+    object-fit: cover;
+  }
+  .end > div {
+    display: grid;
+    align-content: end;
+    justify-items: start;
+    gap: 1.25rem;
+    padding: clamp(1.75rem, 4.5vw, 4rem);
   }
   .end h2 {
-    font-size: clamp(2.2rem, 5vw, 4rem);
-    font-stretch: 130%;
+    font-size: clamp(2.3rem, 4.6vw, 4rem);
   }
-  @media (max-width: 50rem) {
-    .stage {
-      --header: 0px;
+
+  @media (max-width: 60rem) {
+    .intro,
+    .offer,
+    .ecommerce,
+    .split {
+      grid-template-columns: minmax(0, 1fr);
     }
-    .step {
-      align-content: end;
-      padding-bottom: 2rem;
+    .ecommerce .text {
+      order: 0;
     }
-    .hero {
-      min-height: calc(100svh - 8.4rem);
+    .panel {
+      height: min(95vw, 36rem);
     }
-    .offer {
-      padding-bottom: calc(var(--screen) * 0.25 + 2rem);
+    .ecommerce .panel {
+      height: min(74vw, 34rem);
     }
-    .still {
-      top: 4%;
-      right: 10%;
-      width: 80%;
-      height: 38%;
+    .mobile .panel {
+      height: min(125vw, 40rem);
     }
-    .path {
-      grid-template-columns: repeat(2, 1fr);
-    }
-    .faq .wrap {
-      grid-template-columns: 1fr;
+    .mobile .move {
+      width: min(86%, 26rem);
     }
   }
-  @media (max-width: 30rem) {
-    .path {
+  @media (max-width: 45rem) {
+    .scene {
+      margin-bottom: -2.5rem;
+    }
+    .main {
+      width: 135%;
+    }
+    .side {
+      right: -0.5rem;
+      bottom: -3.5rem;
+      width: 72%;
+    }
+    li {
+      grid-template-columns: 1.75rem 1fr;
+    }
+    li p {
+      grid-column: 2;
+    }
+    .end {
       grid-template-columns: 1fr;
+    }
+    .end img {
+      order: 0;
+      max-height: 16rem;
     }
   }
 </style>

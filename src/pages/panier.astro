@@ -113,7 +113,7 @@ const catalogue = (await listOffers()).map(({ slug, title, priceCents }) => ({
     border-top: 2px solid var(--ink);
   }
   .total strong {
-    font: 700 1.8rem/1 var(--display);
+    font: 500 1.8rem/1 var(--display);
   }
   .notice:not(:empty) {
     margin-bottom: 1rem;
@@ -148,7 +148,7 @@ const catalogue = (await listOffers()).map(({ slug, title, priceCents }) => ({
     border-top: 1px solid var(--line);
   }
   :global(.cart-line a) {
-    font: 700 1.15rem/1.2 var(--display);
+    font: 500 1.15rem/1.2 var(--display);
   }
   :global(.cart-line .unit) {
     color: var(--muted);
@@ -162,7 +162,7 @@ const catalogue = (await listOffers()).map(({ slug, title, priceCents }) => ({
     width: 2.5rem;
     height: 2.5rem;
     border: 0;
-    border-radius: 14px;
+    border-radius: 0.6rem;
     background: var(--mist);
     color: inherit;
     font: 600 1.2rem/1 var(--text);
