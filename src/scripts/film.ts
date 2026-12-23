@@ -25,11 +25,14 @@ function startScene(section: HTMLElement): void {
   let current = 0;
   let previous = 0;
   let request = 0;
+  let painted = -1;
   let visible = false;
   let loading = false;
 
-  const schedule = () => {
-    if (visible && request === 0) request = requestAnimationFrame(draw);
+  const schedule = (since = performance.now()) => {
+    if (!visible || request !== 0) return;
+    previous = since;
+    request = requestAnimationFrame(draw);
   };
 
   const paint = (index: number) => {
@@ -44,8 +47,8 @@ function startScene(section: HTMLElement): void {
     request = 0;
     const { top, height } = section.getBoundingClientRect();
     const target = sceneProgress(top, height, innerHeight);
-    current = follow(current, target, Math.min(0.05, (now - previous) / 1000));
-    previous = now;
+    // Temps réel écoulé, pour que la scène ne traîne pas sur un appareil lent.
+    current = follow(current, target, Math.max(0, now - previous) / 1000);
     section.style.setProperty("--progress", current.toFixed(4));
 
     const ratio = Math.min(devicePixelRatio, 2);
@@ -54,14 +57,16 @@ function startScene(section: HTMLElement): void {
     if (canvas!.width !== wide || canvas!.height !== high) {
       canvas!.width = wide;
       canvas!.height = high;
+      painted = -1;
     }
     const wanted = Math.round(current * (FRAME_COUNT - 1));
     const index = nearestLoaded(wanted, (i) => frames[i] !== undefined, FRAME_COUNT);
-    if (index !== null) {
+    if (index !== null && index !== painted) {
       paint(index);
+      painted = index;
       section.dataset["ready"] = "";
     }
-    if (current !== target) schedule();
+    if (current !== target) schedule(now);
   }
 
   const loadNext = () => {
@@ -94,8 +99,8 @@ function startScene(section: HTMLElement): void {
     visible = entry?.isIntersecting ?? false;
     schedule();
   }).observe(section);
-  addEventListener("scroll", schedule, { passive: true });
-  addEventListener("resize", schedule);
+  addEventListener("scroll", () => schedule(), { passive: true });
+  addEventListener("resize", () => schedule());
 }
 
 // « Réduire les animations » : les images fixes de la page suffisent, rien n'est téléchargé.

@@ -70,6 +70,24 @@ test("les séquences avancent avec le défilement", async ({ page }) => {
   expect(overflow).toBe(0);
 });
 
+test("les séquences ne traînent pas sur un appareil lent", async ({ page }) => {
+  // Une image affichée toutes les 400 ms.
+  await page.addInitScript(() => {
+    window.requestAnimationFrame = (callback) =>
+      window.setTimeout(() => {
+        callback(performance.now());
+      }, 400);
+  });
+  await page.goto("/");
+  const scene = page.locator("[data-scene]").first();
+  await scene.evaluate((node) => node.scrollIntoView({ block: "end", behavior: "instant" }));
+  await expect
+    .poll(() => scene.evaluate((node) => Number(node.style.getPropertyValue("--progress"))), {
+      timeout: 3000,
+    })
+    .toBeGreaterThan(0.99);
+});
+
 test("« réduire les animations » : images fixes, textes visibles, aucune séquence", async ({
   page,
 }) => {
