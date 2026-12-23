@@ -1,21 +1,23 @@
 import type { Motif } from "./catalogue";
 
-/** Séquence de chaque offre. `tone` est la classe de fond, de la même couleur que les images. */
+/** Séquence de chaque offre. `tone` est la classe de couleur de la pièce, dans global.css. */
 export const SCENES = {
-  vitrine: { name: "ordinateur", tone: "gris" },
-  ecommerce: { name: "casque", tone: "blanc" },
-  mobile: { name: "duo", tone: "noir" },
+  vitrine: { name: "rideau", tone: "emeraude" },
+  ecommerce: { name: "casque", tone: "grenat" },
+  mobile: { name: "duo", tone: "saphir" },
 } as const satisfies Record<Motif, { name: string; tone: string }>;
 
 /**
  * Les trois versions de chaque séquence, dans `public/film/<scène>/<dossier>`. Les images sont
- * numérotées à partir de 000. La version `mobile` est carrée, centrée sur le sujet.
+ * numérotées à partir de 000. La version `mobile` a son propre cadrage, vertical.
  */
 export const VERSIONS = {
-  mobile: { count: 73, width: 1080, height: 1080 },
-  moyen: { count: 145, width: 1600, height: 900 },
-  grand: { count: 145, width: 2560, height: 1440 },
+  mobile: { count: 61, width: 1080, height: 1920 },
+  moyen: { count: 121, width: 1800, height: 900 },
+  grand: { count: 121, width: 2880, height: 1440 },
 } as const;
+/** Écrans plus hauts que larges : ils reçoivent le cadrage vertical. */
+export const UPRIGHT = "(max-aspect-ratio: 1/1)";
 export type VersionName = keyof typeof VERSIONS;
 
 interface Size {
@@ -24,8 +26,8 @@ interface Size {
 }
 
 /** La plus légère des versions larges qui reste nette sur une zone donnée, en pixels réels. */
-export function pickVersion(area: Size, density: number, narrow: boolean): VersionName {
-  if (narrow) return "mobile";
+export function pickVersion(area: Size, density: number, upright: boolean): VersionName {
+  if (upright) return "mobile";
   const { width, height } = VERSIONS.moyen;
   const scale = Math.max(area.width / width, area.height / height) * density;
   return scale <= 1.1 ? "moyen" : "grand";

@@ -1,6 +1,6 @@
-/** L'en-tête devient sombre quand une section noire passe dessous. */
+/** L'en-tête devient sombre quand une section sombre passe dessous. */
 const header = document.querySelector<HTMLElement>("body > header");
-const sections = document.querySelectorAll("main > .noir");
+const sections = document.querySelectorAll("main > .sombre");
 
 if (header && sections.length > 0) {
   let observer: IntersectionObserver | undefined;

@@ -20,7 +20,7 @@ if (questions.error) throw questions.error;
   {offers.map((offer, index) => {
     const { name, tone } = SCENES[offer.motif];
     return (
-      <section class:list={["scene", tone, { opening: index === 0 }]} data-scene={name}>
+      <section class:list={["scene", "sombre", tone, { opening: index === 0 }]} data-scene={name}>
         <div class="screen">
           {index === 0 && (
             <div class="text title">
@@ -39,12 +39,7 @@ if (questions.error) throw questions.error;
             <OfferLinks slug={offer.slug} title={offer.title} />
           </article>
           <div class="picture" aria-hidden="true">
-            <Still
-              motif={offer.motif}
-              sizes="(max-width: 50rem) 100vw, 178vh"
-              eager={index === 0}
-              opening
-            />
+            <Still motif={offer.motif} eager={index === 0} opening />
             <canvas />
           </div>
         </div>
@@ -52,28 +47,26 @@ if (questions.error) throw questions.error;
     );
   })}
 
-  <section class="blanc section" aria-labelledby="compris">
-    <div class="wrap">
-      <h2 id="compris">Compris dans chaque projet.</h2>
-      <div class="bento">
-        <div class="tile wide gris">
-          <h3>Pensé pour tous les écrans.</h3>
-          <p>Téléphone, tablette ou ordinateur : la même qualité partout.</p>
-          <img src={family.src} width={family.width} height={family.height} alt="" loading="lazy" />
-        </div>
-        <div class="tile gris">
-          <h3>À vous, entièrement.</h3>
-          <p>Le site, le code, le nom de domaine et l'hébergement vous appartiennent.</p>
-        </div>
-        <div class="tile gris">
-          <h3>Modifiable sans code.</h3>
-          <p>Textes et images se changent depuis une administration en français.</p>
-        </div>
+  <section class="section included" aria-labelledby="compris">
+    <h2 id="compris">Compris dans chaque projet.</h2>
+    <img src={family.src} width={family.width} height={family.height} alt="" loading="lazy" />
+    <div class="wrap promises">
+      <div>
+        <h3>Pensé pour tous les écrans.</h3>
+        <p>Téléphone, tablette ou ordinateur : la même qualité partout.</p>
+      </div>
+      <div>
+        <h3>À vous, entièrement.</h3>
+        <p>Le site, le code, le nom de domaine et l'hébergement vous appartiennent.</p>
+      </div>
+      <div>
+        <h3>Modifiable sans code.</h3>
+        <p>Textes et images se changent depuis une administration en français.</p>
       </div>
     </div>
   </section>
 
-  <section class="gris section" aria-labelledby="comment">
+  <section class="emeraude sombre section" aria-labelledby="comment">
     <div class="wrap">
       <h2 id="comment">De l'idée à la mise en ligne.</h2>
       <ol>
@@ -100,7 +93,7 @@ if (questions.error) throw questions.error;
   </section>
 
   {questions.entries.length > 0 && (
-    <section class="blanc section" aria-labelledby="faq">
+    <section class="section" aria-labelledby="faq">
       <div class="wrap faq">
         <h2 id="faq">Vos questions.</h2>
         <div>
@@ -115,7 +108,7 @@ if (questions.error) throw questions.error;
     </section>
   )}
 
-  <section class="gris section end" aria-labelledby="suite">
+  <section class="grenat sombre section end" aria-labelledby="suite">
     <div class="wrap">
       <h2 id="suite">Et si on commençait ?</h2>
       <p class="lead">Décrivez votre projet en quelques lignes, même s'il est encore flou.</p>
@@ -146,30 +139,16 @@ if (questions.error) throw questions.error;
     height: 100vh;
     height: 100svh;
   }
-  /*
-   * Le fond des images a la couleur de la section : le cadre peut être plus petit que l'écran sans
-   * que ses bords se voient. L'objet occupe la moitié centrale, de 28 % à 95 % de la hauteur.
-   */
+  /* L'objet occupe la moitié centrale de l'image, de 34 % à 94 % de la hauteur. */
   .picture {
     position: absolute;
-    bottom: -2.5%;
-    left: 50%;
-    height: min(100%, 100vw);
-    aspect-ratio: 16 / 9;
-    translate: -50%;
+    inset: 0;
   }
-  .picture :global(img),
   canvas {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
-  }
-  .picture :global(img) {
-    max-width: none;
-    object-fit: cover;
-  }
-  canvas {
     opacity: 0;
   }
   [data-ready] canvas {
@@ -185,45 +164,45 @@ if (questions.error) throw questions.error;
     text-align: center;
   }
   .title {
-    height: 52svh;
-    gap: 1.4rem;
+    bottom: var(--header);
+    gap: clamp(1.25rem, 3svh, 2.25rem);
+  }
+  .title .lead {
+    color: var(--ink);
   }
   .offer {
-    height: calc(29.5svh - var(--header));
+    height: calc(33svh - var(--header));
     gap: min(0.6rem, 1svh);
   }
   h1 {
-    max-width: 12ch;
-    font-size: clamp(3.2rem, min(8.4vw, 14svh), 9rem);
-    line-height: 0.98;
-    letter-spacing: -0.05em;
+    max-width: 13ch;
+    font-size: clamp(3.4rem, min(10.5vw, 21svh), 13rem);
+    line-height: 0.96;
+    letter-spacing: -0.03em;
   }
   .offer h2 {
-    font-size: clamp(2.4rem, min(5.4vw, 7.6svh), 5rem);
-    letter-spacing: -0.045em;
+    font-size: clamp(2.5rem, min(5.4vw, 7.8svh), 5.5rem);
   }
   .offer .lead {
-    font-size: clamp(1.1rem, min(1.7vw, 2.7svh), 1.5rem);
     color: var(--ink);
+    font-size: clamp(1.05rem, min(1.6vw, 2.5svh), 1.4rem);
   }
 
   /* Le texte suit la séquence : l'accueil s'efface, puis l'offre arrive. */
   @media (prefers-reduced-motion: no-preference) {
     .title {
-      --out: clamp(0, var(--progress) * 6 - 0.3, 1);
+      --out: clamp(0, var(--progress) * 7 - 0.35, 1);
       opacity: calc(1 - var(--out));
-      translate: 0 calc(var(--out) * -3rem);
-      scale: calc(1 - var(--out) * 0.06);
+      translate: 0 calc(var(--out) * -2rem);
     }
     .offer {
       --in: clamp(0, var(--progress) * 8, 1);
       opacity: var(--in);
-      translate: 0 calc((1 - var(--in)) * 2rem);
+      translate: 0 calc((1 - var(--in)) * -1rem);
     }
+    /* Attend que le rideau soit ouvert. */
     .opening .offer {
-      --in: clamp(0, var(--progress) * 6 - 4.3, 1);
-      /* Descend avec le haut de l'ordinateur, pour ne jamais le recouvrir. */
-      translate: 0 calc((1 - var(--in)) * -1.5rem);
+      --in: clamp(0, var(--progress) * 6 - 3.6, 1);
     }
     .scene:not([data-ready]) .title {
       --out: 0;
@@ -244,119 +223,93 @@ if (questions.error) throw questions.error;
     .text:has(:focus-visible) {
       opacity: 1;
     }
-    /* Les tuiles montent légèrement à leur arrivée. */
-    @supports (animation-timeline: view()) {
-      .tile,
-      li {
-        animation: rise linear both;
-        animation-timeline: view();
-        animation-range: entry 0% entry 90%;
-      }
-    }
   }
-  @keyframes rise {
-    from {
-      translate: 0 3.5rem;
-    }
-  }
-  /* Sans animation, textes et images se suivent au lieu de se superposer. */
+  /* Sans animation : une image fixe par offre, titre au-dessus. */
   @media (prefers-reduced-motion: reduce) {
     .scene {
       height: auto;
+      margin-top: 0;
     }
     .screen {
       position: relative;
+    }
+    .opening .screen {
       height: auto;
     }
-    .text {
+    .opening .title {
       position: relative;
       inset: auto;
-      height: auto;
-      padding: calc(var(--header) + 3rem) var(--gutter) 0;
+      padding: 5rem var(--gutter);
     }
-    .picture {
+    .opening .offer {
       position: relative;
-      bottom: auto;
-      height: min(90svh, 100vw);
-      margin-top: -4rem;
+      inset: auto;
+      margin-top: 0;
+    }
+    .opening .picture {
+      position: relative;
+      height: 100svh;
+      margin-top: -33svh;
+      z-index: -1;
+    }
+    .opening .screen {
+      isolation: isolate;
     }
   }
 
   .section h2 {
     text-align: center;
-    letter-spacing: -0.045em;
   }
-  .bento {
+  /* Bord à bord, comme les scènes. */
+  .included img {
+    width: 100%;
+    height: clamp(22rem, 41.67vw, 76svh);
+    margin-top: clamp(2.5rem, 5vw, 4.5rem);
+    object-fit: cover;
+    object-position: 50% 85%;
+  }
+  .promises {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 1.25rem;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2.5rem clamp(2rem, 5vw, 5rem);
     margin-top: clamp(2.5rem, 5vw, 4rem);
   }
-  .tile {
-    --pad: clamp(1.75rem, 3.4vw, 3rem);
-    overflow: hidden;
-    padding: var(--pad);
-    border-radius: var(--radius);
+  .promises h3,
+  li h3 {
+    margin-bottom: 0.6rem;
   }
-  .tile p,
+  .promises p,
   li p,
   details p {
-    color: var(--muted);
-  }
-  .tile h3 {
-    margin-bottom: 0.5rem;
-    font-size: clamp(1.6rem, 2.5vw, 2.25rem);
-    letter-spacing: -0.035em;
-  }
-  .tile p {
     max-width: 26rem;
-    font-size: 1.15rem;
-  }
-  .wide {
-    grid-column: 1 / -1;
-    text-align: center;
-  }
-  .wide p {
-    margin-inline: auto;
-  }
-  /* L'image va jusqu'aux bords de la tuile, dont elle a la couleur. */
-  .wide img {
-    width: calc(100% + 2 * var(--pad));
-    max-width: none;
-    height: auto;
-    margin: clamp(1rem, 2vw, 2rem) calc(var(--pad) * -1) calc(var(--pad) * -0.5);
+    color: var(--muted);
   }
 
   ol {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    gap: 1.25rem;
-    margin: clamp(2.5rem, 5vw, 4rem) 0 0;
+    gap: 3rem clamp(1.5rem, 3.5vw, 3.5rem);
+    margin: clamp(3rem, 6vw, 5.5rem) 0 0;
     padding: 0;
     list-style: none;
     counter-reset: step;
   }
   li {
-    display: grid;
-    align-content: start;
-    gap: 0.6rem;
-    padding: 2rem 1.75rem 2.25rem;
-    border-radius: var(--radius);
-    background: var(--white);
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--line);
     counter-increment: step;
   }
   li::before {
     content: counter(step);
-    margin-bottom: clamp(2rem, 5vw, 4.5rem);
-    color: var(--action);
-    font-size: 2.5rem;
-    font-weight: 600;
-    line-height: 1;
-    letter-spacing: -0.04em;
+    display: block;
+    margin-bottom: clamp(1.5rem, 4vw, 3.5rem);
+    color: var(--link);
+    font: 400 4.5rem/1 var(--display);
+    font-variation-settings: "opsz" 18;
   }
   .faq {
     display: grid;
-    gap: clamp(2rem, 4vw, 3rem);
+    gap: clamp(2rem, 4vw, 3.5rem);
   }
   .faq > div {
     width: 100%;
@@ -370,10 +323,9 @@ if (questions.error) throw questions.error;
     display: flex;
     justify-content: space-between;
     gap: 1.5rem;
-    padding-block: 1.4rem;
-    font-size: 1.25rem;
-    font-weight: 600;
-    letter-spacing: -0.022em;
+    padding-block: 1.5rem;
+    font: 400 1.5rem/1.25 var(--display);
+    font-variation-settings: "opsz" 9;
     list-style: none;
     cursor: pointer;
   }
@@ -387,7 +339,7 @@ if (questions.error) throw questions.error;
     height: 0.6rem;
     margin: 0.4rem 0.3rem 0;
     border: solid currentcolor;
-    border-width: 0 2px 2px 0;
+    border-width: 0 1px 1px 0;
     rotate: 45deg;
     transition: rotate 0.3s;
   }
@@ -401,42 +353,41 @@ if (questions.error) throw questions.error;
   .end .wrap {
     display: grid;
     justify-items: center;
-    gap: 1.25rem;
+    gap: 1.5rem;
     text-align: center;
   }
   .end h2 {
-    font-size: clamp(2.6rem, 6.5vw, 5.75rem);
+    font-size: clamp(2.8rem, 7.5vw, 7rem);
   }
 
-  /* Tablette tenue droite : l'image ne remplit pas la hauteur, le texte s'en rapproche. */
-  @media (min-width: 50.01rem) and (max-aspect-ratio: 1 / 1) {
+  /* Au-delà de 2:1, l'image garde sa hauteur entière et se fond dans la couleur de la section. */
+  @media (min-aspect-ratio: 2/1) {
     .picture {
-      bottom: 9%;
+      right: auto;
+      left: 50%;
+      aspect-ratio: 2 / 1;
+      translate: -50%;
+      mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent);
     }
+  }
+  /* Cadrage vertical : l'objet commence vers 38 % de la hauteur. */
+  @media (max-aspect-ratio: 1/1) {
     .offer {
-      height: 40svh;
-      gap: 1rem;
+      height: calc(38svh - var(--header));
+      gap: 0.5rem;
+    }
+  }
+  @media (max-width: 60rem) {
+    ol {
+      grid-template-columns: 1fr 1fr;
     }
   }
   @media (max-width: 50rem) {
-    .picture {
-      bottom: 5%;
-      height: min(100vw, 62svh);
-      aspect-ratio: 1;
-    }
-    .title {
-      height: 56svh;
-      gap: 1.1rem;
-    }
-    .offer {
-      height: 40svh;
-      gap: 0.8rem;
-    }
-    .bento {
+    .promises {
       grid-template-columns: minmax(0, 1fr);
     }
-    ol {
-      grid-template-columns: 1fr 1fr;
+    .included img {
+      height: 54vw;
     }
   }
   @media (max-width: 30rem) {

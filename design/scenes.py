@@ -1,12 +1,18 @@
-"""Séquences 3D de l'accueil. Usage : python scenes.py ordinateur|casque|duo dossier largeur hauteur échantillons t0 t1 ..."""
+"""Séquences 3D de l'accueil.
+
+Usage : python scenes.py rideau|casque|duo|famille dossier largeur hauteur échantillons t0 t1 ...
+Une image plus haute que large prend le cadrage vertical, pour les téléphones.
+"""
 import math, sys, os
 import bpy
+import numpy as np
 from mathutils import Vector
 
 name, out, W, H, SPP = sys.argv[1], sys.argv[2], *map(int, sys.argv[3:6])
 times = [float(v) for v in sys.argv[6:]]
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene
+TALL = H > W
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 
@@ -162,11 +168,17 @@ sc.collection.objects.link(cam)
 sc.camera = cam
 
 
-def look(eye, at, lens, up=0.0):
-    """`up` décale le cadre vers le haut : le sujet descend et laisse la place au titre."""
+def look(eye, at, lens, up=0.0, tall=None):
+    """`up` décale le cadre vers le haut : le sujet descend et laisse la place au titre.
+    `tall` : focale et décalage du cadrage vertical."""
+    if TALL and tall:
+        lens, up = tall
+    elif not TALL:
+        # les focales sont données pour du 16/9 : même hauteur de champ dans un format plus large
+        lens, up = lens * 16 * H / (9 * W), up * 16 * H / (9 * W)
     cam.location = eye
     cam.rotation_euler = (Vector(at) - Vector(eye)).to_track_quat("-Z", "Y").to_euler()
-    cam.data.lens, cam.data.shift_y = lens, up
+    cam.data.sensor_fit, cam.data.lens, cam.data.shift_y = "HORIZONTAL", lens, up
 
 
 world = bpy.data.worlds.new("w")
@@ -180,58 +192,90 @@ def studio(level):
     bg.inputs[0].default_value, bg.inputs[1].default_value = (1, 1, 1, 1), level
 
 
-def floor(z):
-    """Sol invisible qui ne garde que l'ombre."""
-    o = box((14, 14, 0.02), (0, 0, z - 0.01), mat((1, 1, 1), 1))
-    o.is_shadow_catcher = True
-    o.visible_glossy = False
+# Laques des trois pièces, et métal commun aux objets.
+EMERAUDE, GRENAT, SAPHIR = (0.0012, 0.030, 0.019), (0.052, 0.0012, 0.0055), (0.0035, 0.0095, 0.050)
+CHAMPAGNE = (0.80, 0.62, 0.42)
 
 
-def ordinateur():
-    """Un ordinateur portable s'ouvre sur un site."""
-    studio(0.55)
-    metal = mat((0.60, 0.61, 0.63), 0.34, 1.0)
-    dark, key = mat((0.02, 0.02, 0.022), 0.5), mat((0.012, 0.012, 0.013), 0.42)
-    glass = mat((0.002, 0.002, 0.003), 0.12, Specular_IOR_Level=0.12)
-    w, depth, thick = 3.04, 2.12, 0.10
-    root = pivot()
-    base = pivot((0, 0, thick / 2), root)
-    base.rotation_euler = (math.pi / 2, 0, 0)
-    # plan XZ couché : z local va vers l'avant, y local vers le haut
-    slab(w, depth, thick, 0.13, metal, 0.022, parent=base)
-    top = thick / 2
-    slab(2.62, 0.98, 0.004, 0.05, dark, loc=(0, top, -0.30), parent=base)
-    rows = [14, 14, 13, 12]
-    for r, count in enumerate(rows):
-        step = 2.56 / count
-        for i in range(count):
-            slab(step - 0.03, 0.155, 0.022, 0.025, key, 0.004, (-1.28 + step * (i + 0.5), top + 0.006, -0.68 + r * 0.187), base)
-    x = -1.28
-    for size in (0.18, 0.18, 0.18, 0.22, 1.0, 0.22, 0.18, 0.40):
-        slab(size - 0.03, 0.155, 0.022, 0.025, key, 0.004, (x + size / 2, top + 0.006, 0.068), base)
-        x += size
-    slab(1.16, 0.70, 0.003, 0.05, mat((0.55, 0.56, 0.58), 0.28, 1.0), loc=(0, top + 0.0005, 0.62), parent=base)
-    slab(0.5, 0.05, 0.03, 0.02, dark, loc=(0, top - 0.012, depth / 2), parent=base)
+def room(color, wash, z=0.0, depth=2.6):
+    """Une pièce laquée : mur cannelé éclairé d'en haut, sol brillant qui reflète l'objet."""
+    pitch, count, n = 0.17, 90, 10
+    verts, half = [], pitch * count / 2
+    for i in range(count * n + 1):
+        x = i * pitch / n - half
+        y = depth + 0.055 * abs(math.sin(math.pi * i / n)) ** 0.7
+        verts += [(x, y, z), (x, y, z + 16)]
+    faces = [(2 * i, 2 * i + 2, 2 * i + 3, 2 * i + 1) for i in range(count * n)]
+    mesh(verts, faces, mat(color, 0.42, Specular_IOR_Level=0.10))
+    lacquer = mat(tuple(c * 0.55 for c in color), 0.16, Specular_IOR_Level=0.5)
+    box((30, 24, 0.02), (0, -8, z - 0.01), noise(lacquer, 1.4, 0.13, 0.20))
+    for x in (-1.6, 1.6):
+        light((x, depth - 2.2, z + 9), (x * 0.4, depth, z + 1.2), 2.2, wash, (1, 0.93, 0.84), 0.4)
 
-    lid = pivot((0, depth / 2 - 0.03, thick + 0.012), root)
-    slab(w, 2.02, 0.045, 0.13, metal, 0.014, (0, 0.024, 1.03), lid)
-    slab(w - 0.03, 1.99, 0.006, 0.115, glass, loc=(0, -0.001, 1.03), parent=lid)
+
+def frame(m, parent=None):
+    """Écran de vitrine : une lame de métal champagne, sans marque ni clavier."""
+    slab(3.42, 2.54, 0.07, 0.06, mat(CHAMPAGNE, 0.22, 1.0), 0.012, (0, 0.036, 0), parent)
+    slab(3.36, 2.48, 0.006, 0.045, mat((0.002, 0.002, 0.003), 0.12, Specular_IOR_Level=0.12), parent=parent)
+    panel(3.30, 3.30 * 1000 / 1366, 0.03, m, (0, -0.0045, 0), parent)
+
+
+def curtain(side, m):
+    """Un pan de velours. La fonction rendue place ses plis selon l'ouverture."""
+    nu, nz, top = 800, 32, 6.5
+    u, v = np.meshgrid(np.linspace(0, 1, nu), np.linspace(0, 1, nz))
+    faces = [
+        (j * nu + i, j * nu + i + 1, (j + 1) * nu + i + 1, (j + 1) * nu + i)
+        for j in range(nz - 1)
+        for i in range(nu - 1)
+    ]
+    o = mesh([(0, 0, 0)] * (nu * nz), faces, m)
+    seed = 0.0 if side > 0 else 1.7
+    phase = 2 * np.pi * 10 * u + 1.1 * np.sin(2 * np.pi * 1.7 * u + seed) + 0.7 * np.sin(2 * np.pi * 3.1 * u + 2 * seed)
+    phase += 0.35 * np.sin(2.2 * v + 5 * u + seed)
+    size = 0.72 + 0.28 * np.sin(2 * np.pi * 2.3 * u + 1.3 + seed)
+
+    def place(t):
+        # le bas de l'étoffe suit le haut avec un léger retard
+        k = np.clip((t - 0.06 * (1 - v)) / 0.94, 0, 1)
+        k = k * k * k * (k * (6 * k - 15) + 10)
+        inner, outer = -0.10 + 2.72 * k, 4.6
+        deep = (0.13 + 0.06 * k) * size * (1.25 - 0.45 * v)
+        x = inner + (outer - inner) * u - 0.42 * deep * np.sin(2 * phase)
+        y = deep * np.sin(phase)
+        y -= 0.10 * (1 - v) ** 3
+        co = np.stack([side * x, -1.5 + (0.07 if side > 0 else 0) + y, v * top - 0.03], -1)
+        o.data.vertices.foreach_set("co", co.astype(np.float32).ravel())
+        o.data.update()
+
+    return place
+
+
+def velvet(color):
+    m = mat(color, 0.62, Specular_IOR_Level=0.15, Sheen_Weight=0.7, Sheen_Roughness=0.35)
+    next(n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED").inputs["Sheen Tint"].default_value = (0.10, 0.55, 0.38, 1)
+    return m
+
+
+def rideau():
+    """Un rideau de velours s'écarte et dévoile une vitrine : le site."""
+    studio(0.02)
+    room(EMERAUDE, 620)
     m, glow = display("site.png")
-    panel(w - 0.15, (w - 0.15) * 930 / 1440, 0.05, m, (0, -0.0055, 1.045), lid)
-    bar = slab(w - 0.5, 0.09, 0.09, 0.04, dark, 0.02, (0, depth / 2 - 0.02, thick - 0.005), root)
-    bar.scale = (1, 1, 1)
-    floor(0)
-    light((0, -2.5, 6.5), (0, 0, 0), 5, 260, (1, 1, 1), 3)
-    light((-5, 1.5, 3), (0, 0, 0.8), 1.2, 160, (1, 1, 1), 4)
-    light((5, 1.5, 3), (0, 0, 0.8), 1.2, 160, (1, 1, 1), 4)
+    screen = pivot((0, 0, 1.31))
+    frame(m, screen)
+    fabric = velvet((0.0016, 0.046, 0.029))
+    halves = [curtain(side, fabric) for side in (-1, 1)]
+    light((-6.5, -4.2, 4.5), (0, -1.5, 1.6), 1.2, 620, (1, 0.93, 0.82), 4)
+    light((6, -4, 3), (0.5, -1.5, 1.5), 1, 110, (0.86, 1, 0.95), 4)
+    light((0, -5, 6), (0, 0, 1.4), 2.5, 90, (1, 0.95, 0.88), 1)
 
     def step(t):
-        o = ease(t, 0.0, 0.72)
-        lid.rotation_euler = (math.radians(mix(90, -17, o)), 0, 0)
-        glow.default_value = ease(t, 0.10, 0.45)
-        root.rotation_euler = (0, 0, math.radians(mix(-24, 0, ease(t, 0, 0.9))))
-        e = ease(t, 0.1, 1)
-        look((0, -11.5, mix(5.6, 2.3, e)), (0, 0, mix(0.55, 0.95, e)), mix(60, 67, e), mix(0.085, 0.062, e))
+        o = ease(t, 0, 0.8)
+        for place in halves:
+            place(min(max((t - 0.02) / 0.80, 0), 1))
+        glow.default_value = mix(0.25, 1, ease(t, 0.12, 0.5))
+        look((0, -13, mix(1.55, 1.9, o)), (0, 0, 1.35), mix(58, 63, o), 0.082, (mix(88, 100, o), 0.08))
 
     return step
 
@@ -292,20 +336,11 @@ def ring(w, h, tubes, m, parent, loc):
     return o
 
 
-def casque():
-    """Un casque sort de l'écran d'une boutique en ligne."""
-    studio(0.38)
-    metal = mat((0.66, 0.67, 0.69), 0.3, 1.0)
-    steel = mat((0.82, 0.82, 0.84), 0.12, 1.0)
-    shell = mat((0.84, 0.10, 0.004), 0.36, 0.2, Coat_Weight=0.2, Coat_Roughness=0.25)
-    fabric = noise(mat((0.36, 0.045, 0.010), 0.95, Sheen_Weight=0.4), 90, 0.9, 1.0, bump=0.35)
-    glass = mat((0.002, 0.002, 0.003), 0.12, Specular_IOR_Level=0.12)
-    tab = pivot((0, 0, 1.32))
-    slab(3.42, 2.54, 0.07, 0.20, metal, 0.02, (0, 0.036, 0), tab)
-    slab(3.40, 2.52, 0.006, 0.19, glass, loc=(0, 0, 0), parent=tab)
-    m, _ = display("boutique.png")
-    panel(3.24, 3.24 * 1000 / 1366, 0.12, m, (0, -0.0045, 0), tab)
-
+def headset():
+    """Casque en cuir grenat et métal champagne."""
+    steel = mat(CHAMPAGNE, 0.16, 1.0)
+    shell = noise(mat((0.15, 0.006, 0.016), 0.42, Coat_Weight=0.25, Coat_Roughness=0.3), 160, 0.36, 0.48, bump=0.10)
+    fabric = noise(mat((0.075, 0.004, 0.010), 0.8, Sheen_Weight=0.3), 90, 0.7, 0.9, bump=0.3)
     phones = pivot()
     for side in (-1, 1):
         cup = pivot((side * 0.66, 0, 0), phones)
@@ -325,36 +360,48 @@ def casque():
     ribbon(arc, 0.30, 0.075, shell, phones)
     inner = [(0.93 * x, 0.86 + 0.925 * (z - 0.86), nx, nz) for x, z, nx, nz in arc[12:-12]]
     ribbon(inner, 0.25, 0.07, fabric, phones)
-    floor(0)
-    light((-4.5, -4, 6), (0, 0, 1), 2, 250, (1, 1, 1), 2)
-    light((5, -1, 3), (0, 0, 1), 0.8, 130, (1, 1, 1), 4)
-    light((0, 3, 6), (0, 0, 1), 4, 120, (1, 1, 1), 2)
+    return phones
+
+
+def casque():
+    """Un casque sort de l'écran d'une boutique en ligne."""
+    studio(0.05)
+    room(GRENAT, 430)
+    m, _ = display("boutique.png")
+    tab = pivot((0, 0, 1.31))
+    frame(m, tab)
+    phones = headset()
+    light((-4.5, -5, 6), (0, 0, 1), 1.4, 330, (1, 0.94, 0.86), 3)
+    light((5, -2, 3), (0.5, -1, 1), 0.7, 170, (1, 0.90, 0.84), 4)
+    light((0, -1, 6), (0.4, -1, 1), 3, 130, (1, 0.95, 0.9), 1)
 
     def step(t):
         o = ease(t, 0, 0.85)
         # Au départ le casque est à plat, comme une photo sur la page. Il prend
         # du volume en avançant, sans jamais passer derrière l'écran.
         relief = ease(t, 0, 0.5)
-        size = mix(0.745, mix(0.86, 1.0, o), relief)
+        size = mix(0.70, mix(0.86, 1.0, o), relief)
         phones.location = (
             mix(0, 0.80, o),
             mix(-0.06, mix(0.10, -1.5, o), relief) - 0.9 * relief * (1 - relief),
-            mix(1.17, mix(1.22, 0.80, o), relief),
+            mix(1.12, mix(1.22, 0.80, o), relief),
         )
         phones.scale = (size, size * mix(0.03, 1, relief), size)
         phones.rotation_euler = (math.radians(mix(0, -4, o)), 0, math.radians(mix(0, 38, ease(t, 0.1, 1))))
-        tab.rotation_euler = (math.radians(-4), 0, math.radians(mix(0, -9, o)))
-        look((0, -13, mix(1.9, 2.5, o)), (0, 0, 1.22), 66, 0.07)
+        tab.rotation_euler = (0, 0, math.radians(mix(0, -9, o)))
+        look((0, -13, mix(1.9, 2.4, o)), (0, 0, 1.3), 63, 0.082, (100, 0.08))
 
     return step
 
 
-def duo():
-    """Un téléphone pliant s'ouvre comme un livre. Cotes d'un iPhone Duo, 2 unités pour 10 cm."""
-    studio(0.0)
-    w, h, d = 1.646, 2.356, 0.104
-    titanium = mat((0.72, 0.70, 0.68), 0.24, 1.0)
-    back = mat((0.045, 0.055, 0.085), 0.30, 0.2, Coat_Weight=0.5, Coat_Roughness=0.15)
+PHONE = 1.646, 2.356, 0.104  # moitié d'un iPhone Duo : 2 unités pour 10 cm
+
+
+def phone():
+    """Téléphone pliant. Rend le pivot et la fonction qui l'ouvre, de 0 à 1."""
+    w, h, d = PHONE
+    titanium = mat(CHAMPAGNE, 0.20, 1.0)
+    back = mat((0.012, 0.022, 0.075), 0.30, 0.2, Coat_Weight=0.5, Coat_Roughness=0.15)
     glass = mat((0.002, 0.002, 0.003), 0.08)
     root = pivot()
     right, left = pivot(parent=root), pivot(parent=root)
@@ -386,56 +433,89 @@ def duo():
         verts += [(d * math.cos(math.pi * i / n), d * math.sin(math.pi * i / n), z) for i in range(n + 1)]
     faces = [(i, i + 1, i + n + 2, i + n + 1) for i in range(n)]
     faces += [tuple(reversed(range(n + 1))), tuple(range(n + 1, 2 * n + 2))]
-    mesh(verts, faces, mat((0.5, 0.5, 0.52), 0.38, 1.0)).parent = spine
+    mesh(verts, faces, mat(tuple(c * 0.7 for c in CHAMPAGNE), 0.34, 1.0)).parent = spine
 
     # contre-jours : ils dessinent les tranches sans se refléter dans les écrans
     edges = bpy.data.collections.new("tranches")
-    for o in list(sc.objects):
+    for o in [root, *root.children_recursive]:
         if o.type in ("MESH", "CURVE") and o.active_material not in (inside, outside, glass):
             edges.objects.link(o)
-    for o in (
-        light((-5, 2.2, 1.5), (0, 0, 0), 1.2, 420, (0.86, 0.92, 1), 6),
-        light((5, 2.2, 1.5), (0, 0, 0), 1.2, 420, (1, 0.95, 0.9), 6),
-        light((0, 1.5, 5), (0, 0, 0), 5, 200, (1, 1, 1), 1),
-        light((-3.5, -6, 2), (0, 0, 0), 2, 130, (1, 1, 1), 5),
-        light((3.5, -6, -1), (0, 0, 0), 1, 60, (1, 1, 1), 5),
-    ):
-        o.light_linking.receiver_collection = edges
 
-    def step(t):
-        o = ease(t, 0.16, 0.86)
+    def unfold(o):
         angle = mix(math.pi, 0, o)
         left.rotation_euler = (0, 0, angle)
         spine.rotation_euler = (0, 0, angle / 2)
         glow_in.default_value = ease(o, 0.12, 0.6)
         glow_out.default_value = 1 - ease(o, 0.35, 0.6)
+
+    return root, unfold, edges
+
+
+def rim(edges):
+    """Contre-jours réservés aux tranches du téléphone."""
+    for o in (
+        light((-5, 1.6, 1.5), (0, 0, 0), 1.2, 420, (1, 0.95, 0.88), 6),
+        light((5, 1.6, 1.5), (0, 0, 0), 1.2, 420, (1, 0.95, 0.88), 6),
+        light((0, 1.5, 5), (0, 0, 0), 5, 200, (1, 1, 1), 1),
+        light((-3.5, -6, 2), (0, 0, 0), 2, 130, (1, 0.96, 0.9), 5),
+        light((3.5, -6, -1), (0, 0, 0), 1, 60, (1, 0.96, 0.9), 5),
+    ):
+        o.light_linking.receiver_collection = edges
+
+
+def duo():
+    """Un téléphone pliant s'ouvre comme un livre."""
+    studio(0.0)
+    w, h, _ = PHONE
+    room(SAPHIR, 640, -h / 2 - 0.02)
+    root, unfold, edges = phone()
+    rim(edges)
+
+    def step(t):
+        o = ease(t, 0.16, 0.86)
+        unfold(o)
         root.location = (mix(-w / 2, 0, o), 0, 0)
         root.rotation_euler = (0, 0, math.radians(mix(mix(26, -20, ease(t, 0, 0.45)), 0, ease(t, 0.4, 1))))
         # à demi ouvert, le volet avance vers la caméra : on recule pour qu'il reste sous le titre
-        lens = mix(72, 71, t) * (1 - 0.13 * math.sin(math.pi * ease(t, 0.12, 0.9)))
-        look((0, -13, mix(0.5, 0.15, t)), (0, 0, 0), lens, 0.064)
+        back = 1 - 0.13 * math.sin(math.pi * ease(t, 0.12, 0.9))
+        look((0, -13, mix(0.6, 0.4, t)), (0, 0, 0), mix(66, 65, t) * back, 0.082, (103 * back, 0.08))
 
     return step
 
 
-step = {"ordinateur": ordinateur, "casque": casque, "duo": duo}[name]()
+def famille():
+    """Les trois objets réunis, pour une image fixe très large."""
+    studio(0.03)
+    room(EMERAUDE, 620)
+    m, _ = display("site.png")
+    frame(m, pivot((0, 0.6, 1.31)))
+    phones = headset()
+    phones.location, phones.scale = (-2.75, -0.7, 0.45), (0.86,) * 3
+    phones.rotation_euler = (0, 0, math.radians(-32))
+    root, unfold, edges = phone()
+    unfold(1)
+    root.location, root.scale = (2.85, -0.5, 0.80), (0.67,) * 3
+    root.rotation_euler = (0, 0, math.radians(-14))
+    rim(edges)
+    light((-5, -5, 5.5), (-1, 0, 1), 1.6, 420, (1, 0.94, 0.86), 3)
+    light((0, -2, 6), (0, -0.5, 1), 5, 160, (1, 0.95, 0.9), 1)
+    return lambda t: look((0, -13, 2.2), (0, 0, 1.45), 59.4, 0.04)
+
+
+step = {"rideau": rideau, "casque": casque, "duo": duo, "famille": famille}[name]()
 sc.render.engine = "CYCLES"
 cy = sc.cycles
 cy.device, cy.samples, cy.use_denoising, cy.denoiser = "CPU", SPP, True, "OPENIMAGEDENOISE"
-cy.use_adaptive_sampling, cy.adaptive_threshold = True, 0.03
-cy.max_bounces, cy.diffuse_bounces, cy.glossy_bounces, cy.transmission_bounces = 5, 1, 4, 0
+cy.use_adaptive_sampling, cy.adaptive_threshold = True, 0.1
+cy.adaptive_min_samples = 3
+cy.denoising_quality, cy.denoising_prefilter = "BALANCED", "FAST"
+cy.max_bounces, cy.diffuse_bounces, cy.glossy_bounces, cy.transmission_bounces = 2, 1, 2, 0
 cy.caustics_refractive = cy.caustics_reflective = False
 cy.sample_clamp_indirect, cy.blur_glossy = 4, 0.5
 sc.render.use_persistent_data = True
-# Fond transparent : export.py pose la couleur exacte de la page, pour une image sans bord visible.
-sc.render.film_transparent = True
-# Rien d'utile hors de cette zone : le reste de l'image reste transparent.
-sc.render.use_border = True
-sc.render.border_min_x, sc.render.border_max_x = 0.12, 0.88
-sc.render.border_min_y, sc.render.border_max_y = 0.0, 0.8
 sc.render.resolution_x, sc.render.resolution_y, sc.render.resolution_percentage = W, H, 100
 sc.view_settings.view_transform = "Standard"
-sc.render.image_settings.file_format, sc.render.image_settings.color_mode = "PNG", "RGBA"
+sc.render.image_settings.file_format, sc.render.image_settings.color_mode = "PNG", "RGB"
 os.makedirs(out, exist_ok=True)
 for t in times:
     f = os.path.abspath(f"{out}/{name}-{round(t * 1000):04d}.png")

@@ -11,6 +11,7 @@ import {
   pickVersion,
   sceneProgress,
   SCENES,
+  UPRIGHT,
   VERSIONS,
 } from "../../src/lib/film";
 
@@ -38,9 +39,9 @@ describe("avancement", () => {
 
 describe("chargement", () => {
   it("demande chaque image une fois, les extrémités d'abord", () => {
-    const order = loadOrder(145);
-    expect(order.slice(0, 2)).toEqual([0, 144]);
-    expect([...order].sort((a, b) => a - b)).toEqual(Array.from({ length: 145 }, (_, i) => i));
+    const order = loadOrder(121);
+    expect(order.slice(0, 2)).toEqual([0, 120]);
+    expect([...order].sort((a, b) => a - b)).toEqual(Array.from({ length: 121 }, (_, i) => i));
   });
 
   it("décode d'abord l'image demandée, puis surtout dans le sens du défilement", () => {
@@ -77,20 +78,29 @@ describe("netteté", () => {
   it("choisit la version selon les pixels réels de l'écran", () => {
     expect(pickVersion({ width: 1440, height: 900 }, 1, false)).toBe("moyen");
     expect(pickVersion({ width: 1440, height: 900 }, 2, false)).toBe("grand");
-    expect(pickVersion({ width: 2560, height: 1440 }, 1, false)).toBe("grand");
-    expect(pickVersion({ width: 390, height: 540 }, 3, true)).toBe("mobile");
+    expect(pickVersion({ width: 2560, height: 1300 }, 1, false)).toBe("grand");
+    expect(pickVersion({ width: 390, height: 844 }, 3, true)).toBe("mobile");
   });
 
   it("ne dessine jamais plus de pixels que l'image n'en contient", () => {
     const { grand } = VERSIONS;
-    expect(canvasSize({ width: 1920, height: 1080 }, 2, grand)).toEqual({
-      width: 2560,
+    expect(canvasSize({ width: 1920, height: 960 }, 2, grand)).toEqual({
+      width: 2880,
       height: 1440,
     });
     expect(canvasSize({ width: 1280, height: 720 }, 1, grand)).toEqual({
       width: 1280,
       height: 720,
     });
+  });
+});
+
+describe("cadrage vertical", () => {
+  it("couvre exactement les écrans plus hauts que larges", () => {
+    expect(UPRIGHT).toBe("(max-aspect-ratio: 1/1)");
+    const { mobile, moyen, grand } = VERSIONS;
+    expect(mobile.height).toBeGreaterThan(mobile.width);
+    expect(moyen.width / moyen.height).toBe(grand.width / grand.height);
   });
 });
 

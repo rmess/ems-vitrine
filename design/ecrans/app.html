@@ -3,7 +3,7 @@
 <link rel="stylesheet" href="base.css" />
 <style>
   body {
-    background: #0b0d0c;
+    background: #0a1020;
     color: #fff;
   }
   /* ?dehors : écran extérieur, 420 x 604. Sinon, écran intérieur, 846 x 604. */
@@ -48,21 +48,19 @@
     top: 58px;
   }
   h1 {
-    font-size: 42px;
-    font-weight: 700;
-    line-height: 1;
-    letter-spacing: -0.05em;
+    font: 400 46px/1 "Bodoni Moda Variable";
+    letter-spacing: -0.03em;
   }
   .titre p {
     margin-top: 9px;
-    color: #b9c2bc;
+    color: #bcc4d8;
     font-size: 17px;
     font-weight: 500;
   }
   .fiche {
     position: absolute;
     border-radius: 30px;
-    background: rgb(28 32 30 / 0.94);
+    background: rgb(20 28 52 / 0.94);
   }
   .bilan {
     left: 18px;
@@ -86,13 +84,11 @@
     padding: 28px;
   }
   .grand {
-    font-size: 78px;
-    font-weight: 700;
-    line-height: 0.95;
-    letter-spacing: -0.06em;
+    font: 400 88px/0.95 "Bodoni Moda Variable";
+    letter-spacing: -0.04em;
   }
   .grand small {
-    color: #c8f751;
+    color: #e6cda6;
     font-size: 30px;
     letter-spacing: -0.03em;
   }
@@ -108,7 +104,7 @@
   }
   .ligne em {
     display: block;
-    color: #9aa59e;
+    color: #98a3bd;
     font-size: 14px;
     font-style: normal;
     font-weight: 500;
@@ -117,8 +113,8 @@
   .go {
     padding: 19px;
     border-radius: 99px;
-    background: #c8f751;
-    color: #11150a;
+    background: #e6cda6;
+    color: #0b1226;
     font-size: 20px;
     font-weight: 650;
     text-align: center;
@@ -133,10 +129,10 @@
     flex: 1;
     height: var(--h);
     border-radius: 9px;
-    background: #37403a;
+    background: #33405f;
   }
   .barres i.fort {
-    background: #c8f751;
+    background: #e6cda6;
   }
 </style>
 <body>
@@ -191,9 +187,9 @@
       const slope = Math.hypot(relief(x + 1, y) - v, relief(x, y + 1) - v) + 0.002;
       const line = Math.abs(((v * 7) % 1) - Math.sign(v) * 0.5) / (slope * 7);
       const shade = 20 + v * 9;
-      const [r, g, b] = [shade * 0.8, shade * 1.35, shade * 1.1];
+      const [r, g, b] = [shade * 0.6, shade * 0.95, shade * 2.1];
       const k = line < 0.75 ? 26 : 0;
-      c.fillStyle = `rgb(${r + k} ${g + k * 1.2} ${b + k})`;
+      c.fillStyle = `rgb(${r + k * 0.8} ${g + k} ${b + k * 1.7})`;
       c.fillRect(x, y, step, step);
     }
   const blob = (cx, cy, r, wobble) => {
@@ -208,15 +204,15 @@
   const cx = 205;
   const cy = outside ? 285 : 335;
   blob(cx, cy, 82, 0.12);
-  c.fillStyle = "#1c6f8c";
+  c.fillStyle = "#2f4f94";
   c.fill();
   blob(cx, cy, 126, 0.16);
   c.lineJoin = "round";
   c.lineWidth = 15;
-  c.strokeStyle = "rgb(200 247 81 / 0.22)";
+  c.strokeStyle = "rgb(230 205 166 / 0.22)";
   c.stroke();
   c.lineWidth = 6;
-  c.strokeStyle = "#c8f751";
+  c.strokeStyle = "#e6cda6";
   c.stroke();
   c.beginPath();
   c.arc(cx + 126 * 1.21 * 0.85, cy, 12, 0, 7);

@@ -14,8 +14,8 @@ const offers = await listOffers();
   <section class="wrap offers" aria-label="Toutes les offres">
     {offers.length > 0 ? (
       <div class="grid">
-        {offers.map((offer) => (
-          <OfferCard offer={offer} />
+        {offers.map((offer, index) => (
+          <OfferCard offer={offer} wide={index === 0} />
         ))}
       </div>
     ) : (

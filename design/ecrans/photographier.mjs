@@ -3,7 +3,7 @@ import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 
 const SCREENS = [
-  ["site.html", "site.png", 1440, 930, 2],
+  ["site.html", "site.png", 1366, 1000, 2],
   ["boutique.html", "boutique.png", 1366, 1000, 2],
   ["app.html", "app-dedans.png", 846, 604, 3],
   ["app.html?dehors", "app-dehors.png", 420, 604, 3],

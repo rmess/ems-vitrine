@@ -6,62 +6,51 @@ import Still from "./Still.astro";
 
 interface Props {
   offer: Offer;
+  /** Carte pleine largeur ; les autres sont verticales. */
+  wide?: boolean;
 }
 
-const { offer } = Astro.props;
+const { offer, wide = false } = Astro.props;
 ---
 
-<article class:list={["card", SCENES[offer.motif].tone]}>
-  <h2>{offer.title}</h2>
-  <p class="lead">{offer.hook}</p>
-  <OfferLinks slug={offer.slug} title={offer.title} />
-  <div class="art">
-    <Still motif={offer.motif} sizes="(max-width: 50rem) 170vw, 76vw" eager />
+<article class:list={["card", "sombre", SCENES[offer.motif].tone, { wide }]}>
+  <Still motif={offer.motif} upright={!wide} eager />
+  <div class="text">
+    <h2>{offer.title}</h2>
+    <p class="lead">{offer.hook}</p>
+    <OfferLinks slug={offer.slug} title={offer.title} />
   </div>
 </article>
 
 <style>
   .card {
     position: relative;
-    display: grid;
-    align-content: start;
-    justify-items: center;
-    gap: 0.6rem;
     overflow: hidden;
-    padding-top: clamp(2.5rem, 5vw, 4rem);
-    border-radius: var(--radius);
+    aspect-ratio: 4 / 5;
     text-align: center;
   }
-  .blanc::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border: 1px solid var(--line);
-    border-radius: inherit;
-    pointer-events: none;
+  .card :global(img) {
+    object-position: 50% 42%;
+  }
+  .text {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    gap: 0.6rem;
+    padding: clamp(1.75rem, 3vw, 3.5rem) 1.5rem 0;
   }
   .lead {
-    padding-inline: 1.5rem;
+    color: var(--ink);
   }
-  .art {
-    overflow: hidden;
-    width: 100%;
-    aspect-ratio: 16 / 9;
-  }
-  /* L'objet occupe le milieu bas de l'image : on se rapproche. */
-  .art :global(img) {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    scale: 1.28;
-    transform-origin: 50% 82%;
-  }
-  @media (max-width: 50rem) {
-    .art {
-      aspect-ratio: 1;
+  @media (min-aspect-ratio: 1/1) {
+    .wide {
+      aspect-ratio: 3 / 2;
     }
-    .art :global(img) {
-      scale: 1.12;
+  }
+  @media (max-aspect-ratio: 1/1) {
+    .card {
+      height: clamp(34rem, 120vw, 60rem);
+      aspect-ratio: auto;
     }
   }
 </style>

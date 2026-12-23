@@ -1,29 +1,35 @@
 ---
 import casque from "../assets/casque.webp";
+import casqueTall from "../assets/casque-haut.webp";
 import casqueSmall from "../assets/casque-petit.webp";
 import duo from "../assets/duo.webp";
+import duoTall from "../assets/duo-haut.webp";
 import duoSmall from "../assets/duo-petit.webp";
-import ordinateur from "../assets/ordinateur.webp";
-import ordinateurSmall from "../assets/ordinateur-petit.webp";
+import rideau from "../assets/rideau.webp";
+import rideauTall from "../assets/rideau-haut.webp";
+import rideauSmall from "../assets/rideau-petit.webp";
 import type { Motif } from "../lib/catalogue";
-import { framePath, SCENES, VERSIONS } from "../lib/film";
+import { framePath, SCENES, UPRIGHT, VERSIONS } from "../lib/film";
 
 interface Props {
   motif: Motif;
-  sizes: string;
   eager?: boolean;
   /** Montre la première image de la séquence, sauf si les animations sont réduites. */
   opening?: boolean;
+  /** Garde le cadrage vertical sur tous les écrans. */
+  upright?: boolean;
 }
 
-const { motif, sizes, eager = false, opening = false } = Astro.props;
+const { motif, eager = false, opening = false, upright = false } = Astro.props;
 const IMAGES = {
-  vitrine: [ordinateurSmall, ordinateur],
-  ecommerce: [casqueSmall, casque],
-  mobile: [duoSmall, duo],
+  vitrine: [rideauSmall, rideau, rideauTall],
+  ecommerce: [casqueSmall, casque, casqueTall],
+  mobile: [duoSmall, duo, duoTall],
 } as const satisfies Record<Motif, readonly unknown[]>;
-const [small, large] = IMAGES[motif];
+const [small, large, tall] = IMAGES[motif];
 const scene = SCENES[motif].name;
+// L'image est deux fois plus large que haute et remplit au plus un écran.
+const sizes = "max(100vw, 200vh)";
 const final = `${small.src} ${small.width}w, ${large.src} ${large.width}w`;
 const first = (["moyen", "grand"] as const)
   .map((version) => `${framePath(scene, version, 0)} ${VERSIONS[version].width}w`)
@@ -32,17 +38,35 @@ const first = (["moyen", "grand"] as const)
 
 {/* Décorative : le nom et l'accroche de l'offre sont toujours écrits à côté. */}
 <picture>
-  {opening && <source media="(prefers-reduced-motion: reduce)" srcset={final} sizes={sizes} />}
-  {opening && <source media="(max-width: 50rem)" srcset={framePath(scene, "mobile", 0)} />}
+  {opening && (
+    <>
+      <source media={`(prefers-reduced-motion: reduce) and ${UPRIGHT}`} srcset={tall.src} />
+      <source media="(prefers-reduced-motion: reduce)" srcset={final} sizes={sizes} />
+      <source media={UPRIGHT} srcset={framePath(scene, "mobile", 0)} />
+    </>
+  )}
+  {!opening && <source media={upright ? "all" : UPRIGHT} srcset={tall.src} />}
   <img
     src={small.src}
     srcset={opening ? first : final}
     sizes={sizes}
-    width={large.width}
-    height={large.height}
     alt=""
     loading={eager ? "eager" : "lazy"}
     fetchpriority={eager ? "high" : "auto"}
     decoding={eager ? "sync" : "async"}
   />
 </picture>
+
+<style>
+  picture {
+    display: contents;
+  }
+  img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    object-fit: cover;
+  }
+</style>

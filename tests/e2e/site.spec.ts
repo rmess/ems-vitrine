@@ -50,10 +50,10 @@ test("aucun prix ni panier sur le site", async ({ page }) => {
   expect((await page.goto("/panier"))?.status()).toBe(404);
 });
 
-test("l'en-tête devient sombre sur la scène noire, puis redevient clair", async ({ page }) => {
+test("l'en-tête est sombre sur les scènes, clair sur les pages de texte", async ({ page }) => {
   await page.goto("/");
   const header = page.locator("body > header");
-  await expect(header).not.toHaveClass(/dark/);
+  await expect(header).toHaveClass(/dark/);
   await page.locator('[data-scene="duo"]').evaluate((node) => {
     node.scrollIntoView({ block: "start", behavior: "instant" });
   });
@@ -123,6 +123,28 @@ test("sur un très grand écran, la page grandit au lieu de se tasser au centre"
   await page.setViewportSize({ width: 2560, height: 1440 });
   expect(await share()).toBeCloseTo(usual, 1);
   await expect(page.locator("html")).toHaveCSS("font-size", /^22/);
+});
+
+test("le texte d'une offre ne recouvre jamais l'objet filmé", async ({ page }) => {
+  await page.goto("/");
+  for (const [width, height, top] of [
+    [1280, 640, 0.34],
+    [1440, 900, 0.34],
+    [1920, 960, 0.34],
+    [3440, 1440, 0.34],
+    [820, 1180, 0.36],
+    [390, 844, 0.39],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    for (const scene of await page.locator("[data-scene]").all()) {
+      await scene.evaluate((node) => node.scrollIntoView({ block: "end", behavior: "instant" }));
+      await expect(scene.locator("[data-offer]")).toHaveCSS("opacity", "1");
+      const bottom = await scene
+        .locator("[data-offer] .actions")
+        .evaluate((node) => node.getBoundingClientRect().bottom / innerHeight);
+      expect(bottom, `${String(width)} x ${String(height)}`).toBeLessThanOrEqual(top);
+    }
+  }
 });
 
 test("« réduire les animations » : images fixes, textes visibles, aucune séquence", async ({

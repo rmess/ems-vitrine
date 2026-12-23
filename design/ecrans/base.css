@@ -1,4 +1,5 @@
-@import "../../node_modules/@fontsource-variable/inter/opsz.css";
+@import "../../node_modules/@fontsource-variable/instrument-sans/index.css";
+@import "../../node_modules/@fontsource-variable/bodoni-moda/opsz.css";
 
 * {
   box-sizing: border-box;
@@ -7,6 +8,12 @@
 body {
   position: relative;
   overflow: hidden;
-  font: 400 16px/1.4 "Inter Variable";
+  font: 400 16px/1.4 "Instrument Sans Variable";
   letter-spacing: -0.015em;
+}
+/* Pleins et déliés moins contrastés : les traits fins restent lisibles une fois l'écran réduit. */
+h1,
+b,
+.grand {
+  font-variation-settings: "opsz" 13 !important;
 }

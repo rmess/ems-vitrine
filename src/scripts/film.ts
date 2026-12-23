@@ -1,7 +1,7 @@
-import { canvasSize, follow, pickVersion, sceneProgress, VERSIONS } from "../lib/film";
+import { canvasSize, follow, pickVersion, sceneProgress, UPRIGHT, VERSIONS } from "../lib/film";
 import type { FilmMessage } from "./film-worker";
 
-const NARROW = matchMedia("(max-width: 50rem)");
+const TALL = matchMedia(UPRIGHT);
 const CALM = matchMedia("(prefers-reduced-motion: reduce)");
 
 /** Une séquence d'images que le défilement fait avancer. Le dessin a lieu dans un worker. */
@@ -47,7 +47,7 @@ function startScene(section: HTMLElement): void {
     // Navigateur trop ancien : l'image fixe reste affichée, les textes suivent quand même.
     if (worker || !("transferControlToOffscreen" in canvas)) return;
     const area = { width: canvas.clientWidth, height: canvas.clientHeight };
-    const version = pickVersion(area, devicePixelRatio, NARROW.matches);
+    const version = pickVersion(area, devicePixelRatio, TALL.matches);
     count = VERSIONS[version].count;
     worker = new Worker(new URL("./film-worker.ts", import.meta.url), { type: "module" });
     worker.addEventListener("message", () => {

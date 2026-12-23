@@ -1,25 +1,29 @@
-@import "@fontsource-variable/inter/opsz.css";
+@import "@fontsource-variable/bodoni-moda/opsz.css";
+@import "@fontsource-variable/instrument-sans/wght.css";
 
 :root {
   font-size: max(100%, 50% + 0.5556vw);
-  /* Les fonds des scènes : les images de public/film sont calculées sur ces couleurs exactes. */
-  --white: #fff;
-  --grey: #f5f5f7;
-  --black: #000;
+  --display: "Bodoni Moda Variable", "Bodoni 72", Didot, serif;
+  /* Une couleur de pierre par offre, la même que la pièce filmée dans public/film. */
+  --emeraude: #06291e;
+  --grenat: #30040c;
+  --saphir: #070d2a;
+  --perle: #eceae8;
 
-  --ink: #1d1d1f;
-  --muted: #6e6e73;
-  --action: #0071e3;
-  --link: #0066cc;
-  --line: #d2d2d7;
-  --danger: #c5000f;
+  --ink: #12211c;
+  --muted: #55605b;
+  --action: #0a3a2b;
+  --action-hover: #12543f;
+  --on-action: #f4f2ef;
+  --link: #0a3a2b;
+  --line: #c4c6c2;
+  --danger: #a3122a;
 
   /* Au-delà de 1440 px, la page garde ses proportions au lieu de se tasser au centre. */
   --page: clamp(68rem, 76vw, 120rem);
-  --header: 3.25rem;
+  --header: 3.75rem;
   --gutter: clamp(1.25rem, 4vw, 3rem);
-  --section: clamp(4.5rem, 9vw, 8rem);
-  --radius: 1.75rem;
+  --section: clamp(5rem, 10vw, 9rem);
   color-scheme: light;
 }
 
@@ -31,13 +35,12 @@
 
 body {
   margin: 0;
-  background: var(--white);
+  background: var(--perle);
   color: var(--ink);
   font:
-    400 1.0625rem/1.5 "Inter Variable",
+    400 1.0625rem/1.55 "Instrument Sans Variable",
     system-ui,
     sans-serif;
-  letter-spacing: -0.014em;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -45,21 +48,25 @@ h1,
 h2,
 h3 {
   margin: 0;
-  font-weight: 600;
-  line-height: 1.07;
-  letter-spacing: -0.035em;
+  font-family: var(--display);
+  font-weight: 400;
+  /* Déliés un peu plus épais que le dessin prévu pour ces tailles : ils tiennent sur une photo. */
+  font-variation-settings: "opsz" 18;
+  line-height: 1.04;
+  letter-spacing: -0.02em;
   text-wrap: balance;
 }
 h1 {
-  font-size: clamp(2.75rem, 6vw, 5rem);
+  font-size: clamp(2.9rem, 6.4vw, 5.75rem);
 }
 h2 {
-  font-size: clamp(2.1rem, 4.4vw, 3.5rem);
+  font-size: clamp(2.3rem, 4.8vw, 4rem);
 }
 h3 {
-  font-size: 1.5rem;
-  line-height: 1.17;
-  letter-spacing: -0.025em;
+  font-size: 1.75rem;
+  font-variation-settings: "opsz" 9;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
 }
 p {
   margin: 0;
@@ -75,24 +82,30 @@ a {
   text-underline-offset: 0.2em;
 }
 :focus-visible {
-  outline: 3px solid var(--action);
+  outline: 2px solid var(--link);
   outline-offset: 3px;
 }
 [hidden] {
   display: none !important;
 }
 
-.blanc {
-  background: var(--white);
+.emeraude {
+  background: var(--emeraude);
 }
-.gris {
-  background: var(--grey);
+.grenat {
+  background: var(--grenat);
 }
-.noir {
-  --ink: #f5f5f7;
-  --muted: #a1a1a6;
-  --link: #2997ff;
-  background: var(--black);
+.saphir {
+  background: var(--saphir);
+}
+.sombre {
+  --ink: #f4f1ec;
+  --muted: #c9cbc6;
+  --action: #f1ede6;
+  --action-hover: #fff;
+  --on-action: #14100f;
+  --link: #ecd3b0;
+  --line: rgb(244 241 236 / 0.22);
   color: var(--ink);
 }
 
@@ -117,7 +130,7 @@ a {
   color: var(--muted);
   font-size: clamp(1.15rem, 1.6vw, 1.4rem);
   line-height: 1.38;
-  letter-spacing: -0.018em;
+  text-wrap: balance;
 }
 .actions {
   display: flex;
@@ -130,22 +143,21 @@ a {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 2.75rem;
-  padding: 0.6rem 1.35rem;
+  min-height: 3rem;
+  padding: 0.7rem 1.75rem;
   border: 0;
-  border-radius: 99px;
   background: var(--action);
-  color: #fff;
+  color: var(--on-action);
   font: inherit;
   text-decoration: none;
   cursor: pointer;
   transition: background-color 0.2s;
 }
 .button:hover {
-  background: #0062c4;
+  background: var(--action-hover);
 }
 .button:disabled {
-  background: #6e6e73;
+  background: var(--muted);
   cursor: progress;
 }
 .more {
@@ -160,7 +172,7 @@ a {
   height: 0.42em;
   margin-left: 0.4em;
   border: solid currentcolor;
-  border-width: 0.1em 0.1em 0 0;
+  border-width: 1px 1px 0 0;
   rotate: 45deg;
   translate: 0 -0.08em;
   transition: translate 0.2s;
@@ -177,7 +189,7 @@ a {
 }
 .prose h2 {
   margin-top: 2.5rem;
-  font-size: 1.5rem;
+  font-size: 1.9rem;
 }
 .prose ul {
   padding-left: 1.2rem;
@@ -203,9 +215,9 @@ a {
   width: 100%;
   min-height: 3.25rem;
   padding: 0.8rem 1rem;
-  border: 1px solid #86868b;
-  border-radius: 0.75rem;
-  background: var(--white);
+  border: 1px solid #7d8682;
+  border-radius: 0;
+  background: #f7f6f5;
   color: inherit;
   font: inherit;
 }
