@@ -1,0 +1,169 @@
+---
+import { getSiteSettings } from "emdash";
+import { Image } from "emdash/ui";
+import OfferCard from "../components/OfferCard.astro";
+import Poster from "../components/Poster.astro";
+import Base from "../layouts/Base.astro";
+import { listActivities, listOffers } from "../lib/catalogue";
+
+const [settings, activities, offers] = await Promise.all([
+  getSiteSettings(),
+  listActivities(),
+  listOffers(),
+]);
+const featured = offers.filter((offer) => offer.featured);
+---
+
+<Base>
+  <div class="wrap page-head">
+    <h1>{settings.tagline}</h1>
+  </div>
+
+  <section class="wrap" aria-label="Activités">
+    <ul class="wall">
+      {activities.map(({ data }) => (
+        <li>
+          <a href={`/activites/${data.slug}`}>
+            <span class="art">
+              {data.photo ? <Image image={data.photo} alt="" /> : <Poster motif={data.motif} />}
+            </span>
+            <span class="name">{data.title}</span>
+            <span class="hook">{data.accroche}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  {featured.length > 0 && (
+    <section class="wrap section" aria-labelledby="une">
+      <div class="section-head">
+        <h2 id="une">À réserver en ce moment</h2>
+        <a href="/boutique">Voir toute la boutique</a>
+      </div>
+      <div class="offer-grid featured">
+        {featured.map((offer) => (
+          <OfferCard offer={offer} />
+        ))}
+      </div>
+    </section>
+  )}
+
+  <section class="how" aria-labelledby="comment">
+    <div class="wrap section">
+      <h2 id="comment">Comment ça se passe</h2>
+      <ol>
+        <li>
+          <h3>Vous choisissez</h3>
+          <p>Ajoutez une ou plusieurs offres au panier, toutes activités confondues.</p>
+        </li>
+        <li>
+          <h3>Vous envoyez la demande</h3>
+          <p>Laissez vos coordonnées. Aucun paiement n'est demandé en ligne.</p>
+        </li>
+        <li>
+          <h3>On fixe la date</h3>
+          <p>Je vous recontacte pour convenir du créneau et du règlement.</p>
+        </li>
+      </ol>
+      <p class="ask">
+        Une question avant de réserver ? <a href="/contact">Écrivez-moi</a>.
+      </p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  h1 {
+    max-width: 17ch;
+  }
+  .wall {
+    display: flex;
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .wall li {
+    flex: 1 1 0;
+    min-width: 0;
+    transition: flex-grow 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .wall a {
+    display: grid;
+    gap: 0.3rem;
+    text-decoration: none;
+  }
+  .wall .art {
+    height: clamp(18rem, 42vw, 30rem);
+    margin-bottom: 0.6rem;
+    overflow: hidden;
+    border-radius: 6px;
+  }
+  .wall .art :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .wall .name {
+    font: 700 1.15rem/1.15 var(--display);
+  }
+  .wall .hook {
+    color: var(--muted);
+    font-size: 0.98rem;
+    line-height: 1.4;
+  }
+  .wall a:hover .name {
+    text-decoration: underline;
+  }
+  @media (hover: hover) and (min-width: 60.01rem) {
+    .wall li:hover,
+    .wall li:focus-within {
+      flex-grow: 1.9;
+    }
+  }
+  @media (max-width: 60rem) {
+    .wall {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.75rem 1rem;
+    }
+    .wall .art {
+      height: auto;
+      aspect-ratio: 1;
+    }
+  }
+  @media (max-width: 40rem) {
+    .wall {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  @media (min-width: 60.01rem) {
+    .featured {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+  .how {
+    background: var(--mist);
+  }
+  ol {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    gap: 2rem;
+    margin: 2.5rem 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: step;
+  }
+  ol li {
+    display: grid;
+    gap: 0.5rem;
+    align-content: start;
+    counter-increment: step;
+  }
+  ol li::before {
+    content: counter(step);
+    color: var(--cobalt);
+    font: 800 3rem/1 var(--display);
+  }
+</style>

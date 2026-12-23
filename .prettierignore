@@ -1,0 +1,9 @@
+dist/
+dist-e2e/
+.astro/
+.emdash/
+package-lock.json
+emdash-env.d.ts
+playwright-report/
+test-results/
+uploads/
