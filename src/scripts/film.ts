@@ -32,12 +32,11 @@ function startScene(section: HTMLElement): void {
     if (visible && request === 0) request = requestAnimationFrame(draw);
   };
 
-  const paint = (index: number, opacity: number) => {
+  const paint = (index: number) => {
     const image = frames[index];
     if (!image) return;
     const place = canvas.width < canvas.height * 1.1 ? 0.5 : subject;
     const { x, y, width, height } = coverCrop(image, canvas, subject, place);
-    context.globalAlpha = opacity;
     context.drawImage(image, x, y, width, height);
   };
 
@@ -56,12 +55,10 @@ function startScene(section: HTMLElement): void {
       canvas!.width = wide;
       canvas!.height = high;
     }
-    const wanted = current * (FRAME_COUNT - 1);
-    const base = nearestLoaded(Math.floor(wanted), (i) => frames[i] !== undefined, FRAME_COUNT);
-    if (base !== null) {
-      paint(base, 1);
-      // Fondu entre deux images voisines : le mouvement reste continu à faible vitesse.
-      if (base === Math.floor(wanted) && frames[base + 1]) paint(base + 1, wanted - base);
+    const wanted = Math.round(current * (FRAME_COUNT - 1));
+    const index = nearestLoaded(wanted, (i) => frames[i] !== undefined, FRAME_COUNT);
+    if (index !== null) {
+      paint(index);
       section.dataset["ready"] = "";
     }
     if (current !== target) schedule();
