@@ -1,6 +1,9 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
+/** Bruit du rendu logiciel de Chromium sans écran : le site ne lit jamais les pixels du canvas. */
+const DRIVER_NOISE = /GL Driver Message .*GPU stall due to ReadPixels/;
+
 const PAGES = [
   "/",
   "/boutique",
@@ -16,6 +19,7 @@ for (const path of PAGES) {
     const problems: string[] = [];
     page.on("pageerror", (error) => problems.push(error.message));
     page.on("console", (message) => {
+      if (DRIVER_NOISE.test(message.text())) return;
       if (["error", "warning"].includes(message.type())) problems.push(message.text());
     });
 
@@ -61,6 +65,25 @@ test("sans WebGL, des dessins fixes remplacent l'animation", async ({ page }) =>
   await expect(page.locator(".still svg").first()).toBeVisible();
 });
 
+test("« réduire les animations » arrête le mouvement continu", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.addInitScript(() => {
+    const original = window.requestAnimationFrame.bind(window);
+    window.requestAnimationFrame = (callback) => {
+      document.documentElement.dataset["frames"] = String(
+        Number(document.documentElement.dataset["frames"] ?? 0) + 1,
+      );
+      return original(callback);
+    };
+  });
+  await page.goto("/");
+  await expect(page.locator("[data-stage][data-live]")).toBeVisible();
+  await page.waitForTimeout(800);
+  const frames = await page.evaluate(() => Number(document.documentElement.dataset["frames"] ?? 0));
+  expect(frames).toBeGreaterThan(0);
+  expect(frames).toBeLessThan(5);
+});
+
 test("commander, des offres à la confirmation", async ({ page }) => {
   await page.goto("/boutique/site-ecommerce");
   const add = page.getByRole("button", { name: /Ajouter/ });
@@ -68,9 +91,9 @@ test("commander, des offres à la confirmation", async ({ page }) => {
   await add.click();
   await page.getByRole("link", { name: "Voir le panier" }).click();
 
-  await expect(page.locator("[data-total]")).toHaveText(/^5\s800 €$/);
+  await expect(page.locator("[data-total]")).toHaveText(/^5\s800\s€$/);
   await page.getByRole("button", { name: /^Retirer un/ }).click();
-  await expect(page.locator("[data-total]")).toHaveText(/^2\s900 €$/);
+  await expect(page.locator("[data-total]")).toHaveText(/^2\s900\s€$/);
 
   await page.getByRole("button", { name: "Envoyer la demande" }).click();
   await expect(page.getByText("Indiquez votre nom")).toBeVisible();
