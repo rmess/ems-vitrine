@@ -2,14 +2,12 @@
 <meta charset="utf-8" />
 <link rel="stylesheet" href="base.css" />
 <style>
-  body {
-    background: #0a1020;
-    color: #fff;
-  }
   /* ?dehors : écran extérieur, 420 x 604. Sinon, écran intérieur, 846 x 604. */
   body {
     width: 846px;
     height: 604px;
+    background: #f3f3f0;
+    color: #0b0b0d;
   }
   body.dehors {
     width: 420px;
@@ -20,27 +18,12 @@
     width: 100%;
     height: 100%;
   }
-  .etat {
+  .heure {
     position: absolute;
-    inset: 17px 30px auto;
-    display: flex;
-    justify-content: space-between;
+    top: 18px;
+    left: 32px;
     font-size: 15px;
-    font-weight: 600;
-  }
-  .trou {
-    display: none;
-    position: absolute;
-    top: 16px;
-    left: 50%;
-    width: 22px;
-    height: 22px;
-    translate: -50%;
-    border-radius: 50%;
-    background: #000;
-  }
-  .dehors .trou {
-    display: block;
+    font-weight: 700;
   }
   .titre {
     position: absolute;
@@ -48,63 +31,61 @@
     top: 58px;
   }
   h1 {
-    font: 400 46px/1 "Bodoni Moda Variable";
-    letter-spacing: -0.03em;
+    font-size: 50px;
+    line-height: 0.95;
+    letter-spacing: -0.045em;
   }
   .titre p {
-    margin-top: 9px;
-    color: #bcc4d8;
-    font-size: 17px;
-    font-weight: 500;
-  }
-  .fiche {
-    position: absolute;
-    border-radius: 30px;
-    background: rgb(20 28 52 / 0.94);
+    margin-top: 7px;
+    font-size: 18px;
+    font-weight: 600;
   }
   .bilan {
-    left: 18px;
-    right: 18px;
-    bottom: 18px;
-    padding: 22px 24px;
+    position: absolute;
+    inset: auto 16px 16px;
+    padding: 20px 24px;
+    border-radius: 26px;
+    background: #0b0b0d;
+    color: #fff;
   }
-  .dedans .bilan {
-    display: none;
-  }
+  .dedans .bilan,
   .detail {
     display: none;
   }
   .dedans .detail {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    bottom: 16px;
     display: grid;
     align-content: space-between;
-    top: 18px;
-    right: 18px;
-    bottom: 18px;
-    width: 388px;
+    width: 390px;
     padding: 28px;
+    border-radius: 30px;
+    background: #0b0b0d;
+    color: #fff;
   }
   .grand {
-    font: 400 88px/0.95 "Bodoni Moda Variable";
-    letter-spacing: -0.04em;
+    font-size: 128px;
+    font-stretch: 118%;
+    font-weight: 700;
+    line-height: 0.8;
+    letter-spacing: -0.07em;
   }
   .grand small {
-    color: #e6cda6;
-    font-size: 30px;
+    font-size: 34px;
     letter-spacing: -0.03em;
   }
   .ligne {
     display: flex;
     justify-content: space-between;
-    align-items: center;
-  }
-  .ligne div {
-    font-size: 25px;
-    font-weight: 650;
+    font-size: 24px;
+    font-weight: 700;
     letter-spacing: -0.03em;
   }
   .ligne em {
     display: block;
-    color: #98a3bd;
+    color: #a9acb6;
     font-size: 14px;
     font-style: normal;
     font-weight: 500;
@@ -112,46 +93,44 @@
   }
   .go {
     padding: 19px;
-    border-radius: 99px;
-    background: #e6cda6;
-    color: #0b1226;
-    font-size: 20px;
-    font-weight: 650;
+    border-radius: 16px;
+    background: #2430ff;
+    font-size: 21px;
+    font-weight: 700;
     text-align: center;
   }
   .barres {
     display: flex;
     align-items: end;
-    gap: 8px;
-    height: 112px;
+    gap: 5px;
+    height: 118px;
   }
   .barres i {
     flex: 1;
     height: var(--h);
-    border-radius: 9px;
-    background: #33405f;
+    border-radius: 4px;
+    background: #44485a;
   }
   .barres i.fort {
-    background: #e6cda6;
+    background: #fff;
   }
 </style>
 <body>
   <canvas></canvas>
-  <div class="etat"><span>9:41</span></div>
-  <div class="trou"></div>
+  <div class="heure">9:41</div>
   <div class="titre">
     <h1>Sentier</h1>
     <p>Boucle du lac</p>
   </div>
-  <div class="fiche bilan">
+  <div class="bilan">
     <div class="ligne">
       <div><em>Distance</em>8,4 km</div>
       <div><em>Dénivelé</em>310 m</div>
       <div><em>Durée</em>2 h 10</div>
     </div>
   </div>
-  <div class="fiche detail">
-    <p class="grand">8,4 <small>km</small></p>
+  <div class="detail">
+    <p class="grand">8,4<small> km</small></p>
     <div class="barres"></div>
     <div class="ligne">
       <div><em>Dénivelé</em>310 m</div>
@@ -164,7 +143,7 @@
 <script>
   const outside = location.search === "?dehors";
   document.body.className = outside ? "dehors" : "dedans";
-  const bars = [28, 40, 58, 46, 72, 96, 88, 64, 50, 34, 42, 24];
+  const bars = [22, 28, 34, 46, 40, 58, 70, 84, 98, 90, 72, 62, 48, 52, 38, 26];
   document.querySelector(".barres").innerHTML = bars
     .map((h) => `<i class="${h > 60 ? "fort" : ""}" style="--h:${h}%"></i>`)
     .join("");
@@ -180,17 +159,15 @@
     Math.sin(x / 71 + 0.6) * Math.cos(y / 83) +
     0.6 * Math.sin((x + y) / 97 + 1) +
     0.35 * Math.cos((x - 1.4 * y) / 49);
-  const step = 0.5;
+  const step = 1 / 3;
+  c.fillStyle = "#c3c5cc";
   for (let y = 0; y < h; y += step)
     for (let x = 0; x < w; x += step) {
       const v = relief(x, y);
       const slope = Math.hypot(relief(x + 1, y) - v, relief(x, y + 1) - v) + 0.002;
-      const line = Math.abs(((v * 7) % 1) - Math.sign(v) * 0.5) / (slope * 7);
-      const shade = 20 + v * 9;
-      const [r, g, b] = [shade * 0.6, shade * 0.95, shade * 2.1];
-      const k = line < 0.75 ? 26 : 0;
-      c.fillStyle = `rgb(${r + k * 0.8} ${g + k} ${b + k * 1.7})`;
-      c.fillRect(x, y, step, step);
+      if (Math.abs(((v * 7) % 1) - Math.sign(v) * 0.5) / (slope * 7) < 0.6) {
+        c.fillRect(x, y, step, step);
+      }
     }
   const blob = (cx, cy, r, wobble) => {
     c.beginPath();
@@ -202,20 +179,17 @@
     c.closePath();
   };
   const cx = 205;
-  const cy = outside ? 285 : 335;
+  const cy = outside ? 300 : 345;
   blob(cx, cy, 82, 0.12);
-  c.fillStyle = "#2f4f94";
+  c.fillStyle = "#c9d3ff";
   c.fill();
   blob(cx, cy, 126, 0.16);
   c.lineJoin = "round";
-  c.lineWidth = 15;
-  c.strokeStyle = "rgb(230 205 166 / 0.22)";
-  c.stroke();
-  c.lineWidth = 6;
-  c.strokeStyle = "#e6cda6";
+  c.lineWidth = 9;
+  c.strokeStyle = "#2430ff";
   c.stroke();
   c.beginPath();
-  c.arc(cx + 126 * 1.21 * 0.85, cy, 12, 0, 7);
-  c.fillStyle = "#fff";
+  c.arc(cx + 126 * 1.21 * 0.85, cy, 14, 0, 7);
+  c.fillStyle = "#0b0b0d";
   c.fill();
 </script>

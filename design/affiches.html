@@ -1,0 +1,30 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Images fixes</title>
+<style>
+  body {
+    margin: 0;
+  }
+  canvas {
+    display: block;
+    width: 100vw;
+    height: 100vh;
+  }
+</style>
+<canvas></canvas>
+<script type="module">
+  import { createStage } from "/src/scripts/scene/stage.ts";
+
+  const canvas = document.querySelector("canvas");
+  const stage = await createStage(canvas);
+  window.show = (time, real) => {
+    stage.resize(innerWidth, innerHeight, devicePixelRatio);
+    stage.draw({
+      time,
+      clock: 0,
+      sweep: { from: 0, to: real ? 1 : 0 },
+      lens: { x: 0, y: 0, radius: 0 },
+      look: { x: 0, y: 0 },
+    });
+  };
+</script>

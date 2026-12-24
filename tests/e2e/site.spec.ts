@@ -1,5 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
+import sharp from "sharp";
 
 const PAGES = [
   "/",
@@ -15,6 +17,8 @@ for (const path of PAGES) {
     const problems: string[] = [];
     page.on("pageerror", (error) => problems.push(error.message));
     page.on("console", (message) => {
+      // Le rendu sans carte graphique des tests signale ses propres lenteurs.
+      if (message.text().includes("GL Driver Message")) return;
       if (["error", "warning"].includes(message.type())) problems.push(message.text());
     });
 
@@ -48,20 +52,6 @@ test("aucun prix ni panier sur le site", async ({ page }) => {
     await expect(page.locator('a[href*="panier"]')).toHaveCount(0);
   }
   expect((await page.goto("/panier"))?.status()).toBe(404);
-});
-
-test("l'en-tête est sombre sur les scènes, clair sur les pages de texte", async ({ page }) => {
-  await page.goto("/");
-  const header = page.locator("body > header");
-  await expect(header).toHaveClass(/dark/);
-  await page.locator('[data-scene="duo"]').evaluate((node) => {
-    node.scrollIntoView({ block: "start", behavior: "instant" });
-  });
-  await expect(header).toHaveClass(/dark/);
-  await page.locator("#compris").evaluate((node) => {
-    node.scrollIntoView({ block: "start", behavior: "instant" });
-  });
-  await expect(header).not.toHaveClass(/dark/);
 });
 
 test("le menu tient dans l'en-tête, sans déborder, dès 320 px", async ({ page }) => {
@@ -98,119 +88,121 @@ test("l'accueil présente les trois offres, dans l'ordre", async ({ page }) => {
   ]);
 });
 
-test("les séquences avancent avec le défilement", async ({ page }) => {
-  await page.goto("/");
-  const scenes = page.locator("[data-scene]");
-  await expect(scenes).toHaveCount(3);
-  for (const scene of await scenes.all()) {
-    // Fin de la scène : son bas touche le bas de l'écran.
-    await scene.evaluate((node) => node.scrollIntoView({ block: "end", behavior: "instant" }));
-    await expect(scene).toHaveAttribute("data-ready", "");
-    await expect
-      .poll(() => scene.evaluate((node) => Number(node.style.getPropertyValue("--progress"))))
-      .toBeGreaterThan(0.99);
-    await expect(scene.locator("[data-offer]")).toHaveCSS("opacity", "1");
-  }
-  const overflow = await page.evaluate(
-    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-  );
-  expect(overflow).toBe(0);
-});
-
-test("les séquences ne traînent pas sur un appareil lent", async ({ page }) => {
-  // Une image affichée toutes les 400 ms.
-  await page.addInitScript(() => {
-    window.requestAnimationFrame = (callback) =>
-      window.setTimeout(() => {
-        callback(performance.now());
-      }, 400);
-  });
-  await page.goto("/");
-  const scene = page.locator("[data-scene]").first();
-  await scene.evaluate((node) => node.scrollIntoView({ block: "end", behavior: "instant" }));
+/** Fait défiler jusqu'à un instant de la scène : 1,5 est le milieu de la première offre. */
+async function goTo(page: Page, time: number) {
+  await page.evaluate((at) => {
+    const section = document.querySelectorAll<HTMLElement>("[data-scene]")[Math.floor(at)];
+    if (!section) throw new Error("Section absente");
+    const top = section.offsetTop + section.offsetHeight * (at % 1);
+    scrollTo({ top, behavior: "instant" });
+  }, time);
   await expect
-    .poll(() => scene.evaluate((node) => Number(node.style.getPropertyValue("--progress"))), {
-      timeout: 3000,
-    })
-    .toBeGreaterThan(0.99);
-});
+    .poll(() => page.locator("[data-journey]").getAttribute("data-time").then(Number))
+    .toBeCloseTo(time, 1);
+}
 
-test("sur un très grand écran, la page grandit au lieu de se tasser au centre", async ({
-  page,
-}) => {
-  const share = () =>
-    page
-      .locator("header .brand")
-      .evaluate((node) => node.getBoundingClientRect().left / innerWidth);
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/");
-  const usual = await share();
-  await page.setViewportSize({ width: 2560, height: 1440 });
-  expect(await share()).toBeCloseTo(usual, 1);
-  await expect(page.locator("html")).toHaveCSS("font-size", /^22/);
-});
-
-test("le texte d'une offre ne recouvre jamais l'objet filmé", async ({ page }) => {
-  await page.goto("/");
-  for (const [width, height, top] of [
-    [1280, 640, 0.34],
-    [1440, 900, 0.34],
-    [1920, 960, 0.34],
-    [3440, 1440, 0.34],
-    [820, 1180, 0.36],
-    [390, 844, 0.39],
-    [360, 740, 0.39],
-  ] as const) {
-    await page.setViewportSize({ width, height });
-    for (const scene of await page.locator("[data-scene]").all()) {
-      await scene.evaluate((node) => node.scrollIntoView({ block: "end", behavior: "instant" }));
-      await expect(scene.locator("[data-offer]")).toHaveCSS("opacity", "1");
-      const bottom = await scene
-        .locator("[data-offer] .actions")
-        .evaluate((node) => node.getBoundingClientRect().bottom / innerHeight);
-      expect(bottom, `${String(width)} x ${String(height)}`).toBeLessThanOrEqual(top);
-    }
-  }
-});
-
-test("dans la page des offres, le texte reste au-dessus de l'objet", async ({ page }) => {
-  await page.goto("/boutique");
-  for (const width of [360, 390, 430, 820, 1024, 1440, 2560]) {
-    await page.setViewportSize({ width, height: Math.round(width * (width < 1000 ? 2 : 0.6)) });
-    for (const card of await page.getByRole("article").all()) {
-      const image = card.locator("img");
-      await expect(image).toHaveJSProperty("complete", true);
-      const gap = await card.evaluate((node) => {
-        const img = node.querySelector("img");
-        const actions = node.querySelector(".actions");
-        if (!img || !actions) return -1;
-        const box = img.getBoundingClientRect();
-        // Hauteur réelle de l'image recadrée, puis place du haut de l'objet dans cette image.
-        const ratio = img.naturalHeight / img.naturalWidth;
-        const drawn = Math.max(box.height, box.width * ratio);
-        const shift = (box.height - drawn) * 0.42;
-        const object = box.top + shift + drawn * (ratio > 1 ? 0.39 : 0.34);
-        return object - actions.getBoundingClientRect().bottom;
-      });
-      expect(gap, `largeur ${String(width)}`).toBeGreaterThanOrEqual(0);
-    }
-  }
-});
-
-test("« réduire les animations » : images fixes, textes visibles, aucune séquence", async ({
-  page,
-}) => {
-  const frames: string[] = [];
-  page.on("request", (request) => {
-    if (request.url().includes("/film/")) frames.push(request.url());
+/** Couleur moyenne d'une petite zone de l'écran, en fraction de la fenêtre. */
+async function colorAt(page: Page, x: number, y: number) {
+  const { width, height } = page.viewportSize() ?? { width: 0, height: 0 };
+  const image = await page.screenshot({
+    clip: { x: width * x, y: height * y, width: 12, height: 12 },
   });
+  const { channels } = await sharp(image).stats();
+  return channels.slice(0, 3).map(({ mean }) => mean);
+}
+
+test("la scène 3D suit le défilement, du plan bleu à l'objet réel", async ({ page }) => {
+  test.slow();
+  await page.setViewportSize({ width: 800, height: 500 });
+  await page.goto("/");
+  await expect(page.locator("[data-journey]")).toHaveAttribute("data-ready", "");
+  for (const offer of [1, 2, 3]) {
+    await goTo(page, offer + 0.02);
+    const [red = 255, , blue = 0] = await colorAt(page, 0.5, 0.96);
+    expect(blue - red, "plan bleu").toBeGreaterThan(150);
+    await goTo(page, offer + 0.45);
+    await expect.poll(async () => Math.max(...(await colorAt(page, 0.5, 0.96)))).toBeLessThan(60);
+    await expect(page.locator("[data-offer]").nth(offer - 1)).toBeInViewport();
+  }
+});
+
+test("la couleur du casque se choisit, au clavier aussi", async ({ page }) => {
+  test.slow();
+  await page.setViewportSize({ width: 800, height: 500 });
+  await page.goto("/");
+  await expect(page.locator("[data-journey]")).toHaveAttribute("data-ready", "");
+  await goTo(page, 2.45);
+  const before = await page.screenshot({ clip: { x: 400, y: 100, width: 380, height: 300 } });
+  await page.getByRole("radio", { name: "Craie" }).focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(page.getByRole("radio", { name: "Corail" })).toBeChecked();
+  const red = async (image: Buffer) => {
+    const { channels } = await sharp(image).stats();
+    return (channels[0]?.mean ?? 0) - (channels[2]?.mean ?? 0);
+  };
+  const yellow = await red(before);
+  // La page jaune devient rose pâle : l'écart entre rouge et bleu diminue nettement.
+  await expect
+    .poll(async () =>
+      red(await page.screenshot({ clip: { x: 400, y: 100, width: 380, height: 300 } })),
+    )
+    .toBeLessThan(yellow - 20);
+});
+
+test("sans 3D, chaque offre garde une image fixe", async ({ page }) => {
+  await page.addInitScript(() => {
+    // Le navigateur annonce la 3D, mais la carte graphique refuse.
+    HTMLCanvasElement.prototype.getContext = () => null;
+  });
+  await page.goto("/");
+  await expect(page.locator("[data-journey]")).not.toHaveAttribute("data-live", "");
+  for (const still of await page.locator(".still img").all()) {
+    await still.scrollIntoViewIfNeeded();
+    await expect(still).toBeVisible();
+    await expect
+      .poll(() => still.evaluate((n: HTMLImageElement) => n.naturalWidth))
+      .toBeGreaterThan(0);
+  }
+});
+
+test("« réduire les animations » : images fixes, aucune 3D téléchargée", async ({ page }) => {
+  const scripts: string[] = [];
+  page.on("request", (request) => scripts.push(request.url()));
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   await page.waitForLoadState("networkidle");
-  for (const offer of await page.locator("[data-offer]").all()) {
-    await expect(offer).toHaveCSS("opacity", "1");
+  await expect(page.locator("[data-offer]")).toHaveCount(3);
+  await expect(page.locator(".still").first()).toBeVisible();
+  await expect(page.locator("canvas")).toBeHidden();
+  expect(scripts.filter((url) => url.includes("stage"))).toEqual([]);
+});
+
+test("titres et boutons restent entiers sur toutes les tailles d'écran", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  for (const path of ["/", "/boutique", "/boutique/site-ecommerce", "/contact"]) {
+    await page.goto(path);
+    for (const [width, height] of [
+      [320, 640],
+      [360, 740],
+      [820, 1180],
+      [1280, 640],
+      [2560, 1300],
+      [3440, 1440],
+    ] as const) {
+      await page.setViewportSize({ width, height });
+      const cut = await page.evaluate(() =>
+        [...document.querySelectorAll("h1, h2, h3, .button")]
+          .filter((node) => {
+            const range = document.createRange();
+            range.selectNodeContents(node);
+            const { left, right } = range.getBoundingClientRect();
+            return left < 0 || right > document.documentElement.clientWidth + 1;
+          })
+          .map((node) => node.textContent.trim()),
+      );
+      expect(cut, `${path} en ${String(width)} x ${String(height)}`).toEqual([]);
+    }
   }
-  expect(frames).toEqual([]);
 });
 
 test("démarrer un projet depuis une offre", async ({ page }) => {

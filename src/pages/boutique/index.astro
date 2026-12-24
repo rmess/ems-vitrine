@@ -11,35 +11,13 @@ const offers = await listOffers();
     <h1>Trois façons d'exister en ligne.</h1>
     <p class="lead">Chaque projet part de votre activité, jamais d'un modèle tout fait.</p>
   </div>
-  <section class="wrap offers" aria-label="Toutes les offres">
+  <section aria-label="Toutes les offres">
     {offers.length > 0 ? (
-      <div class="grid">
-        {offers.map((offer, index) => (
-          <OfferCard offer={offer} wide={index === 0} />
-        ))}
-      </div>
+      offers.map((offer, index) => <OfferCard offer={offer} eager={index === 0} />)
     ) : (
-      <p class="lead">
+      <p class="wrap section lead">
         Aucune offre pour le moment. <a href="/contact">Écrivez-moi</a> pour une demande précise.
       </p>
     )}
   </section>
 </Base>
-
-<style>
-  .offers {
-    padding-bottom: var(--section);
-  }
-  .grid {
-    display: grid;
-    gap: 1.25rem;
-  }
-  @media (min-width: 60rem) {
-    .grid {
-      grid-template-columns: 1fr 1fr;
-    }
-    .grid > :global(:first-child) {
-      grid-column: 1 / -1;
-    }
-  }
-</style>

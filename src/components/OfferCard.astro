@@ -1,22 +1,23 @@
 ---
 import type { Offer } from "../lib/catalogue";
-import { SCENES } from "../lib/film";
 import OfferLinks from "./OfferLinks.astro";
-import Still from "./Still.astro";
+import Reveal from "./Reveal.astro";
+import Title from "./Title.astro";
 
 interface Props {
   offer: Offer;
-  /** Carte pleine largeur ; les autres sont verticales. */
-  wide?: boolean;
+  eager?: boolean;
 }
 
-const { offer, wide = false } = Astro.props;
+const { offer, eager = false } = Astro.props;
 ---
 
-<article class:list={["card", "sombre", SCENES[offer.motif].tone, { wide }]}>
-  <Still motif={offer.motif} upright={!wide} eager />
+<article class="card black">
+  <Reveal motif={offer.motif} eager={eager} />
   <div class="text">
-    <h2>{offer.title}</h2>
+    <h2>
+      <Title text={offer.title} />
+    </h2>
     <p class="lead">{offer.hook}</p>
     <OfferLinks slug={offer.slug} title={offer.title} />
   </div>
@@ -26,40 +27,22 @@ const { offer, wide = false } = Astro.props;
   .card {
     position: relative;
     overflow: hidden;
-    aspect-ratio: 4 / 5;
-    text-align: center;
-  }
-  .card :global(img) {
-    object-position: 50% 42%;
+    height: 100svh;
+    min-height: 34rem;
   }
   .text {
-    position: relative;
+    position: absolute;
+    inset: auto var(--gutter) var(--gutter);
     display: grid;
-    justify-items: center;
-    gap: 0.6rem;
-    padding: clamp(1.75rem, 3vw, 3.5rem) 1.5rem 0;
+    justify-items: start;
+    gap: clamp(0.9rem, 1.6vw, 1.5rem);
   }
-  .lead {
-    color: var(--ink);
-  }
-  @media (min-aspect-ratio: 1/1) {
-    .wide {
-      aspect-ratio: 3 / 2;
-    }
+  h2 {
+    max-width: 8ch;
   }
   @media (max-aspect-ratio: 1/1) {
-    .card {
-      height: clamp(34rem, 120vw, 60rem);
-      aspect-ratio: auto;
-    }
-  }
-  /* Sur téléphone, la carte va d'un bord à l'autre de l'écran. */
-  @media (max-width: 30rem) {
-    .card {
-      margin-inline: calc(-1 * var(--gutter));
-    }
-    .text {
-      padding-inline: var(--gutter);
+    h2 {
+      max-width: none;
     }
   }
 </style>

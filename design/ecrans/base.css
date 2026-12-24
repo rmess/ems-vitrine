@@ -1,5 +1,4 @@
-@import "../../node_modules/@fontsource-variable/instrument-sans/index.css";
-@import "../../node_modules/@fontsource-variable/bodoni-moda/opsz.css";
+@import "../../node_modules/@fontsource-variable/mona-sans/wdth.css";
 
 * {
   box-sizing: border-box;
@@ -8,12 +7,10 @@
 body {
   position: relative;
   overflow: hidden;
-  font: 400 16px/1.4 "Instrument Sans Variable";
-  letter-spacing: -0.015em;
+  font: 500 16px/1.4 "Mona Sans Variable";
 }
-/* Pleins et déliés moins contrastés : les traits fins restent lisibles une fois l'écran réduit. */
-h1,
-b,
-.grand {
-  font-variation-settings: "opsz" 13 !important;
+h1 {
+  font-stretch: 125%;
+  font-weight: 760;
+  text-transform: uppercase;
 }

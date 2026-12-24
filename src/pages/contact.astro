@@ -8,15 +8,15 @@ const chosen = Astro.url.searchParams.get("offre");
 ---
 
 <Base title="Contact" description="Un projet, une question ? Écrivez-moi.">
-  <div class="wrap page-head">
-    <h1 id="titre" tabindex="-1">
-      Parlons de votre projet.
-    </h1>
-    <p class="lead" data-intro>
-      Décrivez-le en quelques lignes, même s'il est encore flou.
-    </p>
-  </div>
-  <div class="wrap box">
+  <div class="wrap layout">
+    <div class="intro">
+      <h1 id="titre" tabindex="-1">
+        Parlons de votre projet.
+      </h1>
+      <p class="lead" data-intro>
+        Décrivez-le en quelques lignes, même s'il est encore flou.
+      </p>
+    </div>
     <form class="form" data-contact-form novalidate>
       {offers.length > 0 && (
         <div class="field">
@@ -49,11 +49,26 @@ const chosen = Astro.url.searchParams.get("offre");
 </Base>
 
 <style>
-  .box {
-    padding-bottom: var(--section);
+  .layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+    gap: 3rem var(--gutter);
+    padding-block: calc(var(--bar) + clamp(4rem, 9vw, 8rem)) var(--section);
   }
-  form {
-    max-width: 36rem;
-    margin-inline: auto;
+  .intro {
+    display: grid;
+    gap: clamp(1.25rem, 2.5vw, 2.25rem);
+  }
+  h1 {
+    font-size: clamp(2.3rem, 5.6vw, 6.6rem);
+  }
+  h1:focus {
+    outline: none;
+  }
+  @media (max-width: 56rem) {
+    .layout {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 </style>

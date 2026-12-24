@@ -1,0 +1,20 @@
+---
+interface Props {
+  text: string;
+}
+
+const words = Astro.props.text.split(" ");
+---
+
+{/* Un mot composé, comme « e-commerce », reste sur une seule ligne. */}
+{words.map((word) => (
+  <>
+    <span>{word}</span>{" "}
+  </>
+))}
+
+<style>
+  span {
+    white-space: nowrap;
+  }
+</style>

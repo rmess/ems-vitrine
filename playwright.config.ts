@@ -9,7 +9,13 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: Boolean(process.env["CI"]),
   reporter: "list",
-  use: { baseURL, locale: "fr-FR", trace: "retain-on-failure" },
+  use: {
+    baseURL,
+    // Les machines de test n'ont pas de carte graphique : la 3D est calculée par le processeur.
+    launchOptions: { args: ["--enable-unsafe-swiftshader"] },
+    locale: "fr-FR",
+    trace: "retain-on-failure",
+  },
   projects: [
     { name: "ordinateur", use: { ...devices["Desktop Chrome"] } },
     { name: "mobile", use: { ...devices["Pixel 7"] } },
