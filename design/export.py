@@ -42,7 +42,7 @@ def export(job):
     image = load(scene, index, version)
     film = SITE / "public" / "film" / scene
     last = index == version[1] - 1
-    if version is TALL:
+    if version == TALL:
         save(image, film / "mobile" / f"{index:03d}.webp", quality=84)
         if last:
             save(image, ASSETS / f"{scene}-haut.webp", quality=88)

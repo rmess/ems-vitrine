@@ -1,4 +1,4 @@
-import { readdirSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
   canvasSize,
@@ -69,6 +69,23 @@ describe("chargement", () => {
           (file) => `/film/${scene}/${version}/${file}`,
         );
         expect(found.sort()).toEqual(expected);
+      }
+    }
+  });
+
+  it("donne à chaque image la taille annoncée par sa version", () => {
+    for (const { name } of Object.values(SCENES)) {
+      for (const version of ["mobile", "moyen", "grand"] as const) {
+        const { count, width, height } = VERSIONS[version];
+        for (let index = 0; index < count; index += 1) {
+          // WebP avec perte : largeur et hauteur sur 14 bits, à partir de l'octet 26.
+          const file = readFileSync(`public${framePath(name, version, index)}`);
+          expect(file.toString("latin1", 12, 16)).toBe("VP8 ");
+          expect([file.readUInt16LE(26) & 0x3fff, file.readUInt16LE(28) & 0x3fff]).toEqual([
+            width,
+            height,
+          ]);
+        }
       }
     }
   });
