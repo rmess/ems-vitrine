@@ -647,10 +647,14 @@ const PROMISES = [
       height: 42svh;
       margin: 0;
       clip-path: none;
+      /* Cache le texte qui remonte au-dessus de l'image. */
+      box-shadow: 0 -2.5rem 0 0.5rem #fff;
     }
+    /* Quand l'image montre une étape, son texte est juste dessous. */
     .method li {
-      align-content: start;
+      align-content: end;
       min-height: 62svh;
+      padding-bottom: 8svh;
     }
   }
 </style>

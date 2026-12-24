@@ -394,7 +394,7 @@ VUES = {
 PHOTOS = {
     "vitrine": ((-5.2, -11.5, 1.35), (3.2, 0, 2.75), 37, None, 0),
     "colis": ((9.9, -7.4, 0.75), (5.7, -1.3, 1.05), 34, 5.6, 0.05),
-    "telephone": ((3.2, -7.2, 1.5), (3.0, 0, 1.75), 32, 1.2, 0.045),
+    "telephone": ((3.2, -7.2, 1.5), (3.0, 0, 1.75), 32, 1.42, 0.045),
 }
 
 
@@ -419,7 +419,7 @@ def telephone():
     L, H, E = 0.33, 0.7, 0.032
     oeil = Vector(PHOTOS["telephone"][0])
     support = bpy.data.objects.new("telephone", None)
-    support.location = oeil + Vector((0.0, 1.24, 0.02))
+    support.location = oeil + Vector((0.0, 1.46, 0.02))
     support.rotation_euler = (math.radians(4), math.radians(-6), math.radians(-20))
     bpy.context.scene.collection.objects.link(support)
 

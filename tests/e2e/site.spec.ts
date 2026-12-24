@@ -180,6 +180,38 @@ test("la scène 3D s'installe ensuite dans le cadre des étapes", async ({ page 
   await expect(page.locator("[data-film] canvas")).toBeVisible();
 });
 
+test("le texte de l'étape montrée est lisible, à côté ou au-dessous de l'image", async ({
+  page,
+}) => {
+  await page.goto("/");
+  for (const [width, height] of [
+    [360, 740],
+    [390, 844],
+    [820, 1180],
+    [1440, 900],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    for (const step of await page.locator("[data-step]").all()) {
+      const clear = await step.evaluate((node) => {
+        const box = node.getBoundingClientRect();
+        // Même ligne de lecture que src/scripts/film.ts.
+        const top = scrollY + box.top + box.height / 2 - innerHeight * 0.55;
+        scrollTo({ top, behavior: "instant" });
+        const frame = document.querySelector("[data-steps-frame]")?.getBoundingClientRect();
+        const text = [...node.children].map((child) => child.getBoundingClientRect());
+        return (
+          frame !== undefined &&
+          text.every(
+            ({ top, right, bottom }) =>
+              bottom <= innerHeight && (top >= frame.bottom || right <= frame.left),
+          )
+        );
+      });
+      expect(clear, `${String(width)} x ${String(height)}`).toBe(true);
+    }
+  }
+});
+
 test("le guide conseille une offre selon les besoins cochés", async ({ page }) => {
   await page.goto("/");
   const advice = page.locator(".result [data-advice]:visible h3");
