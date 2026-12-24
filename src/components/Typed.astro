@@ -1,0 +1,44 @@
+---
+interface Props {
+  text: string;
+  /** Moment du film où la phrase s'écrit puis s'efface, de 0 à 1. */
+  from?: number;
+  to?: number;
+}
+
+const { text, from, to } = Astro.props;
+---
+
+<span class="visually-hidden">{text}</span>
+<span class="typed" data-typed data-from={from} data-to={to} aria-hidden="true">
+  {text.split(" ").map((word) => (
+    <>
+      <span class="word">
+        {[...word].map((letter) => (
+          <i>{letter}</i>
+        ))}
+      </span>{" "}
+    </>
+  ))}
+</span>
+
+<style>
+  .word {
+    display: inline-block;
+    white-space: nowrap;
+  }
+  i {
+    font-style: normal;
+  }
+  /* La scène 3D écrit les phrases ; sans elle, elles sont toutes visibles. */
+  :global([data-live]) i {
+    opacity: 0;
+  }
+  :global([data-live]) i:global(.on) {
+    opacity: 1;
+  }
+  :global([data-live]) i:global(.cursor) {
+    color: var(--amber);
+    opacity: 1;
+  }
+</style>

@@ -1,0 +1,71 @@
+---
+import type { Offer } from "../lib/catalogue";
+import IdentityFields from "./IdentityFields.astro";
+import Notch from "./Notch.astro";
+
+interface Props {
+  offers: Offer[];
+  chosen?: string | null;
+}
+
+const { offers, chosen } = Astro.props;
+---
+
+<div class="panel dark">
+  <Notch color="#fff" />
+  <form class="form" data-contact-form novalidate>
+    {offers.length > 0 && (
+      <div class="field">
+        <label for="offer">Votre projet</label>
+        <select id="offer" name="offer">
+          <option value="">Je ne sais pas encore</option>
+          {offers.map(({ slug, title }) => (
+            <option value={title} selected={slug === chosen}>
+              {title}
+            </option>
+          ))}
+        </select>
+      </div>
+    )}
+    <IdentityFields />
+    <div class="field">
+      <label for="message">Votre message</label>
+      <textarea id="message" name="message" aria-describedby="message-error"></textarea>
+      <p class="error" id="message-error" data-error-for="message"></p>
+    </div>
+    <p class="error" role="alert" data-form-error></p>
+    <button class="button accent" type="submit">
+      Envoyer le message
+    </button>
+  </form>
+  <div class="sent" data-sent hidden>
+    <h2 tabindex="-1">Message envoyé</h2>
+    <p>Merci, il est bien enregistré. Je vous réponds par e-mail.</p>
+  </div>
+  <script>
+    import "../scripts/contact-form";
+  </script>
+</div>
+
+<style>
+  .panel {
+    position: relative;
+    overflow: hidden;
+    padding: clamp(3.5rem, 6vw, 5rem) clamp(1.5rem, 4vw, 3.5rem) clamp(1.75rem, 4vw, 3.5rem);
+    border-radius: 0.75rem;
+    background: radial-gradient(circle at 85% 0, #17405a, var(--night) 60%);
+    box-shadow: 0 3rem 5rem -2rem rgb(10 26 38 / 0.4);
+  }
+  .sent {
+    display: grid;
+    align-content: center;
+    gap: 1rem;
+    min-height: 24rem;
+  }
+  .sent h2 {
+    font-size: clamp(2rem, 3vw, 2.8rem);
+  }
+  .sent h2:focus {
+    outline: none;
+  }
+</style>

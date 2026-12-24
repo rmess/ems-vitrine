@@ -1,0 +1,93 @@
+<!doctype html>
+<meta charset="utf-8" />
+<style>
+  @import "../../node_modules/@fontsource-variable/geist/wght.css";
+  * {
+    box-sizing: border-box;
+    margin: 0;
+  }
+  body {
+    display: flex;
+    flex-direction: column;
+    width: 390px;
+    height: 845px;
+    background: #f4f1ea;
+    color: #16302f;
+    font: 450 17px/1.35 "Geist Variable";
+    letter-spacing: -0.015em;
+  }
+  .photo {
+    height: 366px;
+    padding: 24px 26px;
+    background:
+      linear-gradient(rgb(6 14 18 / 0.55), transparent 40%),
+      url(../../src/assets/offres/vitrine.webp) 58% 50% / cover;
+    color: #fff;
+  }
+  .heure {
+    font-size: 16px;
+    font-weight: 600;
+  }
+  .nom {
+    margin-top: 20px;
+    font-size: 21px;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+  }
+  main {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 18px;
+    margin-top: -26px;
+    padding: 32px 26px 30px;
+    border-radius: 28px 28px 0 0;
+    background: #f4f1ea;
+  }
+  h1 {
+    font-size: 39px;
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -0.05em;
+  }
+  .suivi {
+    display: flex;
+    gap: 6px;
+  }
+  .suivi i {
+    flex: 1;
+    height: 6px;
+    border-radius: 6px;
+    background: #c9742f;
+  }
+  .ligne {
+    display: flex;
+    justify-content: space-between;
+    padding-bottom: 14px;
+    border-bottom: 1px solid #d8d2c4;
+  }
+  .ligne b {
+    font-weight: 600;
+  }
+  .bouton {
+    margin-top: auto;
+    padding: 20px;
+    border-radius: 16px;
+    background: #16302f;
+    color: #fff;
+    font-size: 18px;
+    font-weight: 600;
+    text-align: center;
+  }
+</style>
+<div class="photo">
+  <p class="heure">19:42</p>
+  <p class="nom">Maison Halo</p>
+</div>
+<main>
+  <h1>Votre commande est prête.</h1>
+  <div class="suivi"><i></i><i></i><i></i></div>
+  <p class="ligne"><span>Retrait</span><b>Ce soir, avant 20 h</b></p>
+  <p class="ligne"><span>Contenu</span><b>3 articles</b></p>
+  <p class="bouton">Voir l'itinéraire</p>
+</main>

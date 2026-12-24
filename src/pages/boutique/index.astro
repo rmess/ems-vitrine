@@ -1,5 +1,5 @@
 ---
-import OfferCard from "../../components/OfferCard.astro";
+import OfferCards from "../../components/OfferCards.astro";
 import Base from "../../layouts/Base.astro";
 import { listOffers } from "../../lib/catalogue";
 
@@ -11,13 +11,19 @@ const offers = await listOffers();
     <h1>Trois façons d'exister en ligne.</h1>
     <p class="lead">Chaque projet part de votre activité, jamais d'un modèle tout fait.</p>
   </div>
-  <section aria-label="Toutes les offres">
+  <section class="wrap offers" aria-label="Toutes les offres">
     {offers.length > 0 ? (
-      offers.map((offer, index) => <OfferCard offer={offer} eager={index === 0} />)
+      <OfferCards offers={offers} heading="h2" />
     ) : (
-      <p class="wrap section lead">
+      <p class="lead">
         Aucune offre pour le moment. <a href="/contact">Écrivez-moi</a> pour une demande précise.
       </p>
     )}
   </section>
 </Base>
+
+<style>
+  .offers {
+    padding-bottom: var(--section);
+  }
+</style>

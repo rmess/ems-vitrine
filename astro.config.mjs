@@ -30,6 +30,6 @@ export default defineConfig({
     }),
   ],
   // Les gros fichiers viennent de l'admin EmDash (environ 4 Mo) ; le site public ne les charge pas.
-  vite: { build: { chunkSizeWarningLimit: 4500 } },
+  vite: { build: { chunkSizeWarningLimit: 4500 }, assetsInclude: ["**/*.bin"] },
   devToolbar: { enabled: false },
 });

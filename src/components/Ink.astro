@@ -1,0 +1,44 @@
+---
+interface Props {
+  text: string;
+}
+
+const words = Astro.props.text.split(" ");
+---
+
+{/* Le texte passe du gris à l'encre, mot après mot, en arrivant au milieu de l'écran. */}
+<span class="ink" style={`--count: ${String(words.length)}`}>
+  {words.map((word, index) => (
+    <>
+      <span style={`--word: ${String(index)}`}>{word}</span>{" "}
+    </>
+  ))}
+</span>
+
+<style>
+  .ink > span {
+    white-space: nowrap;
+  }
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .ink {
+        display: block;
+        view-timeline: --ink;
+      }
+      .ink > span {
+        --from: calc(12% + var(--word) / var(--count) * 26%);
+        animation: ink linear both;
+        animation-timeline: --ink;
+        animation-range: cover var(--from) cover calc(var(--from) + 8%);
+      }
+      @keyframes ink {
+        from {
+          color: var(--faint);
+        }
+        55% {
+          color: color-mix(in oklab, var(--amber) 62%, var(--ink));
+        }
+      }
+    }
+  }
+</style>

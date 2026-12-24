@@ -1,0 +1,25 @@
+---
+import commerce from "../assets/offres/ecommerce.webp";
+import mobile from "../assets/offres/mobile.webp";
+import vitrine from "../assets/offres/vitrine.webp";
+import type { Motif } from "../lib/catalogue";
+
+interface Props {
+  motif: Motif;
+  eager?: boolean;
+}
+
+const IMAGES = { vitrine, ecommerce: commerce, mobile } satisfies Record<Motif, ImageMetadata>;
+const { motif, eager = false } = Astro.props;
+const image = IMAGES[motif];
+---
+
+{/* Décorative : le nom et l'accroche de l'offre sont toujours écrits à côté. */}
+<img
+  src={image.src}
+  width={image.width}
+  height={image.height}
+  alt=""
+  loading={eager ? "eager" : "lazy"}
+  fetchpriority={eager ? "high" : "auto"}
+/>

@@ -81,100 +81,144 @@ test("le menu tient dans l'en-tête, sans déborder, dès 320 px", async ({ page
 
 test("l'accueil présente les trois offres, dans l'ordre", async ({ page }) => {
   await page.goto("/");
-  await expect(page.locator("[data-offer] h2")).toHaveText([
+  await expect(page.getByRole("article").getByRole("heading")).toHaveText([
     "Site vitrine",
     "Site e-commerce",
     "App mobile",
   ]);
 });
 
-/** Fait défiler jusqu'à un instant de la scène : 1,5 est le milieu de la première offre. */
+const film = (page: Page) => page.locator("[data-page]");
+
+/** Fait défiler jusqu'à un instant du film, de 0 à 1. */
 async function goTo(page: Page, time: number) {
   await page.evaluate((at) => {
-    const section = document.querySelectorAll<HTMLElement>("[data-scene]")[Math.floor(at)];
-    if (!section) throw new Error("Section absente");
-    const top = section.offsetTop + section.offsetHeight * (at % 1);
-    scrollTo({ top, behavior: "instant" });
+    const section = document.querySelector<HTMLElement>("[data-film]");
+    if (!section) throw new Error("Film absent");
+    scrollTo({ top: (section.offsetHeight - innerHeight) * at, behavior: "instant" });
   }, time);
   await expect
-    .poll(() => page.locator("[data-journey]").getAttribute("data-time").then(Number))
-    .toBeCloseTo(time, 1);
+    .poll(() => film(page).getAttribute("data-time").then(Number), { timeout: 15_000 })
+    .toBeCloseTo(time, 2);
 }
 
-/** Couleur moyenne d'une petite zone de l'écran, en fraction de la fenêtre. */
-async function colorAt(page: Page, x: number, y: number) {
+/** Couleur moyenne d'une zone de la scène, en fractions de la fenêtre. */
+async function colorOf(page: Page, x: number, y: number, size = 0.1) {
   const { width, height } = page.viewportSize() ?? { width: 0, height: 0 };
   const image = await page.screenshot({
-    clip: { x: width * x, y: height * y, width: 12, height: 12 },
+    clip: { x: width * x, y: height * y, width: width * size, height: height * size },
   });
   const { channels } = await sharp(image).stats();
-  return channels.slice(0, 3).map(({ mean }) => mean);
+  const [red = 0, green = 0, blue = 0] = channels.map(({ mean }) => mean);
+  return { red, green, blue, light: (red + green + blue) / 3 };
 }
 
-test("la scène 3D suit le défilement, du plan bleu à l'objet réel", async ({ page }) => {
+test("le film passe du crépuscule à la ville en données, puis au noir", async ({ page }) => {
   test.slow();
   await page.setViewportSize({ width: 800, height: 500 });
   await page.goto("/");
-  await expect(page.locator("[data-journey]")).toHaveAttribute("data-ready", "");
-  for (const offer of [1, 2, 3]) {
-    await goTo(page, offer + 0.02);
-    const [red = 255, , blue = 0] = await colorAt(page, 0.5, 0.96);
-    expect(blue - red, "plan bleu").toBeGreaterThan(150);
-    await goTo(page, offer + 0.45);
-    await expect.poll(async () => Math.max(...(await colorAt(page, 0.5, 0.96)))).toBeLessThan(60);
-    await expect(page.locator("[data-offer]").nth(offer - 1)).toBeInViewport();
-  }
-});
+  await expect(film(page)).toHaveAttribute("data-ready", "");
+  await page.waitForTimeout(1500);
 
-test("la couleur du casque se choisit, au clavier aussi", async ({ page }) => {
-  test.slow();
-  await page.setViewportSize({ width: 800, height: 500 });
-  await page.goto("/");
-  await expect(page.locator("[data-journey]")).toHaveAttribute("data-ready", "");
-  await goTo(page, 2.45);
-  const before = await page.screenshot({ clip: { x: 400, y: 100, width: 380, height: 300 } });
-  await page.getByRole("radio", { name: "Craie" }).focus();
-  await page.keyboard.press("ArrowRight");
-  await expect(page.getByRole("radio", { name: "Corail" })).toBeChecked();
-  const red = async (image: Buffer) => {
-    const { channels } = await sharp(image).stats();
-    return (channels[0]?.mean ?? 0) - (channels[2]?.mean ?? 0);
-  };
-  const yellow = await red(before);
-  // La page jaune devient rose pâle : l'écart entre rouge et bleu diminue nettement.
+  const dusk = await colorOf(page, 0.02, 0.02);
+  expect(dusk.red, "ciel chaud").toBeGreaterThan(dusk.blue);
+  expect(dusk.light).toBeGreaterThan(80);
+
+  await goTo(page, 0.66);
+  const plan = await colorOf(page, 0.1, 0.25, 0.3);
+  expect(plan.blue, "traits bleus").toBeGreaterThan(plan.red);
+  expect(plan.light, "nuit").toBeLessThan(80);
+
+  await goTo(page, 1);
   await expect
-    .poll(async () =>
-      red(await page.screenshot({ clip: { x: 400, y: 100, width: 380, height: 300 } })),
-    )
-    .toBeLessThan(yellow - 20);
+    .poll(async () => (await colorOf(page, 0.3, 0.3, 0.3)).light, { timeout: 15_000 })
+    .toBeLessThan(8);
 });
 
-test("sans 3D, chaque offre garde une image fixe", async ({ page }) => {
+test("les phrases s'écrivent et s'effacent avec le défilement", async ({ page }) => {
+  test.slow();
+  await page.setViewportSize({ width: 800, height: 500 });
+  await page.goto("/");
+  await expect(film(page)).toHaveAttribute("data-ready", "");
+  const written = (index: number) =>
+    page
+      .locator("[data-typed]")
+      .nth(index)
+      .locator("i.on")
+      .allTextContents()
+      .then((letters) => letters.join(""));
+
+  // Le titre s'écrit seul, sans attendre un défilement.
+  await expect.poll(() => written(0)).toBe("Votreidéeprendforme.");
+  await goTo(page, 0.3);
+  expect(await written(0)).toBe("");
+  expect(await written(1)).toBe("Onpartdevotreactivité,tellequ'elleest.");
+  await goTo(page, 0.4);
+  expect(await written(1)).toBe("");
+  // Une seule phrase est lue par les lecteurs d'écran, en entier.
+  await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName(
+    "Votre idée prend forme.",
+  );
+});
+
+test("la scène 3D s'installe ensuite dans le cadre des étapes", async ({ page }) => {
+  test.slow();
+  await page.setViewportSize({ width: 900, height: 600 });
+  await page.goto("/");
+  await expect(film(page)).toHaveAttribute("data-ready", "");
+  for (const [index, step] of (await page.locator("[data-step]").all()).entries()) {
+    await step.evaluate((node) => {
+      const { top, height } = node.getBoundingClientRect();
+      scrollBy({ top: top + height / 2 - innerHeight * 0.55, behavior: "instant" });
+    });
+    await expect(page.locator("[data-steps-frame] canvas")).toBeVisible();
+    await expect
+      .poll(() => film(page).getAttribute("data-reading").then(Number), { timeout: 15_000 })
+      .toBeCloseTo(index, 1);
+  }
+  await goTo(page, 0);
+  await expect(page.locator("[data-film] canvas")).toBeVisible();
+});
+
+test("le guide conseille une offre selon les besoins cochés", async ({ page }) => {
+  await page.goto("/");
+  const advice = page.locator(".result [data-advice]:visible h3");
+  const next = page.locator(".result [data-next]:visible");
+  await expect(advice).toHaveText("Site vitrine");
+  await page.getByLabel("Vendre mes produits en ligne").check();
+  await expect(advice).toHaveText("Site e-commerce");
+  await expect(next).toHaveCount(0);
+  await page.getByLabel("Envoyer des notifications").check();
+  await expect(next).toContainText("App mobile");
+  await page.getByLabel("Vendre mes produits en ligne").uncheck();
+  await page.getByLabel("Présenter mon activité").uncheck();
+  await expect(advice).toHaveText("App mobile");
+  await page.locator(".result a:visible").click();
+  await expect(page).toHaveURL(/offre=app-mobile/);
+});
+
+test("sans 3D, l'ouverture garde une image fixe et toutes les phrases", async ({ page }) => {
   await page.addInitScript(() => {
     // Le navigateur annonce la 3D, mais la carte graphique refuse.
     HTMLCanvasElement.prototype.getContext = () => null;
   });
   await page.goto("/");
-  await expect(page.locator("[data-journey]")).not.toHaveAttribute("data-live", "");
-  for (const still of await page.locator(".still img").all()) {
-    await still.scrollIntoViewIfNeeded();
-    await expect(still).toBeVisible();
-    await expect
-      .poll(() => still.evaluate((n: HTMLImageElement) => n.naturalWidth))
-      .toBeGreaterThan(0);
+  await expect(film(page)).not.toHaveAttribute("data-live", "");
+  await expect(page.locator("[data-film] img")).toBeVisible();
+  for (const letter of await page.locator("[data-typed] i").all()) {
+    await expect(letter).toHaveCSS("opacity", "1");
   }
 });
 
 test("« réduire les animations » : images fixes, aucune 3D téléchargée", async ({ page }) => {
-  const scripts: string[] = [];
-  page.on("request", (request) => scripts.push(request.url()));
+  const files: string[] = [];
+  page.on("request", (request) => files.push(request.url()));
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   await page.waitForLoadState("networkidle");
-  await expect(page.locator("[data-offer]")).toHaveCount(3);
-  await expect(page.locator(".still").first()).toBeVisible();
+  await expect(page.locator("[data-film] img")).toBeVisible();
   await expect(page.locator("canvas")).toBeHidden();
-  expect(scripts.filter((url) => url.includes("stage"))).toEqual([]);
+  expect(files.filter((url) => /stage|ville|soir|nuit/.test(url))).toEqual([]);
 });
 
 test("titres et boutons restent entiers sur toutes les tailles d'écran", async ({ page }) => {
@@ -192,9 +236,11 @@ test("titres et boutons restent entiers sur toutes les tailles d'écran", async 
       await page.setViewportSize({ width, height });
       const cut = await page.evaluate(() =>
         [...document.querySelectorAll("h1, h2, h3, .button")]
+          .filter((node) => node.checkVisibility())
           .filter((node) => {
             const range = document.createRange();
-            range.selectNodeContents(node);
+            // La copie des phrases destinée aux lecteurs d'écran n'est pas affichée.
+            range.selectNodeContents(node.querySelector("[data-typed]") ?? node);
             const { left, right } = range.getBoundingClientRect();
             return left < 0 || right > document.documentElement.clientWidth + 1;
           })
@@ -205,9 +251,17 @@ test("titres et boutons restent entiers sur toutes les tailles d'écran", async 
   }
 });
 
+test("sur un très grand écran, la page grandit au lieu de se tasser au centre", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 2560, height: 1440 });
+  await page.goto("/");
+  await expect(page.locator("html")).toHaveCSS("font-size", /^22/);
+});
+
 test("démarrer un projet depuis une offre", async ({ page }) => {
   await page.goto("/boutique/app-mobile");
-  await page.getByRole("link", { name: "Démarrer un projet" }).click();
+  await page.locator("main").getByRole("link", { name: "Démarrer un projet" }).click();
   await expect(page.getByLabel("Votre projet")).toHaveValue("App mobile");
 
   await page.getByRole("button", { name: "Envoyer le message" }).click();

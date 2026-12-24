@@ -1,51 +1,19 @@
 ---
-import IdentityFields from "../components/IdentityFields.astro";
+import ContactForm from "../components/ContactForm.astro";
 import Base from "../layouts/Base.astro";
 import { listOffers } from "../lib/catalogue";
 
 const offers = await listOffers();
-const chosen = Astro.url.searchParams.get("offre");
 ---
 
 <Base title="Contact" description="Un projet, une question ? Écrivez-moi.">
   <div class="wrap layout">
     <div class="intro">
-      <h1 id="titre" tabindex="-1">
-        Parlons de votre projet.
-      </h1>
-      <p class="lead" data-intro>
-        Décrivez-le en quelques lignes, même s'il est encore flou.
-      </p>
+      <h1>Parlons de votre projet.</h1>
+      <p class="lead">Décrivez-le en quelques lignes, même s'il est encore flou.</p>
     </div>
-    <form class="form" data-contact-form novalidate>
-      {offers.length > 0 && (
-        <div class="field">
-          <label for="offer">Votre projet</label>
-          <select id="offer" name="offer">
-            <option value="">Je ne sais pas encore</option>
-            {offers.map(({ slug, title }) => (
-              <option value={title} selected={slug === chosen}>
-                {title}
-              </option>
-            ))}
-          </select>
-        </div>
-      )}
-      <IdentityFields />
-      <div class="field">
-        <label for="message">Votre message</label>
-        <textarea id="message" name="message" aria-describedby="message-error"></textarea>
-        <p class="error" id="message-error" data-error-for="message"></p>
-      </div>
-      <p class="error" role="alert" data-form-error></p>
-      <button class="button" type="submit">
-        Envoyer le message
-      </button>
-    </form>
+    <ContactForm offers={offers} chosen={Astro.url.searchParams.get("offre")} />
   </div>
-  <script>
-    import "../scripts/contact-page";
-  </script>
 </Base>
 
 <style>
@@ -53,18 +21,12 @@ const chosen = Astro.url.searchParams.get("offre");
     display: grid;
     grid-template-columns: 1fr 1fr;
     align-items: start;
-    gap: 3rem var(--gutter);
-    padding-block: calc(var(--bar) + clamp(4rem, 9vw, 8rem)) var(--section);
+    gap: clamp(2.5rem, 7vw, 7rem);
+    padding-block: calc(var(--bar) + clamp(5rem, 10vw, 9rem)) var(--section);
   }
   .intro {
     display: grid;
-    gap: clamp(1.25rem, 2.5vw, 2.25rem);
-  }
-  h1 {
-    font-size: clamp(2.3rem, 5.6vw, 6.6rem);
-  }
-  h1:focus {
-    outline: none;
+    gap: 1.5rem;
   }
   @media (max-width: 56rem) {
     .layout {

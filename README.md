@@ -46,13 +46,12 @@ Pour les tests navigateur, installez Chromium une fois : `npx playwright install
 ## Organisation
 
 - `seed/seed.json` : modèle de contenu et exemples, appliqués une seule fois à une base neuve
-- `src/lib` : lecture des offres, calculs de la scène 3D
-- `src/scripts/journey.ts` : relie la scène 3D au défilement, à la souris et au choix de couleur.
-- `src/scripts/scene` : la scène elle-même (Three.js). `shapes.ts` construit les formes, `objects.ts`
-  les assemble, `materials.ts` dessine les deux versions, plan et réel, et `tracks.ts` règle les
-  trajets. Elle suppose les trois offres dans leur ordre d'origine ; sinon, ou sans carte graphique,
-  ou avec « réduire les animations », des images fixes prennent sa place.
-- `design` : maquettes affichées sur les objets et images fixes (voir `design/README.md`).
+- `src/lib` : lecture des offres, calculs du film d'ouverture, conseils du guide
+- `src/scripts/film.ts` : relie la scène 3D et les phrases au défilement et à la souris.
+- `src/scripts/city` : la ville en 3D (Three.js). `shots.ts` règle la caméra, plan par plan ;
+  `materials.ts` dessine le crépuscule, la nuit, les reflets et la ville en données. Sans carte
+  graphique, ou avec « réduire les animations », des images fixes prennent sa place.
+- `design` : modèle de la rue, calcul de sa lumière et photos des offres (voir `design/README.md`).
 - `src/plugins/messages` : plugin EmDash qui valide et enregistre les messages du formulaire.
 - `data-epure.db`, `uploads/` et `.env` restent sur votre machine. Sauvegardez-les ensemble.
 

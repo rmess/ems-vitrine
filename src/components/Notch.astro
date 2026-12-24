@@ -1,0 +1,39 @@
+---
+interface Props {
+  /** Couleur de la section du dessus, qui déborde sur celle-ci. */
+  color: string;
+}
+---
+
+{/* Découpe arrondie entre deux sections. */}
+<div class="notch" style={`color: ${Astro.props.color}`} aria-hidden="true">
+  <svg viewBox="0 0 80 32" preserveAspectRatio="none">
+    <path d="M0 0c34 0 36 32 80 32V0z" />
+  </svg>
+  <span></span>
+  <svg viewBox="0 0 80 32" preserveAspectRatio="none">
+    <path d="M80 0C46 0 44 32 0 32V0z" />
+  </svg>
+</div>
+
+<style>
+  .notch {
+    position: absolute;
+    inset: -1px 0 auto;
+    z-index: 1;
+    display: flex;
+    justify-content: center;
+    height: clamp(1rem, 2.2vw, 2rem);
+    pointer-events: none;
+  }
+  span {
+    width: 64%;
+    margin-inline: -1px;
+    background: currentcolor;
+  }
+  svg {
+    width: clamp(2.5rem, 5.5vw, 5rem);
+    height: 100%;
+    fill: currentcolor;
+  }
+</style>

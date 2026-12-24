@@ -24,7 +24,8 @@
   "dependencies": {
     "@astrojs/node": "^11.2.2",
     "@astrojs/react": "^7.1.11",
-    "@fontsource-variable/mona-sans": "^5.3.1",
+    "@fontsource-variable/geist": "^5.3.1",
+    "@fontsource-variable/geist-mono": "^5.3.1",
     "astro": "^7.5.3",
     "emdash": "^1.8.0",
     "react": "^19.3.1",

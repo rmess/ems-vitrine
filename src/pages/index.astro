@@ -1,12 +1,16 @@
 ---
 import { getEmDashCollection, getSiteSettings } from "emdash";
-import OfferLinks from "../components/OfferLinks.astro";
-import Title from "../components/Title.astro";
-import Reveal from "../components/Reveal.astro";
+import opening from "../assets/offres/accueil.webp";
+import openingTall from "../assets/offres/accueil-haut.webp";
+import plan from "../assets/offres/plan.webp";
+import ContactForm from "../components/ContactForm.astro";
+import Ink from "../components/Ink.astro";
+import Notch from "../components/Notch.astro";
+import OfferCards from "../components/OfferCards.astro";
+import Typed from "../components/Typed.astro";
 import Base from "../layouts/Base.astro";
+import { NEEDS } from "../lib/advice";
 import { listOffers } from "../lib/catalogue";
-import type { Motif } from "../lib/catalogue";
-import { FINISHES } from "../lib/finishes";
 
 const [settings, offers, questions] = await Promise.all([
   getSiteSettings(),
@@ -15,20 +19,9 @@ const [settings, offers, questions] = await Promise.all([
 ]);
 if (questions.error) throw questions.error;
 
-// La scène 3D raconte les trois offres dans cet ordre ; une autre liste garde les images fixes.
-const STORY: Motif[] = ["vitrine", "ecommerce", "mobile"];
-const inStory = STORY.join() === offers.map(({ motif }) => motif).join();
+// Le guide a besoin des trois offres d'origine ; sinon, il ne s'affiche pas.
+const guided = NEEDS.every(({ offer }) => offers.some(({ motif }) => motif === offer));
 
-const STATEMENT =
-  "On *conçoit* et on *développe* des sites et des apps *rapides,* *clairs* et *entièrement* *à* *vous.*";
-const PROMISES = [
-  ["Pensé pour tous les écrans", "Téléphone, tablette ou ordinateur : la même qualité partout."],
-  [
-    "À vous, entièrement",
-    "Le site, le code, le nom de domaine et l'hébergement vous appartiennent.",
-  ],
-  ["Modifiable sans code", "Textes et images se changent depuis une administration en français."],
-];
 const STEPS = [
   [
     "On cadre",
@@ -42,415 +35,551 @@ const STEPS = [
     "On construit",
     "Vous suivez l'avancement sur une adresse privée, avec un point chaque semaine.",
   ],
-  ["On lance", "Mise en ligne, prise en main de l'administration, puis corrections si besoin."],
-];
+  ["On ouvre", "Mise en ligne, prise en main de l'administration, puis corrections si besoin."],
+] as const;
+const PROMISES = [
+  ["Pensé pour tous les écrans", "Téléphone, tablette ou ordinateur : la même qualité partout."],
+  [
+    "À vous, entièrement",
+    "Le site, le code, le nom de domaine et l'hébergement vous appartiennent.",
+  ],
+  ["Modifiable sans code", "Textes et images se changent depuis une administration en français."],
+] as const;
 ---
 
 <Base description="Sites vitrines, boutiques en ligne et apps mobiles, conçus et développés sur mesure.">
-  <div class="journey blue" data-journey>
-    {inStory && (
-      <>
-        {/* Avant le premier affichage : la 3D seulement si l'appareil et les réglages le permettent. */}
-        <script is:inline>
-          if (
-            window.WebGL2RenderingContext &&
-            !matchMedia("(prefers-reduced-motion: reduce)").matches
-          ) {
-            document.currentScript.parentElement.dataset.live = "";
-          }
-        </script>
-        <div class="track" aria-hidden="true">
-          <div class="screen">
-            <canvas />
+  <div class="page" data-page>
+    {/* Avant le premier affichage : la 3D seulement si l'appareil et les réglages le permettent. */}
+    <script is:inline>
+      if (
+        window.WebGL2RenderingContext &&
+        window.DecompressionStream &&
+        !matchMedia("(prefers-reduced-motion: reduce)").matches
+      ) {
+        document.currentScript.parentElement.dataset.live = "";
+      }
+    </script>
+
+    <section class="film" data-film>
+      <div class="screen">
+        <picture>
+          <source media="(max-aspect-ratio: 1/1)" srcset={openingTall.src} />
+          <img src={opening.src} alt="" fetchpriority="high" />
+        </picture>
+        <div class="scene" aria-hidden="true">
+          <canvas></canvas>
+        </div>
+        <div class="words">
+          <h1>
+            <Typed text={settings.tagline ?? ""} />
+          </h1>
+          <p>
+            <Typed text="On part de votre activité, telle qu'elle est." from={0.17} to={0.38} />
+          </p>
+          <p>
+            <Typed
+              text="On lui ouvre une adresse en ligne, visible partout…"
+              from={0.42}
+              to={0.67}
+            />
+          </p>
+          <p>
+            <Typed text="…et qui travaille pour vous, jour et nuit." from={0.7} to={0.92} />
+          </p>
+        </div>
+        <p class="scroll mono" aria-hidden="true">
+          Faites défiler
+        </p>
+      </div>
+    </section>
+
+    <section class="offers" aria-labelledby="offres">
+      <Notch color="var(--black)" />
+      <div class="wrap section">
+        <div class="head">
+          <h2 id="offres">
+            <Ink text="Trois façons d'ouvrir en ligne." />
+          </h2>
+          <p class="lead">
+            Sites vitrines, boutiques en ligne et apps mobiles, conçus et développés sur mesure.
+          </p>
+        </div>
+        <OfferCards offers={offers} />
+      </div>
+    </section>
+
+    {guided && (
+      <section class="wrap guide" aria-labelledby="guide" data-guide>
+        <div class="head">
+          <h2 id="guide">
+            <Ink text="Que doit faire votre projet ?" />
+          </h2>
+        </div>
+        <div class="board">
+          <fieldset>
+            <legend>Cochez ce qui compte pour vous.</legend>
+            {NEEDS.map(({ id, label }, index) => (
+              <label>
+                <input type="checkbox" value={id} checked={index === 0} />
+                <span>{label}</span>
+              </label>
+            ))}
+          </fieldset>
+          <div class="result dark" role="status">
+            <Notch color="#fff" />
+            <p class="muted">On vous conseille</p>
+            {offers.map((offer) => (
+              <div class="advice" data-advice={offer.motif} hidden={offer.motif !== "vitrine"}>
+                <h3>{offer.title}</h3>
+                <p class="summary">{offer.summary}</p>
+                {offer.duration && (
+                  <p class="delay">
+                    <span class="muted">Délai habituel</span> <strong>{offer.duration}</strong>
+                  </p>
+                )}
+                <a class="button accent" href={`/contact?offre=${offer.slug}`}>
+                  Démarrer ce projet<span class="visually-hidden">&nbsp;: {offer.title}</span>
+                </a>
+              </div>
+            ))}
+            {offers.map((offer) => (
+              <p class="next muted" data-next={offer.motif} hidden>
+                Puis, quand le site tourne&nbsp;: {offer.title}.
+              </p>
+            ))}
           </div>
         </div>
-      </>
+      </section>
     )}
-    <section class="scene opening" data-scene="accueil">
-      <div class="pin">
-        <div class="still">
-          <Reveal motif="vitrine" on="never" only="plan" eager />
-        </div>
-        <div class="text">
-          <h1>{settings.tagline}</h1>
-          <div class="aside">
-            <p class="lead">
-              Sites vitrines, boutiques en ligne et apps mobiles, conçus et développés sur mesure.
-            </p>
-            <a class="button" href="/contact">
-              Démarrer un projet
-            </a>
+
+    <section class="wrap section" aria-labelledby="methode">
+      <div class="head">
+        <h2 id="methode">
+          <Ink text="De l'idée à l'ouverture." />
+        </h2>
+        <p class="lead">Quatre étapes, et vous voyez le projet avancer à chacune.</p>
+      </div>
+      <div class="method">
+        <ol>
+          {STEPS.map(([title, text]) => (
+            <li data-step>
+              <h3>
+                <Ink text={title} />
+              </h3>
+              <p>
+                <Ink text={text} />
+              </p>
+            </li>
+          ))}
+        </ol>
+        <div class="window">
+          <div class="frame" data-steps-frame aria-hidden="true">
+            <img src={plan.src} width={plan.width} height={plan.height} alt="" loading="lazy" />
           </div>
         </div>
       </div>
     </section>
-    {offers.map((offer) => (
-      <section class="scene" data-scene={offer.motif}>
-        <div class="pin">
-          <div class="still">
-            <Reveal motif={offer.motif} on="never" />
-          </div>
-          <article class="text" data-offer>
-            <h2>
-              <Title text={offer.title} />
-            </h2>
-            <p class="lead">{offer.hook}</p>
-            {inStory && offer.motif === "ecommerce" && (
-              <fieldset>
-                <legend class="visually-hidden">Couleur du casque</legend>
-                {FINISHES.map(({ name, shell }, i) => (
-                  <label>
-                    <input
-                      class="visually-hidden"
-                      type="radio"
-                      name="finish"
-                      value={name}
-                      checked={i === 0}
-                    />
-                    <span class="dot" style={`background: ${shell}`} />
-                    {name}
-                  </label>
-                ))}
-              </fieldset>
-            )}
-            <OfferLinks slug={offer.slug} title={offer.title} />
-          </article>
-        </div>
-      </section>
-    ))}
-  </div>
 
-  <section class="section wrap" aria-labelledby="compris">
-    <h2 class="statement" id="compris">
-      {STATEMENT.split(" ").map((word, index) => (
-        <>
-          <span
-            class={word.startsWith("*") ? "strong" : undefined}
-            style={`--word: ${String(index)}`}
-          >
-            {word.replaceAll("*", "")}
-          </span>{" "}
-        </>
-      ))}
-    </h2>
-    <dl>
-      {PROMISES.map(([title, text]) => (
-        <div>
-          <dt>{title}</dt>
-          <dd>{text}</dd>
-        </div>
-      ))}
-    </dl>
-  </section>
-
-  <section class="black" aria-labelledby="comment">
-    <div class="wrap method">
-      <h2 id="comment">De l'idée à la mise en ligne</h2>
-      <ol>
-        {STEPS.map(([title, text]) => (
+    <section class="promises" aria-labelledby="compris">
+      <div class="head wrap">
+        <h2 id="compris">
+          <Ink text="Compris dans chaque projet." />
+        </h2>
+      </div>
+      <ul class="lattice">
+        {PROMISES.map(([title, text]) => (
           <li>
-            <h3 class="wide">{title}</h3>
+            <h3>{title}</h3>
             <p>{text}</p>
           </li>
         ))}
-      </ol>
-    </div>
-  </section>
-
-  {questions.entries.length > 0 && (
-    <section class="section wrap faq" aria-labelledby="faq">
-      <h2 id="faq">Vos questions</h2>
-      <div>
-        {questions.entries.map(({ data }) => (
-          <details name="faq">
-            <summary>{data.title}</summary>
-            <p>{data.reponse}</p>
-          </details>
-        ))}
-      </div>
+      </ul>
     </section>
-  )}
 
-  <section class="blue wrap end" aria-labelledby="suite">
-    <h2 id="suite">Et si on commençait&nbsp;?</h2>
-    <div class="aside">
-      <p class="lead">Décrivez votre projet en quelques lignes, même s'il est encore flou.</p>
-      <a class="button" href="/contact">
-        Écrire un message
-      </a>
-    </div>
-  </section>
+    <section class="wrap section contact" aria-labelledby="contact">
+      <div class="intro">
+        <h2 id="contact">
+          <Ink text="Parlons de votre projet." />
+        </h2>
+        <p class="lead">Décrivez-le en quelques lignes, même s'il est encore flou.</p>
+        <ul>
+          <li>Une réponse par e-mail</li>
+          <li>Un premier échange pour cadrer le besoin</li>
+          <li>Une maquette avant tout développement</li>
+        </ul>
+      </div>
+      <ContactForm offers={offers} />
+    </section>
+
+    {questions.entries.length > 0 && (
+      <section class="wrap faq" aria-labelledby="faq">
+        <h2 id="faq">Vos questions</h2>
+        <div>
+          {questions.entries.map(({ data }) => (
+            <details name="faq">
+              <summary>{data.title}</summary>
+              <p>{data.reponse}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+    )}
+  </div>
   <script>
-    import "../scripts/journey";
+    import "../scripts/advice";
+    import "../scripts/film";
   </script>
 </Base>
 
 <style>
-  .journey {
-    position: relative;
+  .page {
+    --black: #020407;
   }
-  .track {
+
+  /* Film d'ouverture */
+  .film {
+    background: var(--black);
+    color: #fff;
+  }
+  .screen {
+    position: relative;
+    overflow: clip;
+    min-height: 100svh;
+  }
+  .screen img {
     position: absolute;
     inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .scene {
     display: none;
   }
   canvas {
     display: block;
     width: 100%;
     height: 100%;
-    opacity: 0;
-    transition: opacity 0.7s;
   }
-  [data-ready] canvas {
-    opacity: 1;
-  }
-  .pin {
+  .words {
     position: relative;
     display: grid;
-    align-items: end;
-    height: 100svh;
-    min-height: 32rem;
+    align-content: end;
+    justify-items: center;
+    gap: 2rem;
+    min-height: 100svh;
+    padding: 60svh var(--gutter) 4rem;
+    text-align: center;
   }
-  .text {
-    position: relative;
-    display: grid;
-    justify-items: start;
-    gap: clamp(0.9rem, 1.6vw, 1.5rem);
-    padding: var(--gutter);
+  h1,
+  .words p {
+    max-width: 19ch;
+    font-size: clamp(2.3rem, min(5vw, 9svh), 5.2rem);
+    line-height: 1.02;
+    letter-spacing: -0.05em;
+    text-wrap: balance;
+    text-shadow: 0 0 3rem rgb(2 4 7 / 0.6);
   }
-  .still {
-    position: absolute;
-    inset: 0;
-    background: var(--black);
+  .words p {
+    font-size: clamp(1.5rem, 3vw, 2.6rem);
   }
-  h1 {
-    max-width: 9ch;
-    font-size: clamp(2.7rem, min(9.6vw, 17svh), 13rem);
-    line-height: 0.92;
+  .scroll {
+    display: none;
   }
-  .opening .text {
-    grid-template-columns: 1fr auto;
-    align-items: end;
-    gap: 1.5rem 3rem;
+  [data-live] .film {
+    height: 750svh;
   }
-  .aside {
-    display: grid;
-    justify-items: start;
-    gap: 1.25rem;
-  }
-  .opening .lead {
-    max-width: 21rem;
-  }
-  .scene h2 {
-    max-width: 8ch;
-    font-size: clamp(2.1rem, min(4.7vw, 9svh), 6rem);
-  }
-  .scene:not(.opening) .lead {
-    max-width: 24rem;
-  }
-
-  /* Avec la 3D : le dessin reste à l'écran pendant que les sections défilent par-dessus. */
-  [data-live] .track {
-    display: block;
-  }
-  .screen {
+  [data-live] .screen {
     position: sticky;
     top: 0;
-    overflow: hidden;
     height: 100svh;
-  }
-  [data-live] .still {
-    display: none;
   }
   [data-live] .scene {
-    position: relative;
-    height: 300svh;
-    pointer-events: none;
+    position: absolute;
+    inset: 0;
+    display: block;
+    opacity: 0;
+    transition: opacity 1.2s;
   }
-  [data-live] .opening {
-    height: 170svh;
+  [data-ready] .scene {
+    opacity: 1;
   }
-  [data-live] .pin {
-    position: sticky;
-    top: 0;
+  [data-live] .words {
+    display: block;
+    padding: 0;
   }
-  .text :global(a),
-  label {
-    pointer-events: auto;
+  [data-live] h1,
+  [data-live] .words p {
+    position: absolute;
+    top: 78%;
+    left: 50%;
+    width: min(100% - 2 * var(--gutter), 19ch);
+    font-size: clamp(2.3rem, min(5vw, 9svh), 5.2rem);
+    translate: -50% -50%;
+  }
+  [data-live] h1 {
+    top: 80%;
+  }
+  [data-live] .scroll {
+    position: absolute;
+    bottom: 1.5rem;
+    left: 50%;
+    display: block;
+    color: rgb(255 255 255 / 0.75);
+    translate: -50%;
+    transition: opacity 0.6s;
+  }
+  [data-moved] .scroll {
+    opacity: 0;
   }
 
+  .offers {
+    position: relative;
+  }
+  .offers .head {
+    margin-bottom: clamp(3.5rem, 7vw, 6rem);
+  }
+
+  /* Guide */
+  .guide {
+    padding-block: clamp(1rem, 4vw, 4rem);
+  }
+  .board {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+    gap: clamp(2rem, 6vw, 6rem);
+    margin-top: clamp(3rem, 6vw, 5rem);
+  }
   fieldset {
-    display: none;
+    min-width: 0;
     margin: 0;
     padding: 0;
     border: 0;
   }
-  [data-live] fieldset {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem;
+  legend {
+    padding: 0 0 1.25rem;
+    font-size: 1.4rem;
+    letter-spacing: -0.03em;
   }
   label {
-    display: inline-flex;
+    display: flex;
     align-items: center;
-    gap: 0.55rem;
-    min-height: 2.75rem;
-    padding: 0 0.95rem 0 0.7rem;
-    border: 1px solid rgb(255 255 255 / 0.3);
-    border-radius: var(--radius);
-    font-size: 0.9375rem;
-    font-weight: 600;
+    gap: 1rem;
+    min-height: 3.9rem;
+    border-bottom: 1px solid var(--line);
+    font-size: 1.125rem;
+    cursor: pointer;
+  }
+  input {
+    flex: none;
+    width: 1.5rem;
+    height: 1.5rem;
+    margin: 0;
+    border: 1px solid var(--faint);
+    border-radius: 0.375rem;
+    background: #fff;
+    appearance: none;
     cursor: pointer;
     transition: background-color 0.2s;
   }
-  label:has(:checked) {
-    border-color: #fff;
-    background: rgb(255 255 255 / 0.16);
+  input:checked {
+    border-color: var(--ink);
+    background: var(--ink)
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffc533' stroke-width='2.5'%3E%3Cpath d='m6 12.5 4 4 8-9'/%3E%3C/svg%3E");
   }
-  label:has(:focus-visible) {
-    outline: 2px solid #fff;
-    outline-offset: 2px;
+  .result {
+    position: relative;
+    overflow: hidden;
+    min-height: 29rem;
+    padding: clamp(3.5rem, 6vw, 5rem) clamp(1.5rem, 4vw, 3.5rem) clamp(1.75rem, 4vw, 3rem);
+    border-radius: 0.75rem;
+    background: radial-gradient(circle at 80% 5%, #6b5420, transparent 45%), var(--night);
   }
-  .dot {
-    width: 1.2rem;
-    height: 1.2rem;
-    border: 1px solid rgb(255 255 255 / 0.5);
-    border-radius: 50%;
-  }
-
-  .statement {
-    font-size: clamp(2rem, 6vw, 7rem);
-  }
-  .statement span {
-    color: var(--faint);
-  }
-  .statement .strong {
-    color: var(--ink);
-  }
-  /* Les mots importants passent au noir l'un après l'autre. */
-  @supports (animation-timeline: view()) {
-    @media (prefers-reduced-motion: no-preference) {
-      .statement {
-        view-timeline: --statement;
-      }
-      .statement .strong {
-        --from: calc(18% + var(--word) * 2.6%);
-        animation: ink linear both;
-        animation-timeline: --statement;
-        animation-range: cover var(--from) cover calc(var(--from) + 5%);
-      }
-      @keyframes ink {
-        from {
-          color: var(--faint);
-        }
-        50% {
-          color: var(--blue);
-        }
-      }
-    }
-  }
-  dl {
-    display: grid;
-    margin: clamp(4rem, 9vw, 9rem) 0 0;
-  }
-  dl div {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 0.75rem var(--gutter);
-    padding-block: clamp(1.25rem, 2vw, 2rem);
-    border-top: 1px solid var(--ink);
-  }
-  dt {
-    font-size: clamp(1.4rem, 2vw, 1.9rem);
-    font-stretch: 108%;
-    font-weight: 640;
-    line-height: 1.1;
-    letter-spacing: -0.025em;
-  }
-  dd {
-    max-width: 30rem;
-    margin: 0;
+  .muted {
     color: var(--muted);
   }
+  .advice {
+    display: grid;
+    justify-items: start;
+    gap: 1.25rem;
+    margin-top: 0.5rem;
+  }
+  .advice h3 {
+    font-size: clamp(2.2rem, 3.8vw, 3.6rem);
+    line-height: 1;
+    letter-spacing: -0.05em;
+  }
+  .summary {
+    max-width: 26rem;
+    font-size: 1.125rem;
+  }
+  .delay {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    width: 100%;
+    margin-block: 1rem;
+    padding-block: 1rem;
+    border-block: 1px solid var(--line);
+  }
+  .delay strong {
+    font-weight: 500;
+  }
+  .next {
+    margin-top: 1.5rem;
+  }
 
+  /* Étapes */
   .method {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 3rem var(--gutter);
-  }
-  .method h2 {
-    position: sticky;
-    top: calc(var(--bar) + clamp(3rem, 8vw, 7rem));
-    align-self: start;
-    max-width: 9ch;
-    margin-block: var(--section);
+    grid-template-columns: 1fr 1.05fr;
+    gap: clamp(2rem, 7vw, 7rem);
+    margin-top: clamp(2rem, 5vw, 4rem);
   }
   ol {
     margin: 0;
     padding: 0;
-    padding-block: 30svh;
     list-style: none;
   }
-  li {
+  .method li {
     display: grid;
     align-content: center;
-    gap: 1rem;
-    min-height: 42svh;
+    gap: 1.25rem;
+    min-height: 74svh;
+    font-size: clamp(1.4rem, 2.2vw, 2.1rem);
+    line-height: 1.2;
+    letter-spacing: -0.035em;
   }
-  li h3 {
-    font-size: clamp(1.9rem, 4.6vw, 5.2rem);
+  .method h3 {
+    font-size: inherit;
+    font-weight: 600;
+    letter-spacing: inherit;
   }
-  li p {
-    max-width: 28rem;
-    font-size: 1.15rem;
+  .method li p {
+    max-width: 17em;
   }
-  /* L'étape au centre de l'écran s'allume. */
-  @supports (animation-timeline: view()) {
-    @media (prefers-reduced-motion: no-preference) {
-      li {
-        animation: light linear both;
-        animation-timeline: view();
-      }
-      @keyframes light {
-        0%,
-        30% {
-          color: var(--faint);
-        }
-        42%,
-        58% {
-          color: var(--ink);
-        }
-        70%,
-        100% {
-          color: var(--faint);
-        }
-      }
-    }
+  .frame {
+    position: sticky;
+    top: calc(var(--bar) + 2.5rem);
+    overflow: hidden;
+    height: calc(100svh - var(--bar) - 5rem);
+    margin-block: 6svh;
+    border-radius: 0.75rem;
+    background: var(--night);
+    /* Encoche du bord gauche. */
+    clip-path: polygon(
+      0 0,
+      100% 0,
+      100% 100%,
+      0 100%,
+      0 72%,
+      1.4rem calc(72% - 1.8rem),
+      1.4rem calc(28% + 1.8rem),
+      0 28%
+    );
+  }
+  .frame img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .frame :global(canvas) {
+    position: relative;
   }
 
-  .faq h2 {
-    max-width: 7ch;
+  /* Promesses, sur une trame fine */
+  .promises {
+    overflow: clip;
   }
-  .faq {
+  .lattice {
+    --cell: clamp(17rem, 27vw, 27rem);
+    display: grid;
+    grid-template-columns: repeat(3, var(--cell));
+    justify-content: center;
+    margin: clamp(2rem, 4vw, 3.5rem) 0 0;
+    padding: clamp(3rem, 6vw, 6rem) 0;
+    list-style: none;
+    background:
+      linear-gradient(var(--line) 0 0) calc(50% - var(--cell) * 1.5) 0 / 1px 100% no-repeat,
+      linear-gradient(var(--line) 0 0) calc(50% - var(--cell) * 0.5) 0 / 1px 100% no-repeat,
+      linear-gradient(var(--line) 0 0) calc(50% + var(--cell) * 0.5) 0 / 1px 100% no-repeat,
+      linear-gradient(var(--line) 0 0) calc(50% + var(--cell) * 1.5) 0 / 1px 100% no-repeat;
+    mask: linear-gradient(transparent, #000 25%, #000 75%, transparent);
+  }
+  .lattice li {
+    position: relative;
+    display: grid;
+    align-content: center;
+    gap: 0.75rem;
+    min-height: 15rem;
+    padding: 2rem;
+    transition: background-color 0.4s;
+  }
+  .lattice li:hover {
+    background: color-mix(in oklab, var(--amber) 22%, #fff);
+  }
+  .lattice li::before,
+  .lattice li::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    width: 100%;
+    height: 1px;
+    background: var(--line);
+  }
+  .lattice li::before {
+    top: 0;
+  }
+  .lattice li::after {
+    bottom: 0;
+  }
+  .lattice p {
+    color: var(--muted);
+  }
+
+  .contact {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 3rem var(--gutter);
+    align-items: start;
+    gap: clamp(2.5rem, 7vw, 7rem);
+  }
+  .intro {
+    display: grid;
+    gap: 1.5rem;
+  }
+  .intro ul {
+    display: grid;
+    gap: 0.9rem;
+    margin: 1rem 0 0;
+    padding: 0.25rem 0 0.25rem 1.5rem;
+    border-left: 2px solid var(--amber);
+    list-style: none;
+    font-size: 1.125rem;
+  }
+
+  .faq {
+    display: grid;
+    grid-template-columns: 1fr 1.6fr;
+    gap: clamp(2rem, 6vw, 6rem);
+    padding-bottom: var(--section);
+  }
+  .faq h2 {
+    font-size: clamp(1.9rem, 2.8vw, 2.6rem);
   }
   details {
-    border-top: 1px solid var(--ink);
-  }
-  details:last-child {
-    border-bottom: 1px solid var(--ink);
+    border-bottom: 1px solid var(--line);
   }
   summary {
     display: flex;
     justify-content: space-between;
     gap: 1.5rem;
-    padding-block: 1.35rem;
-    font-size: clamp(1.15rem, 1.5vw, 1.4rem);
-    font-weight: 620;
-    line-height: 1.25;
-    letter-spacing: -0.015em;
+    padding-block: 1.4rem;
+    font-size: clamp(1.1rem, 1.4vw, 1.3rem);
+    line-height: 1.3;
+    letter-spacing: -0.02em;
     list-style: none;
     cursor: pointer;
   }
@@ -460,76 +589,68 @@ const STEPS = [
   summary::after {
     content: "";
     flex: none;
-    width: 1.1rem;
-    height: 1.1rem;
-    margin-top: 0.15em;
+    width: 1rem;
+    height: 1rem;
+    margin-top: 0.25em;
     background:
-      linear-gradient(currentcolor 0 0) 50% / 100% 2px no-repeat,
-      linear-gradient(currentcolor 0 0) 50% / 2px 100% no-repeat;
+      linear-gradient(currentcolor 0 0) 50% / 100% 1px no-repeat,
+      linear-gradient(currentcolor 0 0) 50% / 1px 100% no-repeat;
     transition: rotate 0.3s;
   }
   [open] summary::after {
     rotate: 45deg;
   }
-  summary:hover {
-    color: var(--blue);
-  }
   details p {
-    max-width: 36rem;
+    max-width: 38rem;
     padding-bottom: 1.6rem;
     color: var(--muted);
   }
 
-  .end {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    align-items: end;
-    gap: 2.5rem 3rem;
-    padding-top: var(--section);
-    padding-bottom: clamp(3rem, 7vw, 7rem);
-  }
-  .end h2 {
-    max-width: 9ch;
-    font-size: clamp(2.2rem, 8.4vw, 12rem);
-    line-height: 0.94;
-  }
-  .end .lead {
-    max-width: 21rem;
-  }
-
   @media (max-width: 56rem) {
-    .opening .text,
-    .method,
-    .faq,
-    .end {
+    .board,
+    .contact,
+    .faq {
       grid-template-columns: minmax(0, 1fr);
     }
+    .result {
+      min-height: 0;
+    }
+    .lattice {
+      grid-template-columns: minmax(0, 1fr);
+      padding: 0 var(--gutter);
+      background: none;
+      mask: none;
+    }
+    .lattice li {
+      min-height: 11rem;
+      padding-inline: 0;
+    }
+    .lattice li + li::before {
+      display: none;
+    }
+    /* L'image reste en haut, les étapes passent dessous. */
     .method {
+      grid-template-columns: minmax(0, 1fr);
       gap: 0;
     }
-    .method h2 {
-      position: static;
-      max-width: none;
-      margin-bottom: 0;
+    .window {
+      grid-row: 1;
+      grid-column: 1;
     }
     ol {
-      padding-block: 3rem var(--section);
+      grid-row: 1;
+      grid-column: 1;
+      padding-top: 52svh;
     }
-    li {
-      min-height: 34svh;
+    .frame {
+      top: calc(var(--bar) + 1.5rem);
+      height: 42svh;
+      margin: 0;
+      clip-path: none;
     }
-  }
-  @media (max-width: 40rem) {
-    dl div {
-      grid-template-columns: minmax(0, 1fr);
-    }
-  }
-  @media (max-aspect-ratio: 1/1) {
-    .scene h2 {
-      max-width: none;
-    }
-    h1 {
-      font-size: clamp(2.7rem, 13.4vw, 13rem);
+    .method li {
+      align-content: start;
+      min-height: 62svh;
     }
   }
 </style>

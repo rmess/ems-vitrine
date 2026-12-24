@@ -1,6 +1,6 @@
 <!doctype html>
 <meta charset="utf-8" />
-<title>Images fixes</title>
+<title>Essai de la ville</title>
 <style>
   body {
     margin: 0;
@@ -13,18 +13,14 @@
 </style>
 <canvas></canvas>
 <script type="module">
-  import { createStage } from "/src/scripts/scene/stage.ts";
+  import { viewAt } from "/src/lib/timeline.ts";
+  import { filmFor, STEPS } from "/src/scripts/city/shots.ts";
+  import { createStage } from "/src/scripts/city/stage.ts";
 
-  const canvas = document.querySelector("canvas");
-  const stage = await createStage(canvas);
-  window.show = (time, real) => {
+  const stage = await createStage(document.querySelector("canvas"));
+  window.show = (time, steps = false) => {
     stage.resize(innerWidth, innerHeight, devicePixelRatio);
-    stage.draw({
-      time,
-      clock: 0,
-      sweep: { from: 0, to: real ? 1 : 0 },
-      lens: { x: 0, y: 0, radius: 0 },
-      look: { x: 0, y: 0 },
-    });
+    const film = steps ? STEPS : filmFor(innerWidth <= innerHeight);
+    stage.draw(viewAt(film, time), 12, { x: 0, y: 0 });
   };
 </script>

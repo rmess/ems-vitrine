@@ -1,7 +1,8 @@
 ---
 import { decodeSlug, getEmDashEntry, getSeoMeta, getSiteSettings } from "emdash";
 import { PortableText } from "emdash/ui";
-import Reveal from "../../components/Reveal.astro";
+import Notch from "../../components/Notch.astro";
+import OfferImage from "../../components/OfferImage.astro";
 import Title from "../../components/Title.astro";
 import Base from "../../layouts/Base.astro";
 import { toOffer } from "../../lib/catalogue";
@@ -28,32 +29,33 @@ const seo = getSeoMeta(entry, {
   canonical={seo.canonical}
   content={{ collection: "offres", id: offer.id, slug }}
 >
-  <div class="top black">
-    <Reveal motif={offer.motif} on="load" eager />
+  <div class="top">
+    <OfferImage motif={offer.motif} eager />
     <div class="text">
       <h1 {...entry.edit.title}>
         <Title text={offer.title} />
       </h1>
-      <p class="lead" {...entry.edit.accroche}>
-        {offer.hook}
-      </p>
-      <a class="button" href={`/contact?offre=${offer.slug}`}>
+      <p {...entry.edit.accroche}>{offer.hook}</p>
+      <a class="button accent" href={`/contact?offre=${offer.slug}`}>
         Démarrer un projet
       </a>
     </div>
   </div>
-  <div class="wrap section layout">
-    <p class="statement" {...entry.edit.resume}>
-      {offer.summary}
-    </p>
-    <div class="prose">
-      <PortableText value={entry.data.contenu} />
-      {offer.duration && (
-        <dl>
-          <dt>Délai habituel</dt>
-          <dd {...entry.edit.duree}>{offer.duration}</dd>
-        </dl>
-      )}
+  <div class="body">
+    <Notch color="#04080c" />
+    <div class="wrap section layout">
+      <p class="statement" {...entry.edit.resume}>
+        {offer.summary}
+      </p>
+      <div class="prose">
+        <PortableText value={entry.data.contenu} />
+        {offer.duration && (
+          <dl>
+            <dt>Délai habituel</dt>
+            <dd {...entry.edit.duree}>{offer.duration}</dd>
+          </dl>
+        )}
+      </div>
     </div>
   </div>
 </Base>
@@ -61,25 +63,37 @@ const seo = getSeoMeta(entry, {
 <style>
   .top {
     position: relative;
+    display: grid;
+    align-items: end;
     overflow: hidden;
-    height: 100svh;
-    min-height: 34rem;
+    min-height: 100svh;
+    background: #04080c;
+    color: #fff;
+  }
+  .top :global(img) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    mask: linear-gradient(#000 45%, rgb(0 0 0 / 0.25) 82%, transparent);
   }
   .text {
-    position: absolute;
-    inset: auto var(--gutter) var(--gutter);
+    position: relative;
     display: grid;
-    justify-items: start;
-    gap: clamp(0.9rem, 1.6vw, 1.5rem);
+    justify-items: center;
+    gap: 1.25rem;
+    padding: 50svh var(--gutter) clamp(3.5rem, 9svh, 6rem);
+    text-align: center;
   }
   h1 {
-    max-width: 8ch;
-    font-size: clamp(2.3rem, min(5vw, 10svh), 6.4rem);
+    font-size: clamp(2.6rem, min(6vw, 11svh), 6rem);
   }
-  @media (max-aspect-ratio: 1/1) {
-    h1 {
-      max-width: none;
-    }
+  .text p {
+    font-size: clamp(1.1rem, 1.6vw, 1.4rem);
+  }
+  .body {
+    position: relative;
   }
   .layout {
     display: grid;
@@ -88,11 +102,9 @@ const seo = getSeoMeta(entry, {
     gap: 2.5rem clamp(3rem, 8vw, 8rem);
   }
   .statement {
-    font-size: clamp(1.8rem, 3.3vw, 3.4rem);
-    font-stretch: 110%;
-    font-weight: 620;
-    line-height: 1.02;
-    letter-spacing: -0.035em;
+    font-size: clamp(1.7rem, 3vw, 2.9rem);
+    line-height: 1.1;
+    letter-spacing: -0.04em;
     text-wrap: balance;
   }
   dl {
