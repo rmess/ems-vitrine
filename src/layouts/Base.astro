@@ -146,6 +146,18 @@ const isCurrent = (url: string) => pathname === url || pathname.startsWith(`${ur
     text-decoration-thickness: 1px;
     text-underline-offset: 0.45em;
   }
+  /* Le menu tient sur une ligne dès 320 px. */
+  @media (max-width: 30rem) {
+    header .brand {
+      font-size: clamp(1.1rem, 5.7vw, 1.4rem);
+    }
+    header nav {
+      flex-wrap: nowrap;
+      column-gap: clamp(0.6rem, 3vw, 1rem);
+      font-size: clamp(0.8rem, 3.9vw, 0.9375rem);
+      white-space: nowrap;
+    }
+  }
   main:focus {
     outline: none;
   }

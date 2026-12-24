@@ -64,6 +64,31 @@ test("l'en-tête est sombre sur les scènes, clair sur les pages de texte", asyn
   await expect(header).not.toHaveClass(/dark/);
 });
 
+test("le menu tient dans l'en-tête, sans déborder, dès 320 px", async ({ page }) => {
+  await page.goto("/boutique");
+  for (const width of [320, 360, 390, 480]) {
+    await page.setViewportSize({ width, height: 740 });
+    const fits = await page.locator("body > header").evaluate((header) => {
+      const limit = header.getBoundingClientRect();
+      const brand = header.querySelector(".brand")?.getBoundingClientRect();
+      const links = [...header.querySelectorAll("nav a")].map((link) =>
+        link.getBoundingClientRect(),
+      );
+      return (
+        document.documentElement.scrollWidth <= innerWidth &&
+        links.every(
+          ({ top, bottom, left, right }) =>
+            top >= limit.top &&
+            bottom <= limit.bottom &&
+            left > (brand?.right ?? Infinity) &&
+            right <= innerWidth,
+        )
+      );
+    });
+    expect(fits, `largeur ${String(width)}`).toBe(true);
+  }
+});
+
 test("l'accueil présente les trois offres, dans l'ordre", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator("[data-offer] h2")).toHaveText([
