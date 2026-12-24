@@ -18,6 +18,16 @@ npm run dev
 - Administration : <http://localhost:4321/_emdash/admin>. La première visite crée votre compte
   administrateur avec une clé d'accès (Touch ID, par exemple).
 
+## Essayer sur un téléphone
+
+Le téléphone et l'ordinateur doivent être sur le même Wi-Fi.
+
+```bash
+npm run phone
+```
+
+La commande compile le site et affiche l'adresse à ouvrir sur le téléphone. Ctrl + C pour arrêter.
+
 ## Modifier le contenu
 
 Tout se fait dans l'administration :
@@ -38,6 +48,7 @@ Les délais et textes fournis sont des exemples à remplacer.
 | ------------------ | --------------------------------------------- |
 | `npm run check`    | Lint, types, tests unitaires et compilation   |
 | `npm run test:e2e` | Tests navigateur, sur une base séparée        |
+| `npm run phone`    | Site compilé, accessible depuis le Wi-Fi      |
 | `npm run format`   | Mise en forme du code                         |
 | `npm start`        | Lance la version compilée par `npm run build` |
 

@@ -61,11 +61,21 @@ export function showFieldErrors(form: HTMLFormElement, errors: unknown): boolean
   return first !== undefined;
 }
 
+/** Identifiant unique, y compris sans HTTPS, où `crypto.randomUUID` n'existe pas. */
+export function uuid(): string {
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  // Version 4, variante standard.
+  bytes[6] = ((bytes[6] ?? 0) & 0x0f) | 0x40;
+  bytes[8] = ((bytes[8] ?? 0) & 0x3f) | 0x80;
+  const hex = Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
+  return hex.replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, "$1-$2-$3-$4-$5");
+}
+
 /**
  * Garde le même identifiant tant que la demande est identique : un second
  * envoi après une coupure réseau ne crée pas de doublon.
  */
-export function createRequestIds(newId: () => string = () => crypto.randomUUID()) {
+export function createRequestIds(newId: () => string = uuid) {
   let last: { payload: string; id: string } | undefined;
   return (payload: unknown): string => {
     const serialized = JSON.stringify(payload);

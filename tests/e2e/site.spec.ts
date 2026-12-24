@@ -292,6 +292,10 @@ test("sur un très grand écran, la page grandit au lieu de se tasser au centre"
 });
 
 test("démarrer un projet depuis une offre", async ({ page }) => {
+  // Comme sur un téléphone en Wi-Fi, sans HTTPS : cette fonction du navigateur manque.
+  await page.addInitScript(() => {
+    Object.defineProperty(crypto, "randomUUID", { value: undefined });
+  });
   await page.goto("/boutique/app-mobile");
   await page.locator("main").getByRole("link", { name: "Démarrer un projet" }).click();
   await expect(page.getByLabel("Votre projet")).toHaveValue("App mobile");
