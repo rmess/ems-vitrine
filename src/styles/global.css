@@ -160,6 +160,15 @@ a {
   background: var(--muted);
   cursor: progress;
 }
+/* Les deux liens tiennent sur une ligne dès 360 px. */
+@media (max-width: 30rem) {
+  .actions {
+    column-gap: 0.85rem;
+  }
+  .actions .button {
+    padding-inline: 1.1rem;
+  }
+}
 .more {
   padding-block: 0.6rem;
   color: var(--link);

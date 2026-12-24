@@ -134,6 +134,7 @@ test("le texte d'une offre ne recouvre jamais l'objet filmé", async ({ page }) 
     [3440, 1440, 0.34],
     [820, 1180, 0.36],
     [390, 844, 0.39],
+    [360, 740, 0.39],
   ] as const) {
     await page.setViewportSize({ width, height });
     for (const scene of await page.locator("[data-scene]").all()) {
@@ -143,6 +144,30 @@ test("le texte d'une offre ne recouvre jamais l'objet filmé", async ({ page }) 
         .locator("[data-offer] .actions")
         .evaluate((node) => node.getBoundingClientRect().bottom / innerHeight);
       expect(bottom, `${String(width)} x ${String(height)}`).toBeLessThanOrEqual(top);
+    }
+  }
+});
+
+test("dans la page des offres, le texte reste au-dessus de l'objet", async ({ page }) => {
+  await page.goto("/boutique");
+  for (const width of [360, 390, 430, 820, 1024, 1440, 2560]) {
+    await page.setViewportSize({ width, height: Math.round(width * (width < 1000 ? 2 : 0.6)) });
+    for (const card of await page.getByRole("article").all()) {
+      const image = card.locator("img");
+      await expect(image).toHaveJSProperty("complete", true);
+      const gap = await card.evaluate((node) => {
+        const img = node.querySelector("img");
+        const actions = node.querySelector(".actions");
+        if (!img || !actions) return -1;
+        const box = img.getBoundingClientRect();
+        // Hauteur réelle de l'image recadrée, puis place du haut de l'objet dans cette image.
+        const ratio = img.naturalHeight / img.naturalWidth;
+        const drawn = Math.max(box.height, box.width * ratio);
+        const shift = (box.height - drawn) * 0.42;
+        const object = box.top + shift + drawn * (ratio > 1 ? 0.39 : 0.34);
+        return object - actions.getBoundingClientRect().bottom;
+      });
+      expect(gap, `largeur ${String(width)}`).toBeGreaterThanOrEqual(0);
     }
   }
 });

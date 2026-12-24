@@ -53,4 +53,13 @@ const { offer, wide = false } = Astro.props;
       aspect-ratio: auto;
     }
   }
+  /* Sur téléphone, la carte va d'un bord à l'autre de l'écran. */
+  @media (max-width: 30rem) {
+    .card {
+      margin-inline: calc(-1 * var(--gutter));
+    }
+    .text {
+      padding-inline: var(--gutter);
+    }
+  }
 </style>
