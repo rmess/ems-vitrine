@@ -14,6 +14,7 @@
     "dev": "astro dev",
     "build": "astro build",
     "start": "node --env-file=.env ./dist/server/entry.mjs",
+    "phone": "node scripts/phone.mjs",
     "typecheck": "astro check",
     "lint": "astro sync && eslint . --max-warnings 0 && prettier --check .",
     "format": "prettier --write .",

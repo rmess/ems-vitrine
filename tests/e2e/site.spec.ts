@@ -206,6 +206,10 @@ test("titres et boutons restent entiers sur toutes les tailles d'écran", async 
 });
 
 test("démarrer un projet depuis une offre", async ({ page }) => {
+  // Comme sur un téléphone en Wi-Fi, sans HTTPS : cette fonction du navigateur manque.
+  await page.addInitScript(() => {
+    Object.defineProperty(crypto, "randomUUID", { value: undefined });
+  });
   await page.goto("/boutique/app-mobile");
   await page.getByRole("link", { name: "Démarrer un projet" }).click();
   await expect(page.getByLabel("Votre projet")).toHaveValue("App mobile");

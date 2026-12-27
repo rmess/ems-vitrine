@@ -18,6 +18,16 @@ npm run dev
 - Administration : <http://localhost:4321/_emdash/admin>. La première visite crée votre compte
   administrateur avec une clé d'accès (Touch ID, par exemple).
 
+## Essayer sur un téléphone
+
+Le téléphone et l'ordinateur doivent être sur le même Wi-Fi.
+
+```bash
+npm run phone
+```
+
+La commande compile le site et affiche l'adresse à ouvrir sur le téléphone. Ctrl + C pour arrêter.
+
 ## Modifier le contenu
 
 Tout se fait dans l'administration :
